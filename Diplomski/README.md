@@ -2,6 +2,8 @@
 
 A full-stack web application for team management with user authentication, built with Node.js, Express, MongoDB, and Angular.
 
+**⚠️ Note:** This application is not fully finished and is still under development. Some features may be incomplete or non-functional.
+
 ## Features
 
 - User authentication (login/register)
@@ -22,7 +24,6 @@ A full-stack web application for team management with user authentication, built
 ### Frontend
 - **Angular 16**
 - **TypeScript**
-- **Tailwind CSS** for styling
 - **RxJS** for reactive programming
 
 ## Project Structure
@@ -116,6 +117,27 @@ Make sure MongoDB is running on your system:
 
 - **Local MongoDB:** Ensure MongoDB service is running
 - **MongoDB Atlas:** Use your connection string in the `.env` file
+
+### 5. Initial User Setup
+
+**Important:** Before using the application, you need to import the admin user into the database.
+
+1. Use the `test-data-users.json` file to import the admin user directly into MongoDB:
+   ```bash
+   # Using mongoimport (if MongoDB tools are installed)
+   mongoimport --uri="your_mongodb_connection_string" --collection=users --file=test-data-users.json --jsonArray
+   
+   # Or using MongoDB Compass: Import the test-data-users.json file into the 'users' collection
+   ```
+
+2. The admin user credentials from `test-data-users.json`:
+   - **Email:** admin@face2face.com
+   - **Username:** admin
+   - **Password:** admin123
+
+3. **All other users** should be created through the registration process in the application.
+
+**Note:** This application is not fully finished and is still under development. Some features may be incomplete or non-functional.
 
 ## Running the Application
 
