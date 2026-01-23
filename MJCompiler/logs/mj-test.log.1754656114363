@@ -1,0 +1,24 @@
+INFO  14:26:29,159 - Compiling source file: C:\Users\PC\eclipse-workspace\MJCompiler\test\program.mj
+INFO  14:26:30,454 - #2 program
+INFO  14:26:30,454 - #43 test302
+INFO  14:26:30,454 - #5 const
+INFO  14:26:30,477 - #43 int
+INFO  14:26:30,477 - #43 jedan
+INFO  14:26:30,489 - #7 =
+INFO  14:26:30,489 - #44 1
+INFO  14:26:30,489 - #6 ;
+INFO  14:26:30,515 - #43 int
+INFO  14:26:30,529 - #43 i
+INFO  14:26:30,529 - #6 ;
+INFO  14:26:30,529 - #43 bool
+INFO  14:26:30,530 - #43 ibool
+INFO  14:26:30,530 - #6 ;
+INFO  14:26:30,530 - #43 int
+INFO  14:26:30,530 - #43 niz2
+INFO  14:26:30,530 - #6 ;
+INFO  14:26:30,530 - #43 record
+INFO  14:26:30,530 - #43 Test
+INFO  14:26:30,530 - #3 {
+ERROR 14:26:30,530 - 
+Sintaksna greska na liniji 12
+ERROR 14:26:30,531 - Fatalna greska, parsiranje se ne moze nastaviti na liniji 12

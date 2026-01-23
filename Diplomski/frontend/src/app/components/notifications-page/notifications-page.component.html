@@ -1,0 +1,189 @@
+<div class="dashboard-container">
+  <div class="section-header">
+      <div class="header-content">
+        <h2 class="section-title">Notifications</h2>
+        <p class="section-subtitle">Manage your notifications and stay updated with your projects.</p>
+      </div>
+      <div class="header-actions">
+        <button 
+          class="btn btn-secondary" 
+          (click)="markAllAsRead()"
+          [disabled]="unreadCount === 0 || isLoading"
+          *ngIf="unreadCount > 0"
+        >
+          <i class="fa-solid fa-check-double mr-2"></i>
+          Mark all as read
+        </button>
+        <button 
+          class="btn btn-outline" 
+          (click)="refreshNotifications()"
+          [disabled]="isLoading"
+        >
+          <i class="fa-solid fa-sync-alt mr-2" [class.fa-spin]="isLoading"></i>
+          Refresh
+        </button>
+      </div>
+  </div>
+    
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-card-content">
+        <div class="stat-icon"><i class="fas fa-bell"></i></div>
+        <div>
+          <h3 class="stat-number">{{ totalCount }}</h3>
+          <p class="stat-label">Total Notifications</p>
+        </div>
+      </div>
+    </div>
+    
+    <div class="stat-card">
+      <div class="stat-card-content">
+        <div class="stat-icon"><i class="fas fa-envelope"></i></div>
+        <div>
+          <h3 class="stat-number">{{ unreadCount }}</h3>
+          <p class="stat-label">Unread</p>
+        </div>
+      </div>
+    </div>
+    
+    <div class="stat-card">
+      <div class="stat-card-content">
+        <div class="stat-icon"><i class="fas fa-check-circle"></i></div>
+        <div>
+          <h3 class="stat-number">{{ totalCount - unreadCount }}</h3>
+          <p class="stat-label">Read</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading State -->
+  <div *ngIf="isLoading && notifications.length === 0" class="empty-state">
+    <div class="spinner mb-4"></div>
+    <p class="dashboard-subtitle">Loading notifications...</p>
+  </div>
+
+  <!-- Empty State -->
+  <div *ngIf="!isLoading && notifications.length === 0" class="empty-state">
+    <div class="text-6xl text-gray-400 mb-4">
+      <i class="fa-solid fa-bell-slash"></i>
+    </div>
+    <h3 class="text-xl font-semibold text-gray-900 mb-2">No notifications yet</h3>
+    <p class="text-gray-500">You'll see notifications here when you receive them.</p>
+  </div>
+
+  <!-- Notifications Table -->
+  <div *ngIf="!isLoading && notifications.length > 0" class="widget">
+    <div class="widget-content">
+      <div class="table-container">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Notification</th>
+              <th>Type</th>
+              <th>Status</th>
+              <th>Date</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr 
+              *ngFor="let notification of notifications; trackBy: trackByNotificationId" 
+              [class.unread-row]="!notification.is_read"
+              [class.clickable-row]="notification.action_url"
+              (click)="handleNotificationClick(notification, $event)"
+            >
+              <td>
+                <div class="notification-info">
+                  <div class="notification-icon">
+                    <i class="fa-solid" [class]="getNotificationIcon(notification.type)"></i>
+                  </div>
+                  <div class="notification-details">
+                    <div class="widget-item-title">{{ notification.title }}</div>
+                    <div class="widget-item-subtitle">
+                      {{ notification.message }}
+                    </div>
+                  </div>
+                </div>
+              </td>
+              <td>
+                <span class="status-badge type-badge">
+                  {{ formatNotificationType(notification.type) }}
+                </span>
+              </td>
+              <td>
+                <span class="status-badge" [ngClass]="notification.is_read ? 'active' : 'pending'">
+                  {{ notification.is_read ? 'Read' : 'Unread' }}
+                </span>
+              </td>
+              <td class="widget-item-value">
+                {{ formatTime(notification.created_at) }}
+              </td>
+              <td>
+                <div class="notification-actions">
+                  <!-- Organization invitation actions -->
+                  <div *ngIf="notification.type === 'organization_invitation'" class="notification-buttons-container" (click)="$event.stopPropagation()">
+                    <button 
+                      class="btn btn-success btn-sm w-full" 
+                      (click)="handleInvitationAction(notification._id, 'accept')"
+                      [disabled]="isProcessing[notification._id]"
+                    >
+                      <i class="fas fa-check"></i>
+                      Accept
+                    </button>
+                    <button 
+                      class="btn btn-danger btn-sm w-full" 
+                      (click)="handleInvitationAction(notification._id, 'decline')"
+                      [disabled]="isProcessing[notification._id]"
+                    >
+                      <i class="fas fa-times"></i>
+                      Decline
+                    </button>
+                  </div>
+                  
+                  <!-- Other notification actions -->
+                  <div *ngIf="notification.type !== 'organization_invitation'" class="notification-buttons-container" (click)="$event.stopPropagation()">
+                    <button 
+                      class="btn btn-secondary btn-sm w-full" 
+                      (click)="toggleReadStatus(notification)"
+                      [disabled]="isProcessing[notification._id]"
+                    >
+                      <i class="fas" [class]="notification.is_read ? 'fa-envelope-open' : 'fa-envelope'"></i>
+                      {{ notification.is_read ? 'Mark unread' : 'Mark read' }}
+                    </button>
+                    <button 
+                      class="btn btn-danger btn-sm w-full" 
+                      (click)="deleteNotification(notification._id)"
+                      [disabled]="isProcessing[notification._id]"
+                    >
+                      <i class="fas fa-trash"></i>
+                      Delete
+                    </button>
+                  </div>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Load More Button -->
+  <div *ngIf="hasMoreNotifications && !isLoading" class="text-center mt-8">
+    <button 
+      class="btn btn-outline" 
+      (click)="loadMoreNotifications()"
+      [disabled]="isLoadingMore"
+    >
+      <i class="fa-solid fa-chevron-down mr-2" [class.fa-spin]="isLoadingMore"></i>
+      Load More Notifications
+    </button>
+  </div>
+
+  <!-- Loading More Indicator -->
+  <div *ngIf="isLoadingMore" class="text-center mt-8">
+    <div class="spinner mb-2"></div>
+    <p class="text-gray-500">Loading more notifications...</p>
+  </div>
+</div>

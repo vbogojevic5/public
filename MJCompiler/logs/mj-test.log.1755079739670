@@ -1,0 +1,340 @@
+INFO  12:06:53,161 - Compiling source file: D:\Java\workspace\MJCompiler\test\program.mj
+INFO  12:06:53,181 - #2 program
+INFO  12:06:53,181 - #43 Vlada
+INFO  12:06:53,181 - #5 const
+INFO  12:06:53,182 - #43 int
+INFO  12:06:53,182 - #43 pi
+INFO  12:06:53,182 - #7 =
+INFO  12:06:53,182 - #44 4
+INFO  12:06:53,182 - #6 ;
+INFO  12:06:53,183 - #5 const
+INFO  12:06:53,183 - #43 int
+INFO  12:06:53,183 - #43 g
+INFO  12:06:53,183 - #7 =
+INFO  12:06:53,183 - #44 33
+INFO  12:06:53,183 - #6 ;
+INFO  12:06:53,183 - #43 char
+INFO  12:06:53,183 - #43 y
+INFO  12:06:53,183 - #23 [
+INFO  12:06:53,183 - #24 ]
+INFO  12:06:53,183 - #6 ;
+INFO  12:06:53,184 - #3 {
+INFO  12:06:53,184 - #9 void
+INFO  12:06:53,184 - #43 main
+INFO  12:06:53,184 - #21 (
+INFO  12:06:53,184 - #22 )
+INFO  12:06:53,185 - #43 int
+INFO  12:06:53,185 - #43 a
+INFO  12:06:53,185 - #8 ,
+INFO  12:06:53,185 - #43 b
+INFO  12:06:53,185 - #23 [
+INFO  12:06:53,185 - #24 ]
+INFO  12:06:53,185 - #6 ;
+INFO  12:06:53,186 - #43 int
+INFO  12:06:53,186 - #43 x
+INFO  12:06:53,186 - #23 [
+INFO  12:06:53,186 - #24 ]
+INFO  12:06:53,186 - #6 ;
+INFO  12:06:53,186 - #3 {
+INFO  12:06:53,186 - #43 x
+INFO  12:06:53,186 - #7 =
+INFO  12:06:53,186 - #18 new
+INFO  12:06:53,186 - #43 int
+INFO  12:06:53,186 - #23 [
+INFO  12:06:53,187 - #44 5
+INFO  12:06:53,187 - #24 ]
+INFO  12:06:53,187 - #6 ;
+INFO  12:06:53,187 - #17 print
+INFO  12:06:53,187 - #21 (
+INFO  12:06:53,187 - #45 0
+INFO  12:06:53,187 - #8 ,
+INFO  12:06:53,187 - #44 2
+INFO  12:06:53,187 - #22 )
+INFO  12:06:53,187 - #6 ;
+INFO  12:06:53,187 - #15 return
+INFO  12:06:53,187 - #6 ;
+INFO  12:06:53,187 - #4 }
+INFO  12:06:53,188 - #43 int
+INFO  12:06:53,188 - #43 xy
+INFO  12:06:53,188 - #21 (
+INFO  12:06:53,188 - #22 )
+INFO  12:06:53,188 - #43 int
+INFO  12:06:53,189 - #43 t
+INFO  12:06:53,189 - #6 ;
+INFO  12:06:53,189 - #3 {
+INFO  12:06:53,189 - #43 t
+INFO  12:06:53,189 - #40 ++
+INFO  12:06:53,189 - #6 ;
+INFO  12:06:53,189 - #15 return
+INFO  12:06:53,189 - #43 t
+INFO  12:06:53,189 - #6 ;
+INFO  12:06:53,189 - #4 }
+INFO  12:06:53,189 - #43 int
+INFO  12:06:53,189 - #43 s
+INFO  12:06:53,189 - #21 (
+INFO  12:06:53,189 - #22 )
+INFO  12:06:53,189 - #43 int
+INFO  12:06:53,189 - #43 a
+INFO  12:06:53,189 - #6 ;
+INFO  12:06:53,189 - #3 {
+INFO  12:06:53,189 - #43 int
+INFO  12:06:53,189 - #43 a
+ERROR 12:06:53,189 - 
+Sintaksna greska na liniji 38
+INFO  12:06:53,189 - #7 =
+INFO  12:06:53,189 - #43 xy
+INFO  12:06:53,189 - #21 (
+INFO  12:06:53,190 - #22 )
+INFO  12:06:53,190 - #6 ;
+INFO  12:06:53,190 - #15 return
+INFO  12:06:53,190 - #43 a
+INFO  12:06:53,190 - #6 ;
+ERROR 12:06:53,190 - Oporavak: designator
+INFO  12:06:53,190 - #4 }
+INFO  12:06:53,191 - #4 }
+INFO  12:06:53,192 - Program(
+  ProgramName(
+   Vlada
+  ) [ProgramName]
+  ConVarDecList_var(
+    ConVarDecList_con(
+      ConVarDecList_con(
+        ConVarDecList_e(
+        ) [ConVarDecList_e]
+        ConDecList(
+          Type(
+           int
+          ) [Type]
+          ConDecl(
+           pi
+            Constant_num(
+             4
+            ) [Constant_num]
+          ) [ConDecl]
+          ConDeclMore_e(
+          ) [ConDeclMore_e]
+        ) [ConDecList]
+      ) [ConVarDecList_con]
+      ConDecList(
+        Type(
+         int
+        ) [Type]
+        ConDecl(
+         g
+          Constant_num(
+           33
+          ) [Constant_num]
+        ) [ConDecl]
+        ConDeclMore_e(
+        ) [ConDeclMore_e]
+      ) [ConDecList]
+    ) [ConVarDecList_con]
+    VarDecl(
+      Type(
+       char
+      ) [Type]
+      VarDecVar_array(
+       y
+      ) [VarDecVar_array]
+      VarDeclMore_e(
+      ) [VarDeclMore_e]
+    ) [VarDecl]
+  ) [ConVarDecList_var]
+  MethodDeclList_m(
+    MethodDecl(
+      MethodInfo_void(
+       main
+      ) [MethodInfo_void]
+      FormPars_e(
+      ) [FormPars_e]
+      VarDeclList_v(
+        VarDeclList_v(
+          VarDeclList_e(
+          ) [VarDeclList_e]
+          VarDecl(
+            Type(
+             int
+            ) [Type]
+            VarDecVar_ident(
+             a
+            ) [VarDecVar_ident]
+            VarDeclMore_comma(
+              VarDecVar_array(
+               b
+              ) [VarDecVar_array]
+              VarDeclMore_e(
+              ) [VarDeclMore_e]
+            ) [VarDeclMore_comma]
+          ) [VarDecl]
+        ) [VarDeclList_v]
+        VarDecl(
+          Type(
+           int
+          ) [Type]
+          VarDecVar_array(
+           x
+          ) [VarDecVar_array]
+          VarDeclMore_e(
+          ) [VarDeclMore_e]
+        ) [VarDecl]
+      ) [VarDeclList_v]
+      Statements_s(
+        Statement_designator(
+          DesignatorStatement_assign(
+            Designator_ident(
+             x
+            ) [Designator_ident]
+            Assignop(
+            ) [Assignop]
+            Expr_term(
+              Term_factor(
+                Factor_plus(
+                  FactorSub_new_array(
+                    Type(
+                     int
+                    ) [Type]
+                    Expr_term(
+                      Term_factor(
+                        Factor_plus(
+                          FactorSub_number(
+                           5
+                          ) [FactorSub_number]
+                        ) [Factor_plus]
+                      ) [Term_factor]
+                    ) [Expr_term]
+                  ) [FactorSub_new_array]
+                ) [Factor_plus]
+              ) [Term_factor]
+            ) [Expr_term]
+          ) [DesignatorStatement_assign]
+        ) [Statement_designator]
+        Statements_s(
+          Statement_print_num(
+            Expr_term(
+              Term_factor(
+                Factor_plus(
+                  FactorSub_bool(
+                   0
+                  ) [FactorSub_bool]
+                ) [Factor_plus]
+              ) [Term_factor]
+            ) [Expr_term]
+           2
+          ) [Statement_print_num]
+          Statements_s(
+            Statement_return(
+            ) [Statement_return]
+            Statements_e(
+            ) [Statements_e]
+          ) [Statements_s]
+        ) [Statements_s]
+      ) [Statements_s]
+    ) [MethodDecl]
+    MethodDeclList_m(
+      MethodDecl(
+        MethodInfo_type(
+          Type(
+           int
+          ) [Type]
+         xy
+        ) [MethodInfo_type]
+        FormPars_e(
+        ) [FormPars_e]
+        VarDeclList_v(
+          VarDeclList_e(
+          ) [VarDeclList_e]
+          VarDecl(
+            Type(
+             int
+            ) [Type]
+            VarDecVar_ident(
+             t
+            ) [VarDecVar_ident]
+            VarDeclMore_e(
+            ) [VarDeclMore_e]
+          ) [VarDecl]
+        ) [VarDeclList_v]
+        Statements_s(
+          Statement_designator(
+            DesignatorStatement_inc(
+              Designator_ident(
+               t
+              ) [Designator_ident]
+            ) [DesignatorStatement_inc]
+          ) [Statement_designator]
+          Statements_s(
+            Statement_return_expr(
+              Expr_term(
+                Term_factor(
+                  Factor_plus(
+                    FactorSub_designator(
+                      Designator_ident(
+                       t
+                      ) [Designator_ident]
+                    ) [FactorSub_designator]
+                  ) [Factor_plus]
+                ) [Term_factor]
+              ) [Expr_term]
+            ) [Statement_return_expr]
+            Statements_e(
+            ) [Statements_e]
+          ) [Statements_s]
+        ) [Statements_s]
+      ) [MethodDecl]
+      MethodDeclList_m(
+        MethodDecl(
+          MethodInfo_type(
+            Type(
+             int
+            ) [Type]
+           s
+          ) [MethodInfo_type]
+          FormPars_e(
+          ) [FormPars_e]
+          VarDeclList_v(
+            VarDeclList_e(
+            ) [VarDeclList_e]
+            VarDecl(
+              Type(
+               int
+              ) [Type]
+              VarDecVar_ident(
+               a
+              ) [VarDecVar_ident]
+              VarDeclMore_e(
+              ) [VarDeclMore_e]
+            ) [VarDecl]
+          ) [VarDeclList_v]
+          Statements_s(
+            Statement_designator(
+              DesignatorStatement_assign_error(
+              ) [DesignatorStatement_assign_error]
+            ) [Statement_designator]
+            Statements_s(
+              Statement_return_expr(
+                Expr_term(
+                  Term_factor(
+                    Factor_plus(
+                      FactorSub_designator(
+                        Designator_ident(
+                         a
+                        ) [Designator_ident]
+                      ) [FactorSub_designator]
+                    ) [Factor_plus]
+                  ) [Term_factor]
+                ) [Expr_term]
+              ) [Statement_return_expr]
+              Statements_e(
+              ) [Statements_e]
+            ) [Statements_s]
+          ) [Statements_s]
+        ) [MethodDecl]
+        MethodDeclList_e(
+        ) [MethodDeclList_e]
+      ) [MethodDeclList_m]
+    ) [MethodDeclList_m]
+  ) [MethodDeclList_m]
+) [Program]
+INFO  12:06:53,192 - =====================================================================
+INFO  12:06:53,196 - =====================================================================
+ERROR 12:06:53,197 - Parsiranje NIJE uspesno zavrseno!

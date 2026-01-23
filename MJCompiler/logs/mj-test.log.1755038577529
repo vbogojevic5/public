@@ -1,0 +1,141 @@
+INFO  00:03:52,044 - Compiling source file: D:\Java\workspace\MJCompiler\test\program.mj
+INFO  00:03:52,063 - #2 program
+INFO  00:03:52,063 - #43 Vlada
+INFO  00:03:52,063 - #5 const
+INFO  00:03:52,063 - #43 int
+INFO  00:03:52,063 - #43 pi
+INFO  00:03:52,064 - #7 =
+INFO  00:03:52,064 - #44 4
+INFO  00:03:52,064 - #6 ;
+INFO  00:03:52,064 - #5 const
+INFO  00:03:52,064 - #43 int
+INFO  00:03:52,064 - #43 g
+INFO  00:03:52,065 - #7 =
+INFO  00:03:52,065 - #44 33
+INFO  00:03:52,065 - #6 ;
+INFO  00:03:52,065 - #43 char
+INFO  00:03:52,065 - #43 x
+INFO  00:03:52,065 - #8 ,
+INFO  00:03:52,065 - #43 y
+INFO  00:03:52,065 - #23 [
+INFO  00:03:52,065 - #24 ]
+INFO  00:03:52,065 - #6 ;
+INFO  00:03:52,065 - #3 {
+INFO  00:03:52,066 - #9 void
+INFO  00:03:52,066 - #43 main
+INFO  00:03:52,066 - #21 (
+INFO  00:03:52,066 - #22 )
+INFO  00:03:52,066 - #43 int
+INFO  00:03:52,066 - #43 i
+INFO  00:03:52,067 - #6 ;
+INFO  00:03:52,067 - #3 {
+INFO  00:03:52,067 - #17 print
+INFO  00:03:52,067 - #21 (
+INFO  00:03:52,067 - #43 int
+INFO  00:03:52,067 - #22 )
+INFO  00:03:52,067 - #6 ;
+INFO  00:03:52,067 - #4 }
+INFO  00:03:52,068 - #4 }
+INFO  00:03:52,069 - Program(
+  ProgramName(
+   Vlada
+  ) [ProgramName]
+  ConVarDecList_var(
+    ConVarDecList_con(
+      ConVarDecList_con(
+        ConVarDecList_e(
+        ) [ConVarDecList_e]
+        ConDecList(
+          Type(
+           int
+          ) [Type]
+          ConDecl(
+           pi
+            Constant_num(
+             4
+            ) [Constant_num]
+          ) [ConDecl]
+          ConDeclMore_e(
+          ) [ConDeclMore_e]
+        ) [ConDecList]
+      ) [ConVarDecList_con]
+      ConDecList(
+        Type(
+         int
+        ) [Type]
+        ConDecl(
+         g
+          Constant_num(
+           33
+          ) [Constant_num]
+        ) [ConDecl]
+        ConDeclMore_e(
+        ) [ConDeclMore_e]
+      ) [ConDecList]
+    ) [ConVarDecList_con]
+    VarDecl(
+      Type(
+       char
+      ) [Type]
+      VarDecVar_ident(
+       x
+      ) [VarDecVar_ident]
+      VarDeclMore_comma(
+        VarDecVar_array(
+         y
+        ) [VarDecVar_array]
+        VarDeclMore_e(
+        ) [VarDeclMore_e]
+      ) [VarDeclMore_comma]
+    ) [VarDecl]
+  ) [ConVarDecList_var]
+  MethodDeclList_m(
+    MethodDecl(
+      MethodInfo_void(
+       main
+      ) [MethodInfo_void]
+      FormPars_e(
+      ) [FormPars_e]
+      VarDeclList_v(
+        VarDeclList_e(
+        ) [VarDeclList_e]
+        VarDecl(
+          Type(
+           int
+          ) [Type]
+          VarDecVar_ident(
+           i
+          ) [VarDecVar_ident]
+          VarDeclMore_e(
+          ) [VarDeclMore_e]
+        ) [VarDecl]
+      ) [VarDeclList_v]
+      Statements_s(
+        Statement_print(
+          Expr_term(
+            Term_factor(
+              Factor_plus(
+                FactorSub_designator(
+                  Designator_ident(
+                   int
+                  ) [Designator_ident]
+                ) [FactorSub_designator]
+              ) [Factor_plus]
+            ) [Term_factor]
+          ) [Expr_term]
+        ) [Statement_print]
+        Statements_e(
+        ) [Statements_e]
+      ) [Statements_s]
+    ) [MethodDecl]
+    MethodDeclList_e(
+    ) [MethodDeclList_e]
+  ) [MethodDeclList_m]
+) [Program]
+INFO  00:03:52,069 - =====================================================================
+INFO  00:03:52,073 - report ime: main na liniji 9
+INFO  00:03:52,073 - report: 0 na liniji 9
+ERROR 00:03:52,073 - Neadekvatna promenljivi: int na liniji 11
+INFO  00:03:52,073 - report 2: 0 na liniji 1
+INFO  00:03:52,073 - =====================================================================
+ERROR 00:03:52,074 - Parsiranje NIJE uspesno zavrseno!

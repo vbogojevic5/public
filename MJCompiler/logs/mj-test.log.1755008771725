@@ -1,0 +1,213 @@
+INFO  16:25:44,993 - Compiling source file: D:\Java\workspace\MJCompiler\test\program.mj
+INFO  16:25:45,017 - #2 program
+INFO  16:25:45,017 - #43 Vlada
+INFO  16:25:45,017 - #5 const
+INFO  16:25:45,017 - #43 int
+INFO  16:25:45,017 - #43 pi
+INFO  16:25:45,018 - #7 =
+INFO  16:25:45,018 - #44 4
+INFO  16:25:45,018 - #6 ;
+INFO  16:25:45,019 - #5 const
+INFO  16:25:45,019 - #43 int
+INFO  16:25:45,019 - #43 g
+INFO  16:25:45,019 - #7 =
+INFO  16:25:45,019 - #44 33
+INFO  16:25:45,020 - #6 ;
+INFO  16:25:45,020 - #43 char
+INFO  16:25:45,020 - #43 x
+INFO  16:25:45,020 - #8 ,
+INFO  16:25:45,020 - #43 y
+INFO  16:25:45,020 - #23 [
+INFO  16:25:45,020 - #24 ]
+INFO  16:25:45,020 - #6 ;
+INFO  16:25:45,021 - #3 {
+INFO  16:25:45,021 - #9 void
+INFO  16:25:45,021 - #43 main
+INFO  16:25:45,021 - #21 (
+INFO  16:25:45,021 - #43 int
+INFO  16:25:45,021 - #43 i
+INFO  16:25:45,021 - #22 )
+INFO  16:25:45,022 - #3 {
+INFO  16:25:45,022 - #43 i
+INFO  16:25:45,022 - #7 =
+INFO  16:25:45,022 - #43 i
+INFO  16:25:45,023 - #29 *
+INFO  16:25:45,023 - #43 i
+INFO  16:25:45,024 - #29 *
+INFO  16:25:45,024 - #43 i
+INFO  16:25:45,024 - #6 ;
+INFO  16:25:45,024 - #4 }
+INFO  16:25:45,025 - #43 bool
+INFO  16:25:45,025 - #43 m
+INFO  16:25:45,025 - #21 (
+INFO  16:25:45,025 - #43 int
+INFO  16:25:45,025 - #43 i
+INFO  16:25:45,025 - #8 ,
+INFO  16:25:45,025 - #43 char
+INFO  16:25:45,026 - #43 a
+INFO  16:25:45,026 - #8 ,
+INFO  16:25:45,026 - #43 bool
+INFO  16:25:45,026 - #43 b
+INFO  16:25:45,026 - #23 [
+INFO  16:25:45,026 - #24 ]
+INFO  16:25:45,026 - #22 )
+INFO  16:25:45,026 - #3 {
+INFO  16:25:45,026 - #4 }
+INFO  16:25:45,026 - #4 }
+INFO  16:25:45,027 - Program(
+  ProgramName(
+   Vlada
+  ) [ProgramName]
+  ConVarDecList_var(
+    ConVarDecList_con(
+      ConVarDecList_con(
+        ConVarDecList_e(
+        ) [ConVarDecList_e]
+        ConDecList(
+          Type(
+           int
+          ) [Type]
+          ConDecl(
+           pi
+            Constant_num(
+             4
+            ) [Constant_num]
+          ) [ConDecl]
+          ConDeclMore_e(
+          ) [ConDeclMore_e]
+        ) [ConDecList]
+      ) [ConVarDecList_con]
+      ConDecList(
+        Type(
+         int
+        ) [Type]
+        ConDecl(
+         g
+          Constant_num(
+           33
+          ) [Constant_num]
+        ) [ConDecl]
+        ConDeclMore_e(
+        ) [ConDeclMore_e]
+      ) [ConDecList]
+    ) [ConVarDecList_con]
+    VarDecl(
+      Type(
+       char
+      ) [Type]
+      VarDecVar_ident(
+       x
+      ) [VarDecVar_ident]
+      VarDeclMore_comma(
+        VarDecVar_array(
+         y
+        ) [VarDecVar_array]
+        VarDeclMore_e(
+        ) [VarDeclMore_e]
+      ) [VarDeclMore_comma]
+    ) [VarDecl]
+  ) [ConVarDecList_var]
+  MethodDeclList_m(
+    MethodDecl(
+      MethodSignature_void(
+       main
+        FormPars_list(
+          FormPar_ident(
+            Type(
+             int
+            ) [Type]
+           i
+          ) [FormPar_ident]
+          FormParsMore_e(
+          ) [FormParsMore_e]
+        ) [FormPars_list]
+      ) [MethodSignature_void]
+      VarDeclList_e(
+      ) [VarDeclList_e]
+      Statements_s(
+        Statement_designator(
+          DesignatorStatement_assign(
+            Designator_ident(
+             i
+            ) [Designator_ident]
+            Assignop(
+            ) [Assignop]
+            Expr_term(
+              Term_mulop(
+                Term_mulop(
+                  Term_factor(
+                    Factor_designator(
+                      Designator_ident(
+                       i
+                      ) [Designator_ident]
+                    ) [Factor_designator]
+                  ) [Term_factor]
+                  Mulop_mul(
+                  ) [Mulop_mul]
+                  Factor_designator(
+                    Designator_ident(
+                     i
+                    ) [Designator_ident]
+                  ) [Factor_designator]
+                ) [Term_mulop]
+                Mulop_mul(
+                ) [Mulop_mul]
+                Factor_designator(
+                  Designator_ident(
+                   i
+                  ) [Designator_ident]
+                ) [Factor_designator]
+              ) [Term_mulop]
+            ) [Expr_term]
+          ) [DesignatorStatement_assign]
+        ) [Statement_designator]
+        Statements_e(
+        ) [Statements_e]
+      ) [Statements_s]
+    ) [MethodDecl]
+    MethodDeclList_m(
+      MethodDecl(
+        MethodSignature_type(
+          Type(
+           bool
+          ) [Type]
+         m
+          FormPars_list(
+            FormPar_ident(
+              Type(
+               int
+              ) [Type]
+             i
+            ) [FormPar_ident]
+            FormParsMore_comma(
+              FormPar_ident(
+                Type(
+                 char
+                ) [Type]
+               a
+              ) [FormPar_ident]
+              FormParsMore_comma(
+                FormPar_array(
+                  Type(
+                   bool
+                  ) [Type]
+                 b
+                ) [FormPar_array]
+                FormParsMore_e(
+                ) [FormParsMore_e]
+              ) [FormParsMore_comma]
+            ) [FormParsMore_comma]
+          ) [FormPars_list]
+        ) [MethodSignature_type]
+        VarDeclList_e(
+        ) [VarDeclList_e]
+        Statements_e(
+        ) [Statements_e]
+      ) [MethodDecl]
+      MethodDeclList_e(
+      ) [MethodDeclList_e]
+    ) [MethodDeclList_m]
+  ) [MethodDeclList_m]
+) [Program]
+INFO  16:25:45,028 - =====================================================================
+ERROR 16:25:45,031 - Semanticka greska. [FormPar_var] na liniji 9

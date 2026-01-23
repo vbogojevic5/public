@@ -1,0 +1,56 @@
+<div class="dashboard-container">
+  <div class="section-header">
+    <div class="header-content">
+      <h1 class="section-title">Notification Settings</h1>
+      <p class="section-subtitle">Customize your notification preferences to stay informed about what matters most to you.</p>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-secondary" (click)="resetToDefaults()">
+        <i class="fas fa-undo"></i>
+        Reset to Defaults
+      </button>
+    </div>
+  </div>
+
+  <div class="settings-content">
+    <!-- Notification Categories -->
+    <div class="notification-categories">
+      <div *ngFor="let category of ['tasks', 'teams', 'general', 'system']" class="content-card category-section">
+        <div class="category-header">
+          <h3 class="category-title">{{ getCategoryName(category) }}</h3>
+          <div class="category-toggle">
+            <label class="toggle-switch">
+              <input 
+                type="checkbox" 
+                [checked]="isCategoryEnabled(category)"
+                [indeterminate]="isCategoryPartiallyEnabled(category)"
+                (change)="toggleCategory(category)">
+              <span class="toggle-slider"></span>
+            </label>
+            <span class="toggle-label text-secondary">
+              {{ isCategoryEnabled(category) ? 'All On' : isCategoryPartiallyEnabled(category) ? 'Some On' : 'All Off' }}
+            </span>
+          </div>
+        </div>
+
+        <div class="settings-list">
+          <div *ngFor="let setting of getCategorySettings(category)" class="setting-item">
+            <div class="setting-info">
+              <h4 class="setting-name text-base font-medium">{{ setting.name }}</h4>
+              <p class="setting-description text-sm text-secondary">{{ setting.description }}</p>
+            </div>
+            <div class="setting-control">
+              <label class="toggle-switch">
+                <input 
+                  type="checkbox" 
+                  [checked]="setting.enabled"
+                  (change)="toggleSetting(setting.id)">
+                <span class="toggle-slider"></span>
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

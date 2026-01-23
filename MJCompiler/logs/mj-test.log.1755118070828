@@ -1,0 +1,14 @@
+INFO  22:44:07,376 - Compiling source file: D:\Java\workspace\MJCompiler\test\program.mj
+INFO  22:44:07,401 - #2 program
+INFO  22:44:07,401 - #43 test302
+INFO  22:44:07,401 - #3 {
+INFO  22:44:07,402 - #9 void
+INFO  22:44:07,402 - #43 main
+INFO  22:44:07,402 - #21 (
+INFO  22:44:07,402 - #22 )
+INFO  22:44:07,402 - #3 {
+INFO  22:44:07,403 - #4 }
+ERROR 22:44:07,403 - 
+Sintaksna greska na liniji 14
+INFO  22:44:07,403 - #4 }
+ERROR 22:44:07,403 - Fatalna greska, parsiranje se ne moze nastaviti na liniji 16

@@ -1,0 +1,146 @@
+/* Reuse global modal styles; keep component-specific hooks if needed */
+
+/* Number input wrapper */
+.number-input-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+  max-width: 200px;
+}
+
+.number-input {
+  width: 100%;
+  padding-right: 4rem; /* Make room for the controls */
+  text-align: center;
+  font-weight: 600;
+  font-size: 1.1rem;
+}
+
+.number-input-controls {
+  position: absolute;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  border-left: 1px solid var(--color-border);
+}
+
+.number-btn {
+  flex: 1;
+  background: var(--color-surface);
+  border: none;
+  border-bottom: 1px solid var(--color-border);
+  color: var(--color-text);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.25rem;
+  transition: all 0.2s ease;
+  min-height: 1.5rem;
+}
+
+.number-btn:last-child {
+  border-bottom: none;
+}
+
+.number-btn:hover:not(:disabled) {
+  background: var(--color-primary);
+  color: white;
+}
+
+.number-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.number-btn i {
+  font-size: 0.75rem;
+}
+
+/* Form description */
+.form-description {
+  color: var(--color-secondary);
+  font-size: 0.875rem;
+  margin-bottom: var(--spacing-sm);
+  line-height: 1.4;
+}
+
+/* Input hint */
+.input-hint {
+  color: var(--color-secondary);
+  font-size: 0.75rem;
+  margin-top: var(--spacing-xs);
+  font-style: italic;
+}
+
+/* Preview section */
+.preview-section {
+  margin-top: var(--spacing-lg);
+  padding: var(--spacing-md);
+  background: var(--color-background-secondary);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+}
+
+.preview-title {
+  margin: 0 0 var(--spacing-sm) 0;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.preview-info {
+  margin: 0;
+}
+
+.preview-info p {
+  margin: 0 0 var(--spacing-xs) 0;
+  font-size: 0.875rem;
+  color: var(--color-text);
+  line-height: 1.4;
+}
+
+.preview-info p:last-child {
+  margin-bottom: 0;
+}
+
+.preview-warning {
+  color: var(--color-warning) !important;
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+}
+
+.preview-warning i {
+  font-size: 0.875rem;
+}
+
+/* Dark theme adjustments */
+[data-theme="dark"] .preview-section {
+  background: var(--color-background-secondary);
+  border-color: var(--color-border);
+}
+
+[data-theme="dark"] .number-btn {
+  background: var(--color-surface);
+  border-color: var(--color-border);
+  color: var(--color-text);
+}
+
+[data-theme="dark"] .number-btn:hover:not(:disabled) {
+  background: var(--color-primary);
+  color: white;
+}
+
+[data-theme="dark"] .number-input {
+  background: var(--color-surface);
+  border-color: var(--color-border);
+  color: var(--color-text);
+}
+
+[data-theme="dark"] .number-input:focus {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}

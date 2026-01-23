@@ -1,0 +1,12 @@
+<div class="app-container">
+  <!-- Header - shown on all pages except auth pages -->
+  <app-navbar *ngIf="showHeader$ | async"></app-navbar>
+  
+  <!-- Sidebar - shown on all pages except auth pages -->
+  <app-sidebar *ngIf="showSidebar$ | async"></app-sidebar>
+  
+  <!-- Main content area -->
+  <main class="main-content" [class.with-sidebar]="showSidebar$ | async">
+    <router-outlet></router-outlet>
+  </main>
+</div>

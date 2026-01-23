@@ -1,0 +1,116 @@
+<div class="gantt-container">
+  <!-- Header Controls -->
+  <div class="gantt-header">
+    <div class="gantt-controls">
+      
+      <div class="project-filter" *ngIf="showProjectFilter">
+        <label class="filter-label">Filter by Project:</label>
+        <div class="custom-dropdown">
+          <div class="custom-dropdown-container">
+            <input type="text" class="form-input custom-dropdown-input" [value]="getSelectedProjectName()" placeholder="Select project..." readonly (click)="onProjectDropdownClick()" (blur)="onProjectDropdownBlur()">
+            <i class="fas fa-chevron-down custom-dropdown-icon" (click)="onProjectDropdownClick()"></i>
+          </div>
+          <div class="custom-dropdown-content" *ngIf="showProjectDropdown" (mousedown)="$event.preventDefault()" style="width: 100%; min-width: 200px;">
+            <div class="custom-dropdown-option" (click)="onProjectFilterChange('all')">
+              <span class="custom-dropdown-label">All Projects</span>
+            </div>
+            <div class="custom-dropdown-option" (click)="onProjectFilterChange('general')">
+              <span class="custom-dropdown-label">General Tasks</span>
+            </div>
+            <div *ngFor="let project of projects" class="custom-dropdown-option" (click)="onProjectFilterChange(project._id)">
+              <span class="custom-dropdown-label">{{ project.name }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Priority Filter -->
+      <div class="priority-filter">
+        <label class="filter-label">Filter by Priority:</label>
+        <div class="filter-options">
+          <label *ngFor="let priority of priorityOptions" class="filter-option">
+            <input 
+              type="checkbox" 
+              [checked]="isPrioritySelected(priority.value)"
+              (change)="onPriorityToggle(priority.value)"
+              class="filter-checkbox">
+            <span 
+              class="filter-button" 
+              [class.active]="isPrioritySelected(priority.value)"
+              [style.border-color]="priority.color"
+              [style.background-color]="isPrioritySelected(priority.value) ? priority.color : 'var(--color-surface)'"
+              [style.color]="isPrioritySelected(priority.value) ? 'white' : 'var(--color-text)'">
+              {{ priority.label }}
+            </span>
+          </label>
+        </div>
+      </div>
+
+      <div class="month-navigation">
+        <button class="btn btn-outline" (click)="goToPreviousMonth()">
+          <i class="fas fa-chevron-left"></i>
+        </button>
+        <button class="btn btn-primary" (click)="goToCurrentMonth()">
+          {{ displayMonthYear }}
+        </button>
+        <button class="btn btn-outline" (click)="goToNextMonth()">
+          <i class="fas fa-chevron-right"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Gantt Chart -->
+  <div class="gantt-chart-container">
+    <!-- Timeline Header -->
+    <div class="gantt-timeline-header">
+      <div class="gantt-row-header">Task Type</div>
+      <div class="gantt-timeline">
+        <div class="gantt-day-header" *ngFor="let day of daysInMonth; let i = index" [class.today]="isToday(day)">
+          <div class="day-number">{{ day }}</div>
+          <div class="day-name">{{ dayNames[i] }}</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Gantt Rows -->
+    <div class="gantt-rows">
+      <div class="gantt-row" *ngFor="let row of ganttRows">
+        <div class="gantt-row-label">
+          <span class="task-type-label">{{ row.taskType | titlecase }}</span>
+          <span class="task-count">({{ row.tasks.length }})</span>
+        </div>
+        <div class="gantt-row-content" [style.min-height]="(row.tasks.length > 0 ? row.tasks[0].totalStackHeight * 40 + 16 : 60) + 'px'">
+          <div class="gantt-timeline-grid">
+            <div class="gantt-day-cell" *ngFor="let day of daysInMonth" [class.today]="isToday(day)"></div>
+          </div>
+          <div class="gantt-tasks">
+            <div class="gantt-task-bar" 
+                 *ngFor="let ganttTask of row.tasks"
+                 [style.background-color]="getTaskPriorityColor(ganttTask.task.priority)"
+                 [style.left]="ganttTask.leftPosition + '%'"
+                 [style.width]="ganttTask.width + '%'"
+                 [style.top]="(ganttTask.stackLevel * 40) + 8 + 'px'"
+                 [title]="ganttTask.task.title + ' - ' + ganttTask.task.description + ' (' + ganttTask.duration + ' days)'"
+                 (click)="onTaskClick(ganttTask.task)">
+              <span class="task-title">{{ ganttTask.task.title }}</span>
+              <span class="task-duration">{{ ganttTask.duration }}d</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Legend -->
+  <div class="gantt-legend">
+    <h4>Task Priorities</h4>
+    <div class="legend-items">
+      <div class="legend-item" *ngFor="let priority of priorityOptions">
+        <div class="legend-color" [style.background-color]="getTaskPriorityColor(priority.value)"></div>
+        <span class="legend-label">{{ priority.label }}</span>
+        <span class="legend-count">({{ getPriorityTaskCount(priority.value) }})</span>
+      </div>
+    </div>
+  </div>
+</div>

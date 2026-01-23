@@ -1,0 +1,188 @@
+INFO  01:07:35,722 - Compiling source file: D:\Java\workspace\MJCompiler\test\program.mj
+INFO  01:07:35,739 - #2 program
+INFO  01:07:35,740 - #43 Vlada
+INFO  01:07:35,740 - #5 const
+INFO  01:07:35,740 - #43 int
+INFO  01:07:35,740 - #43 pi
+INFO  01:07:35,741 - #7 =
+INFO  01:07:35,741 - #44 4
+INFO  01:07:35,741 - #6 ;
+INFO  01:07:35,741 - #5 const
+INFO  01:07:35,741 - #43 int
+INFO  01:07:35,742 - #43 g
+INFO  01:07:35,742 - #7 =
+INFO  01:07:35,742 - #44 33
+INFO  01:07:35,742 - #6 ;
+INFO  01:07:35,742 - #43 char
+INFO  01:07:35,742 - #43 y
+INFO  01:07:35,742 - #23 [
+INFO  01:07:35,742 - #24 ]
+INFO  01:07:35,742 - #6 ;
+INFO  01:07:35,742 - #3 {
+INFO  01:07:35,743 - #9 void
+INFO  01:07:35,743 - #43 main
+INFO  01:07:35,743 - #21 (
+INFO  01:07:35,743 - #22 )
+INFO  01:07:35,743 - #43 int
+INFO  01:07:35,743 - #43 a
+INFO  01:07:35,743 - #8 ,
+INFO  01:07:35,743 - #43 b
+INFO  01:07:35,743 - #23 [
+INFO  01:07:35,743 - #24 ]
+INFO  01:07:35,744 - #6 ;
+INFO  01:07:35,744 - #43 int
+INFO  01:07:35,744 - #43 x
+INFO  01:07:35,744 - #23 [
+INFO  01:07:35,744 - #24 ]
+INFO  01:07:35,744 - #6 ;
+INFO  01:07:35,744 - #3 {
+INFO  01:07:35,744 - #43 x
+INFO  01:07:35,744 - #7 =
+INFO  01:07:35,744 - #18 new
+INFO  01:07:35,744 - #43 int
+INFO  01:07:35,744 - #23 [
+INFO  01:07:35,744 - #44 5
+INFO  01:07:35,744 - #24 ]
+INFO  01:07:35,745 - #6 ;
+INFO  01:07:35,745 - #43 x
+INFO  01:07:35,745 - #40 ++
+INFO  01:07:35,745 - #6 ;
+INFO  01:07:35,745 - #4 }
+INFO  01:07:35,745 - #4 }
+INFO  01:07:35,746 - Program(
+  ProgramName(
+   Vlada
+  ) [ProgramName]
+  ConVarDecList_var(
+    ConVarDecList_con(
+      ConVarDecList_con(
+        ConVarDecList_e(
+        ) [ConVarDecList_e]
+        ConDecList(
+          Type(
+           int
+          ) [Type]
+          ConDecl(
+           pi
+            Constant_num(
+             4
+            ) [Constant_num]
+          ) [ConDecl]
+          ConDeclMore_e(
+          ) [ConDeclMore_e]
+        ) [ConDecList]
+      ) [ConVarDecList_con]
+      ConDecList(
+        Type(
+         int
+        ) [Type]
+        ConDecl(
+         g
+          Constant_num(
+           33
+          ) [Constant_num]
+        ) [ConDecl]
+        ConDeclMore_e(
+        ) [ConDeclMore_e]
+      ) [ConDecList]
+    ) [ConVarDecList_con]
+    VarDecl(
+      Type(
+       char
+      ) [Type]
+      VarDecVar_array(
+       y
+      ) [VarDecVar_array]
+      VarDeclMore_e(
+      ) [VarDeclMore_e]
+    ) [VarDecl]
+  ) [ConVarDecList_var]
+  MethodDeclList_m(
+    MethodDecl(
+      MethodInfo_void(
+       main
+      ) [MethodInfo_void]
+      FormPars_e(
+      ) [FormPars_e]
+      VarDeclList_v(
+        VarDeclList_v(
+          VarDeclList_e(
+          ) [VarDeclList_e]
+          VarDecl(
+            Type(
+             int
+            ) [Type]
+            VarDecVar_ident(
+             a
+            ) [VarDecVar_ident]
+            VarDeclMore_comma(
+              VarDecVar_array(
+               b
+              ) [VarDecVar_array]
+              VarDeclMore_e(
+              ) [VarDeclMore_e]
+            ) [VarDeclMore_comma]
+          ) [VarDecl]
+        ) [VarDeclList_v]
+        VarDecl(
+          Type(
+           int
+          ) [Type]
+          VarDecVar_array(
+           x
+          ) [VarDecVar_array]
+          VarDeclMore_e(
+          ) [VarDeclMore_e]
+        ) [VarDecl]
+      ) [VarDeclList_v]
+      Statements_s(
+        Statement_designator(
+          DesignatorStatement_assign(
+            Designator_ident(
+             x
+            ) [Designator_ident]
+            Assignop(
+            ) [Assignop]
+            Expr_term(
+              Term_factor(
+                Factor_plus(
+                  FactorSub_new_array(
+                    Type(
+                     int
+                    ) [Type]
+                    Expr_term(
+                      Term_factor(
+                        Factor_plus(
+                          FactorSub_number(
+                           5
+                          ) [FactorSub_number]
+                        ) [Factor_plus]
+                      ) [Term_factor]
+                    ) [Expr_term]
+                  ) [FactorSub_new_array]
+                ) [Factor_plus]
+              ) [Term_factor]
+            ) [Expr_term]
+          ) [DesignatorStatement_assign]
+        ) [Statement_designator]
+        Statements_s(
+          Statement_designator(
+            DesignatorStatement_inc(
+              Designator_ident(
+               x
+              ) [Designator_ident]
+            ) [DesignatorStatement_inc]
+          ) [Statement_designator]
+          Statements_e(
+          ) [Statements_e]
+        ) [Statements_s]
+      ) [Statements_s]
+    ) [MethodDecl]
+    MethodDeclList_e(
+    ) [MethodDeclList_e]
+  ) [MethodDeclList_m]
+) [Program]
+INFO  01:07:35,747 - =====================================================================
+ERROR 01:07:35,750 - Inkrement ne int promenljive: x na liniji 25
+INFO  01:07:35,751 - =====================================================================
+ERROR 01:07:35,751 - Parsiranje NIJE uspesno zavrseno!

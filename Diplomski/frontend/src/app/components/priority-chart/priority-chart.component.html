@@ -1,0 +1,210 @@
+<div class="task-filters" *ngIf="showFilters">    
+      <!-- Project Filter -->
+      <div class="dropdown-filter">
+        <label class="dropdown-filter-label">Filter by Project:</label>
+        <div class="custom-dropdown">
+          <div class="custom-dropdown-container">
+            <input 
+              type="text" 
+              class="form-input custom-dropdown-input" 
+              [value]="getSelectedProjectName()" 
+              placeholder="All Tasks" 
+              readonly 
+              (click)="onProjectDropdownClick()" 
+              (blur)="onProjectDropdownBlur()"
+            >
+            <i class="fas fa-chevron-down custom-dropdown-icon" (click)="onProjectDropdownClick()"></i>
+          </div>
+          <div class="custom-dropdown-content" *ngIf="showProjectDropdown" (mousedown)="$event.preventDefault()">
+            <div class="custom-dropdown-option" (click)="onProjectFilterChange('all')">
+              <span class="custom-dropdown-label">All Tasks</span>
+            </div>
+            <div class="custom-dropdown-option" (click)="onProjectFilterChange('general')">
+              <span class="custom-dropdown-label">General Tasks</span>
+            </div>
+            <div *ngFor="let project of projects" class="custom-dropdown-option" (click)="onProjectFilterChange(project._id)">
+              <span class="custom-dropdown-label">{{ project.name }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="chart-stats">
+        <span class="total-tasks">{{ totalTasks }} total tasks</span>
+      </div>
+
+      <!-- User Filter -->
+      <div class="dropdown-filter">
+        <label class="dropdown-filter-label">Filter by Assignee:</label>
+        <div class="assign-dropdown">
+          <div class="assign-search-container">
+            <input 
+              type="text" 
+              class="form-input assign-search" 
+              [(ngModel)]="assignSearchTerm" 
+              placeholder="Search users..." 
+              (click)="toggleUserDropdown()" 
+              (blur)="onUserSearchBlur()" 
+              (input)="onUserSearchChange()" 
+              (focus)="onUserSearchFocus()">
+            <i class="fas fa-chevron-down assign-dropdown-icon" (click)="toggleUserDropdown()" (mousedown)="$event.preventDefault()"></i>
+          </div>
+          <div class="assign-dropdown-content" *ngIf="showUserDropdown" (mousedown)="$event.preventDefault()" (click)="onUserDropdownClick()" (mouseup)="$event.preventDefault()">
+            <div class="assign-section">
+              <div class="assign-section-header">
+                <h4>All Users</h4>
+              </div>
+              <div class="assign-options">
+                <label class="assign-option" (click)="$event.stopPropagation()" (mousedown)="$event.stopPropagation()">
+                  <input 
+                    type="checkbox" 
+                    [checked]="isAllUsersSelected()" 
+                    (change)="onAllUsersToggle()" 
+                    (click)="$event.stopPropagation()" 
+                    class="assign-checkbox">
+                  <span class="assign-label">All Users</span>
+                </label>
+              </div>
+            </div>
+            <div class="assign-section">
+              <div class="assign-section-header">
+                <h4>Users</h4>
+              </div>
+              <div class="assign-options">
+                <label *ngFor="let user of filteredUsers" class="assign-option" (click)="$event.stopPropagation()" (mousedown)="$event.stopPropagation()">
+                  <input 
+                    type="checkbox" 
+                    [checked]="isUserSelected(user._id)" 
+                    (change)="onUserSelectionChange(user, $event)" 
+                    (click)="$event.stopPropagation()" 
+                    class="assign-checkbox">
+                  <span class="assign-label">{{ user.first_name }} {{ user.last_name }}</span>
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+</div>
+
+
+  <div class="charts-grid">
+      <!-- Priority Bar Chart -->
+      <div class="chart-container">
+        <div class="priority-chart">
+          <h4 class="chart-subtitle">Task Priority Distribution</h4>
+          <div class="bar-chart-container">
+            <div class="chart-wrapper" *ngIf="priorityData.length > 0; else noData">
+              <canvas #priorityChart></canvas>
+            </div>
+            <ng-template #noData>
+              <div class="no-data">
+                <i class="fas fa-chart-bar"></i>
+                <p>No tasks to display</p>
+              </div>
+            </ng-template>
+          </div>
+          
+          <!-- Priority Breakdown -->
+          <div class="priority-breakdown" *ngIf="priorityData.length > 0">
+            <div class="priority-list">
+              <div class="priority-item" *ngFor="let priority of priorityData">
+                <div class="priority-info">
+                  <div class="priority-indicator" [style.background-color]="priority.color"></div>
+                  <span class="priority-name">{{ getPriorityLabel(priority.priority) }}  - {{ priority.percentage }}%</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Status Pie Chart -->
+      <div class="chart-container">
+        <div class="status-chart">
+          <h4 class="chart-subtitle">Task Status Distribution</h4>
+          <div class="pie-chart-container">
+            <div class="chart-wrapper" *ngIf="statusData.length > 0; else noStatusData">
+              <canvas #statusChart></canvas>
+            </div>
+            <ng-template #noStatusData>
+              <div class="no-data">
+                <i class="fas fa-chart-pie"></i>
+                <p>No status data available</p>
+              </div>
+            </ng-template>
+          </div>
+          
+          <!-- Status Breakdown -->
+          <div class="status-breakdown" *ngIf="statusData.length > 0">
+            <div class="status-list">
+              <div class="status-item" *ngFor="let status of statusData">
+                <div class="status-info">
+                  <div class="status-indicator" [style.background-color]="status.color"></div>
+                  <span class="status-name">{{ status.status }} - {{ status.percentage }}%</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+  </div>
+
+
+  <div class="charts-grid">
+      <!-- Task Types Breakdown -->
+      <div class="chart-container">
+        <div class="types-chart" *ngIf="showTypes">
+          <h4 class="chart-subtitle">Task Type Distribution</h4>
+          <div class="types-list" *ngIf="typeData.length > 0; else noTypesData">
+            <div class="type-item" *ngFor="let type of typeData">
+              <div class="type-info">
+                <span class="type-name">{{ type.type }}</span>
+                <span class="type-count">{{ type.count }}</span>
+              </div>
+              <div class="type-bar-container">
+                <div class="type-bar" 
+                    [style.width.%]="type.percentage"
+                    [style.background-color]="getTypeColor(type.type)">
+                </div>
+              </div>
+              <div class="type-percentage">{{ type.percentage }}%</div>
+            </div>
+          </div>
+          <ng-template #noTypesData>
+            <div class="no-data">
+              <i class="fas fa-list"></i>
+              <p>No task types to display</p>
+            </div>
+          </ng-template>
+        </div>
+      </div>
+
+      <!-- Mixed Statistics -->
+      <div class="chart-container">
+        <div class="mixed-stats">
+          <h4 class="chart-subtitle">Organization Statistics</h4>
+          <div class="stats-list" *ngIf="mixedStats.length > 0; else noStatsData">
+            <div class="stat-item" *ngFor="let stat of mixedStats">
+              <div class="stat-info">
+                <span class="stat-name">{{ stat.name }}</span>
+                <span class="stat-value">{{ stat.value }}</span>
+              </div>
+              <div class="stat-bar-container">
+                <div class="stat-bar" 
+                    [style.width.%]="stat.percentage"
+                    [style.background-color]="stat.color">
+                </div>
+              </div>
+              <div class="stat-percentage">{{ stat.percentage }}%</div>
+            </div>
+          </div>
+          <ng-template #noStatsData>
+            <div class="no-data">
+              <i class="fas fa-chart-line"></i>
+              <p>No statistics available</p>
+            </div>
+          </ng-template>
+        </div>
+      </div>
+  </div>

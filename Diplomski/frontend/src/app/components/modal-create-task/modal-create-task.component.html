@@ -1,0 +1,151 @@
+<div class="modal-overlay" *ngIf="show" (click)="close()">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3 class="modal-title">Create New Task</h3>
+      <button class="modal-close" (click)="close()">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+
+    <form class="modal-body" (ngSubmit)="submit()" #taskForm="ngForm">
+      <div class="form-group">
+        <label class="form-label">Task Title *</label>
+        <input type="text" class="form-input" [(ngModel)]="createTaskForm.title" name="title" placeholder="Enter task title" required>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Description</label>
+        <textarea class="form-input" [(ngModel)]="createTaskForm.description" name="description" placeholder="Enter task description" rows="3"></textarea>
+      </div>
+
+      <div class="form-row-1">
+        <div class="form-group">
+          <label class="form-label">Project</label>
+          <div class="custom-dropdown">
+            <div class="custom-dropdown-container">
+              <input type="text" class="form-input custom-dropdown-input" [(ngModel)]="selectedProjectName" name="project_display" placeholder="Select project..." readonly (click)="toggleProjectDropdown()" (blur)="onProjectDropdownBlur()">
+              <i class="fas fa-chevron-down custom-dropdown-icon" (click)="toggleProjectDropdown()"></i>
+            </div>
+            <div class="custom-dropdown-content" *ngIf="showProjectDropdown" (mousedown)="$event.preventDefault()">
+              <div class="custom-dropdown-option" (click)="selectProject('', 'General Task')">
+                <span class="custom-dropdown-label">General Task</span>
+              </div>
+              <div *ngFor="let project of projects" class="custom-dropdown-option" (click)="selectProject(project._id, project.name)">
+                <span class="custom-dropdown-label">{{ project.name }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Type</label>
+          <div class="custom-dropdown">
+            <div class="custom-dropdown-container">
+              <input type="text" class="form-input custom-dropdown-input" [(ngModel)]="selectedTypeName" name="type_display" placeholder="Select type..." readonly (click)="toggleTypeDropdown()" (blur)="onTypeDropdownBlur()">
+              <i class="fas fa-chevron-down custom-dropdown-icon" (click)="toggleTypeDropdown()"></i>
+            </div>
+            <div class="custom-dropdown-content" *ngIf="showTypeDropdown" (mousedown)="$event.preventDefault()">
+              <div *ngFor="let taskType of availableTaskTypes" class="custom-dropdown-option" (click)="selectType(taskType.toLowerCase(), taskType)">
+                <span class="custom-dropdown-label">{{ taskType }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Priority</label>
+          <div class="custom-dropdown">
+            <div class="custom-dropdown-container">
+              <input type="text" class="form-input custom-dropdown-input" [(ngModel)]="selectedPriorityName" name="priority_display" placeholder="Select priority..." readonly (click)="togglePriorityDropdown()" (blur)="onPriorityDropdownBlur()">
+              <i class="fas fa-chevron-down custom-dropdown-icon" (click)="togglePriorityDropdown()"></i>
+            </div>
+            <div class="custom-dropdown-content" *ngIf="showPriorityDropdown" (mousedown)="$event.preventDefault()">
+              <div *ngFor="let priority of availablePriorities" class="custom-dropdown-option" (click)="selectPriority(priority.value, priority.label)">
+                <span class="custom-dropdown-label">{{ priority.label }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Assign To</label>
+        <div class="assign-dropdown">
+          <div class="assign-search-container">
+            <input type="text" class="form-input assign-search" [(ngModel)]="assignSearchTerm" name="assignSearch" placeholder="Search teams and users..." (click)="toggleAssignDropdown()" (blur)="onAssignSearchBlur()" (input)="onAssignSearchChange()" (focus)="onAssignSearchFocus()">
+            <i class="fas fa-chevron-down assign-dropdown-icon" (click)="toggleAssignDropdown()"></i>
+          </div>
+          <div class="assign-dropdown-content" *ngIf="showAssignDropdown" (mousedown)="$event.preventDefault()" (click)="onAssignDropdownClick()" (mouseup)="$event.preventDefault()">
+            <div class="assign-section">
+              <div class="assign-section-header">
+                <h4>Teams</h4>
+              </div>
+              <div class="assign-options">
+                <label *ngFor="let team of filteredTeams" class="assign-option" (click)="$event.stopPropagation()" (mousedown)="$event.stopPropagation()">
+                  <input type="checkbox" [checked]="isTeamSelected(team._id)" (change)="onTeamSelectionChange(team, $event)" (click)="$event.stopPropagation()" class="assign-checkbox">
+                  <span class="assign-label">{{ team.name }}</span>
+                </label>
+              </div>
+            </div>
+            <div class="assign-section">
+              <div class="assign-section-header">
+                <h4>Users</h4>
+              </div>
+              <div class="assign-options">
+                <label *ngFor="let user of filteredUsers" class="assign-option" (click)="$event.stopPropagation()" (mousedown)="$event.stopPropagation()">
+                  <input type="checkbox" [checked]="isUserSelected(user._id)" (change)="onUserSelectionChange(user, $event)" (click)="$event.stopPropagation()" class="assign-checkbox">
+                  <span class="assign-label">{{ user.first_name }} {{ user.last_name }}</span>
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Start Date</label>
+          <div class="date-input-wrapper">
+            <input 
+              type="date" 
+              class="form-input date-input" 
+              [(ngModel)]="createTaskForm.start_date" 
+              name="start_date"
+              [min]="getTodayDate()"
+              (change)="onStartDateChange()"
+            >
+            <i class="fas fa-calendar-alt date-icon"></i>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Due Date</label>
+          <div class="date-input-wrapper">
+            <input 
+              type="date" 
+              class="form-input date-input" 
+              [(ngModel)]="createTaskForm.due_date" 
+              name="due_date"
+              [min]="minDueDate || getTodayDate()"
+              (change)="onDueDateChange()"
+            >
+            <i class="fas fa-calendar-alt date-icon"></i>
+          </div>
+        </div>
+      </div>
+
+      <div *ngIf="createTaskError" class="form-error">
+        {{ createTaskError }}
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" (click)="close()">Cancel</button>
+        <button type="submit" class="btn btn-primary" [disabled]="!taskForm.valid || createTaskLoading">
+          <span *ngIf="createTaskLoading" class="spinner"></span>
+          Create Task
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+

@@ -1,0 +1,78 @@
+INFO  22:24:35,623 - Compiling source file: D:\Java\workspace\MJCompiler\test\program.mj
+INFO  22:24:35,643 - #2 program
+INFO  22:24:35,643 - #43 Vlada
+INFO  22:24:35,643 - #5 const
+INFO  22:24:35,643 - #43 int
+INFO  22:24:35,644 - #43 pi
+INFO  22:24:35,644 - #7 =
+INFO  22:24:35,644 - #44 4
+INFO  22:24:35,644 - #6 ;
+INFO  22:24:35,645 - #5 const
+INFO  22:24:35,645 - #43 int
+INFO  22:24:35,645 - #43 g
+INFO  22:24:35,645 - #7 =
+INFO  22:24:35,645 - #44 33
+INFO  22:24:35,645 - #6 ;
+INFO  22:24:35,645 - #3 {
+INFO  22:24:35,645 - #9 void
+INFO  22:24:35,645 - #43 main
+INFO  22:24:35,646 - #21 (
+INFO  22:24:35,646 - #22 )
+INFO  22:24:35,646 - #3 {
+INFO  22:24:35,646 - #4 }
+INFO  22:24:35,647 - #4 }
+INFO  22:24:35,648 - Program(
+  ProgramName(
+   Vlada
+  ) [ProgramName]
+  ConVarDecList_con(
+    ConVarDecList_con(
+      ConVarDecList_e(
+      ) [ConVarDecList_e]
+      ConDecList(
+        Type(
+         int
+        ) [Type]
+        ConDecl(
+         pi
+          Constant_num(
+           4
+          ) [Constant_num]
+        ) [ConDecl]
+        ConDeclMore_e(
+        ) [ConDeclMore_e]
+      ) [ConDecList]
+    ) [ConVarDecList_con]
+    ConDecList(
+      Type(
+       int
+      ) [Type]
+      ConDecl(
+       g
+        Constant_num(
+         33
+        ) [Constant_num]
+      ) [ConDecl]
+      ConDeclMore_e(
+      ) [ConDeclMore_e]
+    ) [ConDecList]
+  ) [ConVarDecList_con]
+  MethodDeclList_m(
+    MethodDecl(
+      MethodSignature_void(
+       main
+        FormPars_e(
+        ) [FormPars_e]
+      ) [MethodSignature_void]
+      VarDeclList_e(
+      ) [VarDeclList_e]
+      Statements_e(
+      ) [Statements_e]
+    ) [MethodDecl]
+    MethodDeclList_e(
+    ) [MethodDeclList_e]
+  ) [MethodDeclList_m]
+) [Program]
+INFO  22:24:35,649 - =====================================================================
+INFO  22:24:35,654 - =====================================================================
+INFO  22:24:35,654 - Parsiranje uspesno zavrseno!

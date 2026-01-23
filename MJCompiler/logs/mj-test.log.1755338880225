@@ -1,0 +1,49 @@
+INFO  11:44:11,277 - Compiling source file: D:\Java\workspace\MJCompiler\test\program.mj
+INFO  11:44:11,296 - #2 program
+INFO  11:44:11,296 - #43 Vlada
+INFO  11:44:11,297 - #3 {
+INFO  11:44:11,297 - #9 void
+INFO  11:44:11,297 - #43 main
+INFO  11:44:11,297 - #21 (
+INFO  11:44:11,297 - #22 )
+INFO  11:44:11,298 - #43 int
+INFO  11:44:11,298 - #43 i
+INFO  11:44:11,298 - #6 ;
+INFO  11:44:11,298 - #3 {
+INFO  11:44:11,299 - #43 i
+INFO  11:44:11,299 - #7 =
+INFO  11:44:11,299 - #44 3
+INFO  11:44:11,299 - #6 ;
+INFO  11:44:11,299 - #10 if
+INFO  11:44:11,300 - #21 (
+INFO  11:44:11,300 - #43 i
+INFO  11:44:11,300 - #32 ==
+INFO  11:44:11,300 - #44 2
+INFO  11:44:11,300 - #39 ||
+INFO  11:44:11,301 - #43 i
+INFO  11:44:11,301 - #37 <=
+INFO  11:44:11,301 - #44 3
+INFO  11:44:11,301 - #22 )
+INFO  11:44:11,301 - #3 {
+INFO  11:44:11,301 - #17 print
+INFO  11:44:11,302 - #21 (
+INFO  11:44:11,302 - #44 1
+INFO  11:44:11,302 - #22 )
+INFO  11:44:11,302 - #6 ;
+INFO  11:44:11,302 - #4 }
+INFO  11:44:11,302 - #11 else
+INFO  11:44:11,302 - #3 {
+ERROR 11:44:11,302 - 
+Sintaksna greska na liniji 11
+INFO  11:44:11,302 - #17 print
+INFO  11:44:11,302 - #21 (
+INFO  11:44:11,302 - #44 2
+INFO  11:44:11,303 - #22 )
+INFO  11:44:11,303 - #6 ;
+INFO  11:44:11,303 - #4 }
+INFO  11:44:11,303 - #4 }
+INFO  11:44:11,303 - #4 }
+ERROR 11:44:11,303 - Oporavak: designator
+ERROR 11:44:11,304 - 
+Sintaksna greska na liniji 17
+ERROR 11:44:11,304 - Fatalna greska, parsiranje se ne moze nastaviti na liniji 17

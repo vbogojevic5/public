@@ -1,0 +1,25 @@
+<!-- Header -->
+<div class="section-header">
+  <div class="header-content">
+    <h2 class="section-title">Tasks</h2>
+    <p class="section-subtitle">Manage and track your organization's tasks</p>
+  </div>
+  <div class="header-actions">
+    <button class="btn btn-primary" (click)="openCreateModal()">
+      <i class="fas fa-plus"></i>
+      New Task
+    </button>
+  </div>
+</div>
+
+<app-gantt-chart-viewer
+  [tasks]="tasks"
+  [organization]="organization"
+  [showProjectFilter]="true"
+  [projects]="projects"
+  [selectedProjectId]="selectedProjectId"
+  (taskClick)="onTaskClick($event)"
+  (projectFilterChange)="onProjectFilterChange($event)">
+</app-gantt-chart-viewer>
+
+<app-modal-create-task [show]="showCreateModal" (closed)="closeCreateModal()" (created)="onTaskCreated($event)"></app-modal-create-task>

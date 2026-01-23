@@ -1,0 +1,36 @@
+INFO  22:51:48,037 - Compiling source file: D:\Java\workspace\MJCompiler\test\program.mj
+INFO  22:51:48,059 - #2 program
+INFO  22:51:48,059 - #43 test302
+INFO  22:51:48,059 - #3 {
+INFO  22:51:48,060 - #9 void
+INFO  22:51:48,060 - #43 main
+INFO  22:51:48,060 - #21 (
+INFO  22:51:48,060 - #22 )
+INFO  22:51:48,061 - #3 {
+INFO  22:51:48,061 - #4 }
+INFO  22:51:48,061 - #4 }
+INFO  22:51:48,062 - Program(
+  ProgramName(
+   test302
+  ) [ProgramName]
+  ConVarDecList_e(
+  ) [ConVarDecList_e]
+  MethodDeclList_m(
+    MethodDecl(
+      MethodInfo_void(
+       main
+      ) [MethodInfo_void]
+      FormPars_e(
+      ) [FormPars_e]
+      VarDeclList_e(
+      ) [VarDeclList_e]
+      StatementMore_e(
+      ) [StatementMore_e]
+    ) [MethodDecl]
+    MethodDeclList_e(
+    ) [MethodDeclList_e]
+  ) [MethodDeclList_m]
+) [Program]
+INFO  22:51:48,062 - =====================================================================
+INFO  22:51:48,067 - =====================================================================
+INFO  22:51:48,067 - Parsiranje uspesno zavrseno!

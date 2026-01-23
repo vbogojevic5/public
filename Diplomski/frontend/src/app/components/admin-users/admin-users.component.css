@@ -1,0 +1,19 @@
+.search-form .form-group {
+  margin-bottom: 0;
+}
+
+.input-group {
+  display: flex;
+  gap: var(--spacing-sm);
+}
+
+.input-group .form-input {
+  flex: 1;
+}
+
+.input-group .btn {
+  white-space: nowrap;
+  padding: var(--spacing-sm) var(--spacing-md);
+  width: auto;
+  flex-shrink: 0;
+}

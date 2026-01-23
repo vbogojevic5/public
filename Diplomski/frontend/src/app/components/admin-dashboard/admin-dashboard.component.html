@@ -1,0 +1,180 @@
+<div class="dashboard-container">
+  <!-- Admin Dashboard Header -->
+  <div class="section-header">
+    <div class="header-content">
+      <h1 class="section-title">Admin Dashboard</h1>
+      <p class="section-subtitle">System administration and management overview</p>
+    </div>
+  </div>
+
+  <!-- Statistics Overview -->
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-card-content">
+        <div class="stat-icon"><i class="fas fa-building"></i></div>
+        <div>
+          <h3 class="stat-number">{{ totalOrganizations }}</h3>
+          <p class="stat-label">Total Organizations</p>
+        </div>
+      </div>
+    </div>
+    
+    <div class="stat-card">
+      <div class="stat-card-content">
+        <div class="stat-icon"><i class="fas fa-users"></i></div>
+        <div>
+          <h3 class="stat-number">{{ totalUsers }}</h3>
+          <p class="stat-label">Total Users</p>
+        </div>
+      </div>
+    </div>
+    
+    <div class="stat-card">
+      <div class="stat-card-content">
+        <div class="stat-icon"><i class="fas fa-clock"></i></div>
+        <div>
+          <h3 class="stat-number">{{ pendingApprovals }}</h3>
+          <p class="stat-label">Pending Approvals</p>
+        </div>
+      </div>
+    </div>
+    
+    <div class="stat-card">
+      <div class="stat-card-content">
+        <div class="stat-icon"><i class="fas fa-folder"></i></div>
+        <div>
+          <h3 class="stat-number">{{ activeProjects }}</h3>
+          <p class="stat-label">Active Projects</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick Actions -->
+  <div class="content-grid">
+    <!-- Recent Organizations -->
+    <div class="widget">
+      <div class="widget-header">
+        <h3 class="widget-title">Recent Organizations</h3>
+      </div>
+      <div class="widget-content">
+        <div class="space-y-4">
+          <div *ngFor="let org of organizations | slice:0:5" class="widget-item-tasks">
+            <div class="flex-1">
+              <h4 class="widget-item-title">{{ org.name }}</h4>
+              <p class="widget-item-subtitle">{{ org.industry || 'N/A' }} • {{ org.size }}</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="status-badge" [ngClass]="org.status">
+                {{ org.status }}
+              </span>
+            </div>
+          </div>
+          <div *ngIf="organizations.length === 0" class="empty-state">
+            <p class="empty-state-text">No organizations found</p>
+          </div>
+        </div>
+      </div>
+      <div class="widget-footer">
+        <button class="btn btn-link" (click)="viewAllOrganizations()">View all organizations</button>
+      </div>
+    </div>
+
+    <!-- Recent Users -->
+    <div class="widget">
+      <div class="widget-header">
+        <h3 class="widget-title">Recent Users</h3>
+      </div>
+      <div class="widget-content">
+        <div class="space-y-4">
+          <div *ngFor="let user of users | slice:0:5" class="widget-item-tasks">
+            <div class="flex-1">
+              <h4 class="widget-item-title">{{ user.first_name }} {{ user.last_name }}</h4>
+              <p class="widget-item-subtitle">{{ user.email }}</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="status-badge" [ngClass]="user.is_active ? 'active' : 'banned'">
+                {{ user.is_active ? 'Active' : 'Banned' }}
+              </span>
+            </div>
+          </div>
+          <div *ngIf="users.length === 0" class="empty-state">
+            <p class="empty-state-text">No users found</p>
+          </div>
+        </div>
+      </div>
+      <div class="widget-footer">
+        <button class="btn btn-link" (click)="viewAllUsers()">View all users</button>
+      </div>
+    </div>
+
+    <!-- Pending Requests -->
+    <div class="widget">
+      <div class="widget-header">
+        <h3 class="widget-title">Pending Requests</h3>
+      </div>
+      <div class="widget-content">
+        <div class="space-y-4">
+          <div *ngFor="let request of pendingRequests | slice:0:3" class="request-card">
+            <div class="request-header">
+              <h4 class="request-title">
+                {{ request.type === 'user' ? 'User Registration' : 'Organization Registration' }}
+              </h4>
+              <span class="request-date">{{ request.created_at | date:'dd/MM/yyyy' }}</span>
+            </div>
+            <div class="request-details">
+              <p><strong>Name:</strong> {{ request.name }}</p>
+              <p><strong>Email:</strong> {{ request.email }}</p>
+              <p *ngIf="request.organization"><strong>Organization:</strong> {{ request.organization }}</p>
+            </div>
+          </div>
+          <div *ngIf="pendingRequests.length === 0" class="empty-state">
+            <p class="empty-state-text">No pending requests</p>
+          </div>
+        </div>
+      </div>
+      <div class="widget-footer">
+        <button class="btn btn-link" (click)="viewAllPendingRequests()">View all requests</button>
+      </div>
+    </div>
+
+    <!-- System Status -->
+    <div class="widget">
+      <div class="widget-header">
+        <h3 class="widget-title">System Status</h3>
+      </div>
+      <div class="widget-content">
+        <div class="space-y-4">
+          <div class="system-status-item">
+            <span class="system-status-label">API Status</span>
+            <span class="status-badge" [ngClass]="apiHealth.status === 'healthy' ? 'approved' : 'banned'">
+              {{ apiHealth.status === 'healthy' ? 'Online' : 'Offline' }}
+            </span>
+          </div>
+          <div class="system-status-item">
+            <span class="system-status-label">Database Status</span>
+            <span class="status-badge" [ngClass]="databaseHealth.status === 'healthy' ? 'approved' : 'banned'">
+              {{ databaseHealth.status === 'healthy' ? 'Online' : 'Offline' }}
+            </span>
+          </div>
+          <div class="system-status-item">
+            <span class="system-status-label">Task Completion Rate</span>
+            <span class="system-status-value">{{ systemStats.metrics.taskCompletionRate }}%</span>
+          </div>
+          <div class="system-status-item">
+            <span class="system-status-label">Active Users</span>
+            <span class="system-status-value">{{ systemStats.metrics.activeUserRate }}%</span>
+          </div>
+          <div class="system-status-item">
+            <span class="system-status-label">New Users Today</span>
+            <span class="system-status-value">{{ systemStats.recentActivity.newUsersToday }}</span>
+          </div>
+          <div class="system-status-item">
+            <span class="system-status-label">New Tasks Today</span>
+            <span class="system-status-value">{{ systemStats.recentActivity.newTasksToday }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

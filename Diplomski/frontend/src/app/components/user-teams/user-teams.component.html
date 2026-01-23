@@ -1,0 +1,500 @@
+
+
+  <!-- Teams Header -->
+  <div class="section-header">
+    <div class="header-content">
+      <h2 class="section-title">Teams</h2>
+      <p class="section-subtitle">Manage your organization's teams and members</p>
+    </div>
+    <div class="header-actions">
+      <button 
+        *ngIf="canInviteToOrganization" 
+        class="btn btn-secondary" 
+        (click)="openInviteModal()">
+        <i class="fas fa-user-plus"></i>
+        Invite Users
+      </button>
+      <button 
+        *ngIf="canCreateTeams" 
+        class="btn btn-primary" 
+        (click)="openCreateModal()">
+        <i class="fas fa-plus"></i>
+        New Team
+      </button>
+    </div>
+  </div>
+  
+  <!-- User Search -->
+  <div class="widget mb-6">
+    <div class="widget-content">
+      <div class="search-form">
+        <div class="form-group">
+          <label class="form-label">Search Members</label>
+          <div class="input-group">
+            <input 
+              type="text" 
+              [(ngModel)]="userSearchTerm" 
+              (keyup.enter)="onUserSearch()"
+              placeholder="Search by name, email, or username..."
+              class="form-input"
+            >
+            <button (click)="onUserSearch()" class="btn btn-primary">
+              <i class="fas fa-search"></i>
+              Search
+            </button>
+          </div>
+        </div>
+
+
+        <!-- Filter Controls --><!-- Filter Controls -->
+        <div class="filter-controls">
+          <div class="filter-options">
+            <label class="filter-option">
+              <input 
+                type="checkbox" 
+                [checked]="isEverybodySelected"
+                (change)="onEverybodyToggle()"
+                class="filter-checkbox">
+              <span class="filter-button" [class.active]="isEverybodySelected">
+                Everybody
+              </span>
+            </label>
+            
+            <label *ngFor="let team of teams" class="filter-option">
+              <input 
+                type="checkbox" 
+                [checked]="isTeamSelected(team._id)"
+                (change)="onTeamToggle(team._id)"
+                class="filter-checkbox">
+              <span class="filter-button" [class.active]="isTeamSelected(team._id)">
+                {{ team.name }}
+              </span>
+            </label>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading State -->
+  <div *ngIf="loading || membersLoading" class="empty-state">
+    <div class="spinner mb-4"></div>
+    <p class="empty-state-text">Loading teams and members...</p>
+  </div>
+
+  <!-- Error State -->
+  <div *ngIf="error && !loading" class="empty-state">
+    <div class="alert alert-error max-w-md mx-auto">
+      <p>{{ error }}</p>
+      <button class="btn btn-primary mt-4" (click)="loadTeams()">
+        Try Again
+      </button>
+    </div>
+  </div>
+
+  <!-- Members List -->
+  <div *ngIf="!loading && !membersLoading && !error" class="members-list">
+    <div *ngFor="let member of getPaginatedMembers()" class="member-card">
+      <div class="member-avatar">
+        <img *ngIf="member.avatar_url" [src]="member.avatar_url" alt="Avatar" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;">
+        <span *ngIf="!member.avatar_url">{{ getInitials(member.first_name, member.last_name) }}</span>
+      </div>
+      
+      <div class="member-info">
+        <div class="member-header">
+          <h3 class="member-name clickable" (click)="viewUserProfile(member)">
+            {{ member.first_name }} {{ member.last_name }}
+          </h3>
+          <span class="member-role" [ngClass]="getMemberRole(member).toLowerCase()">
+            {{ getMemberRole(member) }}
+          </span>
+        </div>
+        
+        <div class="member-details">
+          <div class="meta-item">
+            <i class="fas fa-envelope"></i>
+            <span>{{ member.email }}</span>
+          </div>
+          <div class="meta-item" *ngIf="member.position">
+            <i class="fas fa-briefcase"></i>
+            <span>{{ member.position }}</span>
+          </div>
+          <div class="meta-item" *ngIf="member.department">
+            <i class="fas fa-building"></i>
+            <span>{{ member.department }}</span>
+          </div>
+          <div class="meta-item">
+            <i class="fas fa-user"></i>
+            <span>@{{ member.username }}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="member-actions">
+        <button class="btn btn-sm btn-primary" (click)="viewUserProfile(member)">
+          <i class="fas fa-eye"></i>
+          View
+        </button>
+        <button 
+          *ngIf="canKickUsers" 
+          class="btn btn-sm btn-danger" 
+          (click)="kickUser(member)"
+          [disabled]="isProcessing[member._id]">
+          <i class="fas fa-user-times"></i>
+          Kick
+        </button>
+      </div>
+    </div>
+
+    <!-- Empty State -->
+    <div *ngIf="filteredMembers.length === 0" class="empty-state">
+      <div class="empty-state-icon">
+        <i class="fas fa-users"></i>
+      </div>
+      <h3 class="empty-state-title">No Members Found</h3>
+      <p class="empty-state-text">
+        <span *ngIf="isEverybodySelected">No organization members found</span>
+        <span *ngIf="!isEverybodySelected">No members in selected teams</span>
+      </p>
+    </div>
+  </div>
+
+  <p class="filter-subtitle">
+    Showing {{ filteredMembers.length }} members from {{ getSelectedTeamsText() }}
+  </p>
+
+  <!-- Pagination -->
+  <div *ngIf="filteredMembers.length > 10" class="pagination-container">
+    <div class="pagination-info">
+      Showing {{ getPaginationStart() }}-{{ getPaginationEnd() }} of {{ filteredMembers.length }} members
+    </div>
+    <div class="pagination-buttons">
+      <button 
+        class="btn btn-sm" 
+        [class.disabled]="currentPage === 1"
+        (click)="goToPage(1)"
+        [disabled]="currentPage === 1">
+        <i class="fas fa-angle-double-left"></i>
+      </button>
+      <button 
+        class="btn btn-sm" 
+        [class.disabled]="currentPage === 1"
+        (click)="goToPage(currentPage - 1)"
+        [disabled]="currentPage === 1">
+        <i class="fas fa-angle-left"></i>
+      </button>
+      
+      <span class="pagination-page-info">
+        Page {{ currentPage }} of {{ getTotalPages() }}
+      </span>
+      
+      <button 
+        class="btn btn-sm" 
+        [class.disabled]="currentPage === getTotalPages()"
+        (click)="goToPage(currentPage + 1)"
+        [disabled]="currentPage === getTotalPages()">
+        <i class="fas fa-angle-right"></i>
+      </button>
+      <button 
+        class="btn btn-sm" 
+        [class.disabled]="currentPage === getTotalPages()"
+        (click)="goToPage(getTotalPages())"
+        [disabled]="currentPage === getTotalPages()">
+        <i class="fas fa-angle-double-right"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- Teams Overview -->
+  <div *ngIf="!loading && !error && teams.length > 0" class="teams-overview">
+    <h3 class="overview-title">Teams Overview</h3>
+    <div class="teams-grid">
+      <div *ngFor="let team of teams" class="team-card" (click)="openTeamMembersModal(team)">
+        <div class="team-card-header">
+          <h4 class="team-name">{{ team.name }}</h4>
+          <span class="team-member-count">{{ team.members.length }} members</span>
+        </div>
+        
+        <p class="team-description" *ngIf="team.description">
+          {{ team.description }}
+        </p>
+        
+        <div class="team-members-preview">
+          <div class="member-avatars">
+            <div *ngFor="let member of team.members | slice:0:3" class="member-avatar-small">
+              <img *ngIf="hasUserAvatar(member.user_id)" [src]="getUserAvatarUrl(member.user_id)!" alt="Avatar" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;">
+              <span *ngIf="!hasUserAvatar(member.user_id)">{{ getMemberInitials(member.user_id) }}</span>
+            </div>
+            <div *ngIf="team.members.length > 3" class="member-avatar-small more">
+              +{{ team.members.length - 3 }}
+            </div>
+          </div>
+        </div>
+        
+         <div class="team-actions">
+           <button 
+             *ngIf="isTeamLead(team)"
+             class="btn btn-sm btn-outline" 
+             (click)="openEditTeamModal(team); $event.stopPropagation()">
+             <i class="fas fa-edit"></i>
+             Edit
+           </button>
+           <button 
+             *ngIf="isTeamLead(team)"
+             class="btn btn-sm btn-primary" 
+             (click)="openInviteTeamModal(team); $event.stopPropagation()">
+             <i class="fas fa-user-plus"></i>
+             Add
+           </button>
+         </div>
+      </div>
+    </div>
+  </div>
+
+<!-- Create Team Modal -->
+<div class="modal-overlay" *ngIf="showCreateModal" (click)="closeCreateModal()">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3 class="modal-title">Create New Team</h3>
+      <button class="modal-close" (click)="closeCreateModal()">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+    
+    <form class="modal-body" (ngSubmit)="createTeam()" #createForm="ngForm">
+      <div class="form-group">
+        <label class="form-label">Team Name *</label>
+        <input 
+          type="text" 
+          class="form-input" 
+          [(ngModel)]="createTeamForm.name" 
+          name="name"
+          placeholder="Enter team name"
+          required>
+      </div>
+      
+      <div class="form-group">
+        <label class="form-label">Description</label>
+        <textarea 
+          class="form-input" 
+          [(ngModel)]="createTeamForm.description" 
+          name="description"
+          placeholder="Enter team description"
+          rows="3"></textarea>
+      </div>
+      
+      <div class="form-group">
+        <label class="form-label">Team Lead *</label>
+        <div class="custom-dropdown">
+          <div class="custom-dropdown-container">
+            <input 
+              type="text" 
+              class="form-input custom-dropdown-input" 
+              [class.error]="!createTeamForm.team_lead_id && createForm.submitted"
+              [(ngModel)]="selectedTeamLeadName" 
+              name="team_lead_display" 
+              placeholder="Select team lead..." 
+              readonly 
+              (click)="toggleTeamLeadDropdown()" 
+              (blur)="onTeamLeadDropdownBlur()"
+              required>
+            <i class="fas fa-chevron-down custom-dropdown-icon" (click)="toggleTeamLeadDropdown()"></i>
+          </div>
+          <div class="custom-dropdown-content" *ngIf="showTeamLeadDropdown" (mousedown)="$event.preventDefault()">
+            <div *ngFor="let member of organizationMembers" class="custom-dropdown-option" (click)="selectTeamLead(member._id, member.first_name + ' ' + member.last_name + ' (' + member.email + ')')">
+              <span class="custom-dropdown-label">{{ member.first_name }} {{ member.last_name }} ({{ member.email }})</span>
+            </div>
+          </div>
+        </div>
+        <div *ngIf="!createTeamForm.team_lead_id && createForm.submitted" class="form-error">
+          Team lead is required
+        </div>
+      </div>
+      
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" (click)="closeCreateModal()">
+          Cancel
+        </button>
+        <button type="submit" class="btn btn-primary" [disabled]="!createForm.valid || !createTeamForm.team_lead_id || createTeamLoading">
+          <span *ngIf="createTeamLoading" class="spinner"></span>
+          Create Team
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<app-modal-invite-users [show]="showInviteModal" (closed)="closeInviteModal()" (invited)="onInvited($event)"></app-modal-invite-users>
+
+ <!-- Team Members Modal -->
+ <div class="modal-overlay" *ngIf="showTeamMembersModal" (click)="closeTeamMembersModal()">
+   <div class="modal-content" (click)="$event.stopPropagation()">
+     <div class="modal-header">
+       <h3 class="modal-title">{{ selectedTeam?.name }}</h3>
+       <button class="modal-close" (click)="closeTeamMembersModal()">
+         <i class="fas fa-times"></i>
+       </button>
+     </div>
+     
+     <div class="modal-body">
+       <div class="team-members-list">
+         <div *ngFor="let member of getSortedTeamMembers()" class="team-member-item">
+           <div class="team-member-info" (click)="viewUserProfile(member)">
+             <div class="member-name">
+               {{ getMemberDisplayName(member) }}
+             </div>
+             <div class="member-role" [ngClass]="member.role.toLowerCase()">
+               {{ member.role }}
+             </div>
+           </div>
+           <div class="member-actions" *ngIf="isTeamLead(selectedTeam!) && member._id !== currentUserId">
+            <button 
+               class="btn btn-sm btn-primary" 
+               (click)="promoteToTeamLead(member)"
+               [disabled]="isProcessing[member._id]"
+               title="Promote to team lead">
+               <i class="fas fa-crown"></i>
+               Promote
+             </button> 
+            <button 
+               class="btn btn-sm btn-danger" 
+               (click)="kickMemberFromTeam(member)"
+               [disabled]="isProcessing[member._id]"
+               title="Remove from team">
+               <i class="fas fa-user-times"></i>
+               Kick
+             </button>
+           </div>
+         </div>
+         
+         <div *ngIf="teamMembers.length === 0" class="empty-team-members">
+           <i class="fas fa-users"></i>
+           <p>No members in this team</p>
+         </div>
+       </div>
+     </div>
+   </div>
+ </div>
+
+ <!-- Invite Team Members Modal -->
+ <div class="modal-overlay" *ngIf="showInviteTeamModal" (click)="closeInviteTeamModal()">
+   <div class="modal-content" (click)="$event.stopPropagation()">
+     <div class="modal-header">
+       <h3 class="modal-title">Invite Members to {{ selectedTeam?.name }}</h3>
+       <button class="modal-close" (click)="closeInviteTeamModal()">
+         <i class="fas fa-times"></i>
+       </button>
+     </div>
+     
+     <div class="modal-body">
+       <div class="team-members-list">
+         <div *ngFor="let member of availableMembers" class="team-member-item">
+           <div class="member-info">
+             <div class="member-name">
+               {{ member.first_name }} {{ member.last_name }}
+             </div>
+             <div class="member-email text-secondary">
+               {{ member.email }}
+             </div>
+           </div>
+           <div class="member-actions">
+             <button 
+               class="btn btn-sm btn-primary"
+               (click)="inviteMemberToTeam(member)"
+               [disabled]="isProcessing[member._id]">
+               <span *ngIf="isProcessing[member._id]" class="spinner"></span>
+               <i *ngIf="!isProcessing[member._id]" class="fas fa-user-plus"></i>
+               Add
+             </button>
+           </div>
+         </div>
+         
+         <div *ngIf="availableMembers.length === 0" class="empty-team-members">
+           <i class="fas fa-users"></i>
+           <p>All organization members are already in this team</p>
+         </div>
+       </div>
+     </div>
+   </div>
+ </div>
+
+<!-- Edit Team Modal -->
+<div class="modal-overlay" *ngIf="showEditTeamModal" (click)="closeEditTeamModal()">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3 class="modal-title">Edit Team</h3>
+      <button class="modal-close" (click)="closeEditTeamModal()">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+    
+    <div class="modal-body">
+      <form (ngSubmit)="updateTeam()">
+        <div class="form-group">
+          <label class="form-label">Team Name</label>
+          <input 
+            type="text" 
+            class="form-input" 
+            [(ngModel)]="editTeamForm.name"
+            name="teamName"
+            required
+            placeholder="Enter team name...">
+        </div>
+        
+        <div class="form-group">
+          <label class="form-label">Description</label>
+          <textarea 
+            class="form-input" 
+            [(ngModel)]="editTeamForm.description"
+            name="teamDescription"
+            rows="3"
+            placeholder="Enter team description..."></textarea>
+        </div>
+        
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" (click)="closeEditTeamModal()">
+            Cancel
+          </button>
+          <button 
+            type="submit" 
+            class="btn btn-primary" 
+            [disabled]="!editTeamForm.name.trim() || updatingTeam">
+            <span *ngIf="updatingTeam" class="spinner"></span>
+            {{ updatingTeam ? 'Updating...' : 'Update Team' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Confirmation Dialog Modal -->
+<div class="modal-overlay" *ngIf="showConfirmDialog" (click)="closeConfirmDialog()">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3 class="modal-title">{{ customMessageSuccess || customMessageError ? 'Message' : 'Confirm Action' }}</h3>
+      <button class="modal-close" (click)="closeConfirmDialog()">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+    
+    <div class="modal-body">
+      <div *ngIf="customMessageSuccess" class="alert alert-success">
+        {{ customMessageSuccess }}
+      </div>
+      <div *ngIf="customMessageError" class="alert alert-error">
+        {{ customMessageError }}
+      </div>
+      <p *ngIf="confirmMessage" class="confirm-message" style="white-space: pre-line;">{{ confirmMessage }}</p>
+      
+      <div class="modal-actions" *ngIf="confirmMessage">
+        <button type="button" class="btn btn-secondary" (click)="closeConfirmDialog()">
+          Cancel
+        </button>
+        <button type="button" class="btn btn-primary" (click)="confirmAction()">
+          Confirm
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,384 @@
+<div class="profile-container">  
+
+  <div class="section-header">
+    <div class="header-content">
+      <div>
+        <h1 class="profile-title">{{ isViewingOtherProfile ? 'User Profile' : 'My Profile' }}</h1>
+        <p class="profile-subtitle">{{ isViewingOtherProfile ? 'View user information and details' : 'Manage your account settings and preferences' }}</p>
+      </div>
+    </div>
+
+    <div class="header-actions">
+      <button class="btn btn-secondary" (click)="goBack()">
+        <i class="fas fa-arrow-left"></i>
+        Back
+      </button>
+    </div>
+
+  </div>
+
+  <!-- Profile Content -->
+  <div class="profile-content">
+    <!-- Profile Information Card -->
+    <div class="profile-card">
+      <div class="profile-card-header">
+        <h2 class="card-title">Profile Information</h2>
+        
+        <div class="action-buttons">
+          <button class="btn btn-outline" (click)="editProfile()" [disabled]="loading" *ngIf="!isViewingOtherProfile">
+            <i class="fas fa-edit"></i>
+            Edit Profile
+          </button>
+          <button class="btn btn-outline" (click)="changePassword()" [disabled]="loading" *ngIf="!isViewingOtherProfile">
+            <i class="fas fa-key"></i>
+            Change Password
+          </button>
+          <button class="btn btn-danger" (click)="deleteProfile()" [disabled]="loading" *ngIf="!isViewingOtherProfile">
+            <i class="fas fa-trash"></i>
+            Delete Profile
+          </button>
+        </div>
+        <button class="btn btn-danger" (click)="deleteUser()" [disabled]="loading" *ngIf="isViewingOtherProfile && isCurrentUserAdmin">
+          <i class="fas fa-trash"></i>
+          Delete User
+        </button>
+      </div>
+      
+      <div class="profile-card-body">
+        <div class="profile-avatar-section">
+          <div class="profile-avatar">
+            <img *ngIf="user && user.avatar_url" [src]="user.avatar_url" alt="Profile Avatar" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;">
+            <span *ngIf="!user || !user.avatar_url" class="avatar-text">{{ getInitials() }}</span>
+          </div>
+          <div class="profile-info">
+            <h3 class="profile-name">{{ user?.first_name }} {{ user?.last_name }}</h3>
+            <p class="profile-email">{{ user?.email }}</p>
+            <p class="profile-role">{{ getUserRole() }}</p>
+          </div>
+        </div>
+        
+        <div class="profile-details">
+          <div class="detail-row">
+            <label class="detail-label">First Name</label>
+            <span class="detail-value">{{ user?.first_name || 'Not provided' }}</span>
+          </div>
+          <div class="detail-row">
+            <label class="detail-label">Last Name</label>
+            <span class="detail-value">{{ user?.last_name || 'Not provided' }}</span>
+          </div>
+          <div class="detail-row">
+            <label class="detail-label">Email</label>
+            <span class="detail-value">{{ user?.email }}</span>
+          </div>
+          <div class="detail-row">
+            <label class="detail-label">Position</label>
+            <span class="detail-value">{{ user?.position || 'Not provided' }}</span>
+          </div>
+          <div class="detail-row">
+            <label class="detail-label">Phone Number</label>
+            <span class="detail-value">{{ user?.phone_number || 'Not provided' }}</span>
+          </div>
+          <div class="detail-row">
+            <label class="detail-label">Member Since</label>
+            <span class="detail-value">{{ user?.start_date | date:'dd/MM/yyyy' }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Organizations Card (only for non-admin users and own profile) -->
+    <div class="profile-card" *ngIf="!isAdmin() && !isViewingOtherProfile">
+      <div class="profile-card-header">
+        <h2 class="card-title">My Organizations</h2>
+        <div class="header-actions">
+          <span class="org-count">{{ organizations.length || 0 }} organizations</span>
+          <button class="btn btn-primary" (click)="openCreateOrganizationModal()">
+            <i class="fas fa-plus"></i>
+            Create Organization
+          </button>
+        </div>
+      </div>
+      
+      <div class="profile-card-body">
+        <div *ngIf="organizations && organizations.length > 0; else noOrganizations">
+          <div class="org-list">
+            <div *ngFor="let org of organizations" class="org-item">
+              <div class="org-info">
+                <h4 class="org-name">{{ org.name }}</h4>
+                <p class="org-details">{{ org.industry || 'N/A' }} • {{ org.member_count !== undefined ? (org.member_count + ' members') : (org.size || 'N/A') }}</p>
+                <div class="status-badge" [ngClass]="org.status">{{ org.status }}</div>
+              </div>
+              <div class="org-actions">
+                <button class="btn btn-outline btn-sm" (click)="viewOrganization(org)">
+                  <i class="fas fa-eye"></i>
+                  View
+                </button>
+                <button class="btn btn-danger btn-sm" (click)="leaveOrganization(org)" [disabled]="loading">
+                  <i class="fas fa-sign-out-alt"></i>
+                  Leave
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <ng-template #noOrganizations>
+          <div class="empty-state">
+            <i class="fas fa-building empty-icon"></i>
+            <p class="empty-text">You are not a member of any organizations</p>
+            <button class="btn btn-primary" (click)="openCreateOrganizationModal()">
+              <i class="fas fa-plus"></i>
+              Create Organization
+            </button>
+          </div>
+        </ng-template>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Edit Profile Modal -->
+<div class="modal-overlay" *ngIf="showEditModal" (click)="closeEditModal()">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3 class="modal-title">Edit Profile</h3>
+      <button class="modal-close" (click)="closeEditModal()">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+    
+    <form class="modal-body" (ngSubmit)="saveProfile()" #profileForm="ngForm">
+      <!-- Avatar Upload Section -->
+      <div class="form-group flex-row items-center gap-5">
+        <div class="profile-avatar">
+          <img *ngIf="user && user.avatar_url" [src]="user.avatar_url" alt="Profile Avatar" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;">
+          <span *ngIf="!user || !user.avatar_url" class="avatar-text">{{ getInitials() }}</span>
+        </div>
+        <div class="avatar-upload-controls">
+          <input 
+            type="file" 
+            #avatarInput
+            accept="image/*"
+            (change)="onAvatarSelected($event)"
+            style="display: none;"
+          >
+          <button type="button" class="btn btn-outline btn-sm" (click)="avatarInput.click()">
+            <i class="fas fa-upload"></i> Upload Image
+          </button>
+        </div>
+      </div>
+      
+      <div class="form-group">
+        <label class="form-label">First Name</label>
+        <input 
+          type="text" 
+          class="form-input" 
+          [(ngModel)]="editForm.first_name" 
+          name="first_name"
+          required>
+      </div>
+      
+      <div class="form-group">
+        <label class="form-label">Last Name</label>
+        <input 
+          type="text" 
+          class="form-input" 
+          [(ngModel)]="editForm.last_name" 
+          name="last_name"
+          required>
+      </div>
+      
+      <div class="form-group">
+        <label class="form-label">Email</label>
+        <input 
+          type="email" 
+          class="form-input" 
+          [(ngModel)]="editForm.email" 
+          name="email"
+          required>
+      </div>
+      
+      <div class="form-group">
+        <label class="form-label">Phone Number</label>
+        <input 
+          type="tel" 
+          class="form-input" 
+          [(ngModel)]="editForm.phone_number" 
+          name="phone_number"
+          placeholder="Enter phone number">
+      </div>
+      
+      <div class="form-group">
+        <label class="form-label">Position</label>
+        <input 
+          type="text" 
+          class="form-input" 
+          [(ngModel)]="editForm.position" 
+          name="position"
+          placeholder="Enter job position">
+      </div>
+      
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" (click)="closeEditModal()">
+          Cancel
+        </button>
+        <button type="submit" class="btn btn-primary" [disabled]="!profileForm.valid || loading">
+          <span *ngIf="loading" class="spinner"></span>
+          Save Changes
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Change Password Modal -->
+<div class="modal-overlay" *ngIf="showPasswordModal" (click)="closePasswordModal()">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3 class="modal-title">Change Password</h3>
+      <button class="modal-close" (click)="closePasswordModal()">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+    
+    <form class="modal-body" (ngSubmit)="savePassword()" #passwordForm="ngForm">
+      <!-- General error message -->
+      <div *ngIf="passwordErrors.general" class="form-error-general">
+        <i class="fas fa-exclamation-circle"></i>
+        {{ passwordErrors.general }}
+      </div>
+      
+      <div class="form-group">
+        <label class="form-label">Current Password *</label>
+        <input 
+          type="password" 
+          class="form-input" 
+          [class.error]="passwordErrors.currentPassword"
+          [(ngModel)]="passwordData.currentPassword" 
+          name="currentPassword"
+          required>
+        <div *ngIf="passwordErrors.currentPassword" class="form-error">
+          <i class="fas fa-exclamation-circle"></i>
+          {{ passwordErrors.currentPassword }}
+        </div>
+      </div>
+      
+      <div class="form-group">
+        <label class="form-label">New Password *</label>
+        <input 
+          type="password" 
+          class="form-input" 
+          [class.error]="passwordErrors.newPassword"
+          [class.success]="passwordValidation.isValid"
+          [(ngModel)]="passwordData.newPassword" 
+          name="newPassword"
+          (input)="validatePasswordRealTime(passwordData.newPassword)"
+          required
+          minlength="8">
+        
+        <!-- Password Requirements (only show when password is invalid) -->
+        <div *ngIf="!passwordValidation.isValid && passwordData.newPassword" class="password-requirements">
+          <div class="requirement-item" [class.valid]="passwordValidation.length">
+            <span class="requirement-icon">{{ passwordValidation.length ? '✓' : '×' }}</span>
+            At least 8 characters
+          </div>
+          <div class="requirement-item" [class.valid]="passwordValidation.number">
+            <span class="requirement-icon">{{ passwordValidation.number ? '✓' : '×' }}</span>
+            At least 1 number
+          </div>
+          <div class="requirement-item" [class.valid]="passwordValidation.special">
+            <span class="requirement-icon">{{ passwordValidation.special ? '✓' : '×' }}</span>
+            At least 1 special character
+          </div>
+          <div class="requirement-item" [class.valid]="passwordValidation.letters">
+            <span class="requirement-icon">{{ passwordValidation.letters ? '✓' : '×' }}</span>
+            At least 3 letters
+          </div>
+          <div class="requirement-item" [class.valid]="passwordValidation.capital">
+            <span class="requirement-icon">{{ passwordValidation.capital ? '✓' : '×' }}</span>
+            At least 1 capital letter
+          </div>
+        </div>
+        
+        <div *ngIf="passwordErrors.newPassword" class="form-error">
+          <i class="fas fa-exclamation-circle"></i>
+          {{ passwordErrors.newPassword }}
+        </div>
+      </div>
+      
+      <div class="form-group">
+        <label class="form-label">Confirm New Password *</label>
+        <input 
+          type="password" 
+          class="form-input" 
+          [class.error]="passwordErrors.confirmPassword"
+          [(ngModel)]="passwordData.confirmPassword" 
+          name="confirmPassword"
+          required>
+        <div *ngIf="passwordErrors.confirmPassword" class="form-error">
+          <i class="fas fa-exclamation-circle"></i>
+          {{ passwordErrors.confirmPassword }}
+        </div>
+      </div>
+
+      
+
+      <!-- Password Status -->
+      <div *ngIf="passwordData.newPassword" class="password-status">
+        <div class="status-message" [class.status-valid]="passwordValidation.isValid" [class.status-invalid]="!passwordValidation.isValid">
+          <i class="fas" [class.fa-check-circle]="passwordValidation.isValid" [class.fa-exclamation-triangle]="!passwordValidation.isValid"></i>
+          {{ passwordValidation.isValid ? 'Password meets all requirements' : 'Password does not meet all requirements' }}
+        </div>
+      </div>
+      
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" (click)="closePasswordModal()">
+          Cancel
+        </button>
+        <button type="submit" class="btn btn-primary" [disabled]="!passwordForm.valid || loading">
+          <span *ngIf="loading" class="spinner"></span>
+          Change Password
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Create Organization Modal -->
+<app-modal-create-organization [show]="showCreateOrganizationModal" (closed)="closeCreateOrganizationModal()" (created)="onOrganizationCreated($event)"></app-modal-create-organization>
+
+<!-- Confirmation Dialog Modal -->
+<div class="modal-overlay" *ngIf="showConfirmDialog" (click)="closeConfirmDialog()">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3 class="modal-title">{{ customMessageSuccess || customMessageError ? 'Message' : 'Confirm Action' }}</h3>
+      <button class="modal-close" (click)="closeConfirmDialog()">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+    
+    <div class="modal-body">
+      <div *ngIf="customMessageSuccess" class="alert alert-success">
+        {{ customMessageSuccess }}
+      </div>
+      <div *ngIf="customMessageError" class="alert alert-error">
+        {{ customMessageError }}
+      </div>
+      <p *ngIf="confirmMessage" class="confirm-message" style="white-space: pre-line;">{{ confirmMessage }}</p>
+      
+      <div class="modal-actions" *ngIf="confirmMessage">
+        <button type="button" class="btn btn-secondary" (click)="closeConfirmDialog()">
+          Cancel
+        </button>
+        <button type="button" class="btn btn-primary" (click)="confirmAction()">
+          Confirm
+        </button>
+      </div>
+      <div class="modal-actions" *ngIf="!confirmMessage">
+        <button type="button" class="btn btn-primary" (click)="closeConfirmDialog()">
+          OK
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

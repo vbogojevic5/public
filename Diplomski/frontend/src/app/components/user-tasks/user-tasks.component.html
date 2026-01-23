@@ -1,0 +1,54 @@
+  <!-- Header -->
+  <div class="section-header">
+    <div class="header-content">
+      <h2 class="section-title">Tasks</h2>
+      <p class="section-subtitle">Manage and track your organization's tasks</p>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-secondary" (click)="openSettingsModal()">
+        <i class="fas fa-cog"></i>
+      </button>
+      <button class="btn btn-primary" (click)="openCreateModal()">
+        <i class="fas fa-plus"></i>
+        New Task
+      </button>
+    </div>
+  </div>
+
+  <!-- Loading State -->
+  <div *ngIf="loading" class="loading-container">
+    <div class="spinner"></div>
+    <p>Loading tasks...</p>
+  </div>
+
+  <!-- Error State -->
+  <div *ngIf="error && !loading" class="error-container">
+    <div class="alert alert-error">
+      <i class="fas fa-exclamation-triangle mr-2"></i>
+      {{ error }}
+    </div>
+  </div>
+
+  <!-- Task Board -->
+  <app-task-table 
+    [tasks]="allTasks"
+    [projects]="projects"
+    [loading]="loading"
+    [error]="error"
+    [taskLimit]="taskLimit"
+    (taskDropped)="onTaskDropped($event)"
+    (taskClicked)="openTaskDetail($event)">
+  </app-task-table>
+
+<!-- Create Task Modal -->
+<div class="modal-overlay" *ngIf="showCreateModal" (click)="closeCreateModal()">
+  <app-modal-create-task [show]="showCreateModal" (closed)="closeCreateModal()" (created)="onTaskCreated($event)"></app-modal-create-task>
+</div>
+
+<!-- Settings Modal -->
+<app-modal-task-settings 
+  [show]="showSettingsModal" 
+  [currentTaskLimit]="taskLimit"
+  (closed)="closeSettingsModal()" 
+  (settingsChanged)="onSettingsChanged($event)">
+</app-modal-task-settings>

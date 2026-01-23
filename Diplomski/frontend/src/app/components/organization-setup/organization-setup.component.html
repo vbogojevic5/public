@@ -1,0 +1,172 @@
+<div class="auth-page">
+  <div class="auth-container" style="max-width: 600px;">
+    <div class="text-center mb-6">
+      <div class="logo-container mb-4">
+        <div class="logo-icon">🏢</div>
+        <h1 class="logo-text">Team Management</h1>
+      </div>
+      <h2 class="text-2xl font-bold mb-2">Complete Your Setup</h2>
+      <p class="text-gray-600">Create a new organization or accept an invitation to join an existing one</p>
+    </div>
+
+      <!-- Create Organization Section -->
+      <div class="card mb-lg">
+        <div class="card-body">
+          <div class="text-center mb-lg">
+            <h3 class="text-lg font-medium mb-sm">Create New Organization</h3>
+            <p class="text-secondary">Start your own organization and invite team members</p>
+          </div>
+
+          <form [formGroup]="organizationForm" (ngSubmit)="onCreateOrganization()" class="form-group">
+            <div class="form-group">
+              <label for="name" class="form-label">Organization Name</label>
+              <input
+                type="text"
+                id="name"
+                formControlName="name"
+                class="form-input"
+                [class.error]="organizationForm.get('name')?.invalid && organizationForm.get('name')?.touched"
+                placeholder="Enter your organization name"
+              >
+              <div *ngIf="getFieldError('name')" class="error-message">
+                {{ getFieldError('name') }}
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="description" class="form-label">Description (Optional)</label>
+              <textarea
+                id="description"
+                formControlName="description"
+                rows="3"
+                class="form-input form-textarea"
+                placeholder="Brief description of your organization"
+              ></textarea>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-md">
+              <div class="form-group">
+                <label for="industry" class="form-label">Industry (Optional)</label>
+                <input
+                  type="text"
+                  id="industry"
+                  formControlName="industry"
+                  class="form-input"
+                  placeholder="e.g., Technology, Healthcare"
+                >
+              </div>
+
+              <div class="form-group">
+                <label for="size" class="form-label">Company Size</label>
+                <select
+                  id="size"
+                  formControlName="size"
+                  class="form-input form-select"
+                >
+                  <option value="1-10">1-10 employees</option>
+                  <option value="11-50">11-50 employees</option>
+                  <option value="51-200">51-200 employees</option>
+                  <option value="201-500">201-500 employees</option>
+                  <option value="500+">500+ employees</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Error Message -->
+            <div *ngIf="errorMessage" class="alert alert-error">
+              {{ errorMessage }}
+            </div>
+
+            <!-- Success Message -->
+            <div *ngIf="successMessage" class="alert alert-success">
+              {{ successMessage }}
+            </div>
+
+            <button
+              type="submit"
+              [disabled]="isLoading"
+              class="btn btn-primary btn-full"
+            >
+              <span *ngIf="isLoading" class="spinner mr-sm"></span>
+              {{ isLoading ? 'Creating Organization...' : 'Create Organization' }}
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Divider -->
+      <div class="relative my-lg">
+        <div class="absolute inset-0 flex items-center">
+          <div class="w-full border-t"></div>
+        </div>
+        <div class="relative flex justify-center text-sm">
+          <span class="px-md" style="background-color: var(--color-background); color: var(--color-secondary);">OR</span>
+        </div>
+      </div>
+
+      <!-- Organization Invitations Section -->
+      <div class="card">
+        <div class="card-body">
+          <div class="text-center mb-lg">
+            <h3 class="text-lg font-medium mb-sm">Organization Invitations</h3>
+            <p class="text-secondary">Accept invitations to join existing organizations</p>
+          </div>
+
+          <!-- Invitations List -->
+          <div *ngIf="invitations.length === 0" class="text-center py-xl">
+            <svg class="mx-auto h-12 w-12 text-secondary mb-md" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4" />
+            </svg>
+            <h3 class="text-sm font-medium mb-sm">No invitations</h3>
+            <p class="text-secondary">You don't have any pending organization invitations.</p>
+          </div>
+
+          <div *ngIf="invitations.length > 0" class="space-y-md">
+            <div *ngFor="let invitation of invitations" class="card-flat">
+              <div class="card-body">
+                <div class="flex items-start justify-between">
+                  <div class="flex-1">
+                    <h4 class="text-sm font-medium mb-sm">{{ invitation.organization_name }}</h4>
+                    <p class="text-secondary text-sm mb-sm">
+                      Invited by {{ invitation.invited_by_name }} as {{ invitation.role }}
+                      <span *ngIf="invitation.is_team_manager"> (Team Manager)</span>
+                    </p>
+                    <p *ngIf="invitation.message" class="text-sm mb-sm">{{ invitation.message }}</p>
+                    <p class="text-xs text-secondary">
+                      Expires {{ invitation.expires_at | date:'dd/MM/yyyy' }}
+                    </p>
+                  </div>
+                  <div class="flex gap-sm ml-md">
+                    <button
+                      (click)="onAcceptInvitation(invitation)"
+                      [disabled]="isLoading"
+                      class="btn btn-success btn-sm"
+                    >
+                      Accept
+                    </button>
+                    <button
+                      (click)="onDeclineInvitation(invitation)"
+                      [disabled]="isLoading"
+                      class="btn btn-secondary btn-sm"
+                    >
+                      Decline
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    <!-- Back to Login -->
+    <div class="text-center mt-6">
+      <p class="text-gray-600">
+        Already have an account?
+        <a routerLink="/login" class="text-blue-600 font-medium hover:underline">
+          Sign in here
+        </a>
+      </p>
+    </div>
+  </div>
+</div>

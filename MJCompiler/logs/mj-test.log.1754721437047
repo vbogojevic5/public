@@ -1,0 +1,86 @@
+INFO  08:37:06,178 - Compiling source file: C:\Users\PC\eclipse-workspace\MJCompiler\test\program.mj
+INFO  08:37:06,266 - #2 program
+INFO  08:37:06,267 - #43 Vlada
+INFO  08:37:06,267 - #5 const
+INFO  08:37:06,270 - #43 int
+INFO  08:37:06,270 - #43 pi
+INFO  08:37:06,270 - #7 =
+INFO  08:37:06,271 - #44 3
+INFO  08:37:06,271 - #6 ;
+INFO  08:37:06,274 - #43 char
+INFO  08:37:06,276 - #43 carr
+INFO  08:37:06,276 - #23 [
+INFO  08:37:06,277 - #24 ]
+INFO  08:37:06,277 - #6 ;
+INFO  08:37:06,279 - #3 {
+INFO  08:37:06,281 - #9 void
+INFO  08:37:06,282 - #43 main
+INFO  08:37:06,282 - #21 (
+INFO  08:37:06,282 - #22 )
+INFO  08:37:06,283 - #3 {
+INFO  08:37:06,286 - #43 a
+INFO  08:37:06,286 - #29 *
+ERROR 08:37:06,286 - 
+Sintaksna greska na liniji 11
+INFO  08:37:06,287 - #29 *
+INFO  08:37:06,287 - #6 ;
+INFO  08:37:06,288 - #4 }
+INFO  08:37:06,289 - #4 }
+ERROR 08:37:06,290 - Oporavak: designator
+INFO  08:37:06,300 - Program(
+  ProgramName(
+   Vlada
+  ) [ProgramName]
+  ConVarDecList_var(
+    ConVarDecList_con(
+      ConVarDecList_e(
+      ) [ConVarDecList_e]
+      ConDecList(
+        Type_ident(
+         int
+        ) [Type_ident]
+        ConDecl(
+         pi
+          Constant_num(
+           3
+          ) [Constant_num]
+        ) [ConDecl]
+        ConDeclMore_e(
+        ) [ConDeclMore_e]
+      ) [ConDecList]
+    ) [ConVarDecList_con]
+    VarDecl(
+      Type_ident(
+       char
+      ) [Type_ident]
+      VarDecVar_array(
+       carr
+      ) [VarDecVar_array]
+      VarDeclMore_e(
+      ) [VarDeclMore_e]
+    ) [VarDecl]
+  ) [ConVarDecList_var]
+  MethodDeclList_m(
+    MethodDecl(
+      MethodSignature_void(
+       main
+        FormPars_e(
+        ) [FormPars_e]
+      ) [MethodSignature_void]
+      VarDeclList_e(
+      ) [VarDeclList_e]
+      Statements_s(
+        Statement_designator(
+          DesignatorStatement_assign_error(
+          ) [DesignatorStatement_assign_error]
+        ) [Statement_designator]
+        Statements_e(
+        ) [Statements_e]
+      ) [Statements_s]
+    ) [MethodDecl]
+    MethodDeclList_e(
+    ) [MethodDeclList_e]
+  ) [MethodDeclList_m]
+) [Program]
+INFO  08:37:06,300 - =====================================================================
+ERROR 08:37:06,300 - Parsiranje NIJE uspesno zavrseno!

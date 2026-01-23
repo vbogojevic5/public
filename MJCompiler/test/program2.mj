@@ -1,0 +1,61 @@
+program test_program_2
+
+char c_arr[];
+int i_arr[];
+set s1, s2, s3;
+
+{
+    // Fills global char array
+    void fill_chars()
+    {
+        c_arr = new char[3];
+        c_arr[0] = 'T';
+        c_arr[1] = 'e';
+        c_arr[2] = 's';
+    }
+    
+    // Sums two elements of an int array
+    int sum_two(int a, int b) {
+        return a + b;
+    }
+
+    void main()
+        int sum;
+        int counter;
+    {
+        fill_chars();
+        
+        print(c_arr[0]); // T
+        print(c_arr[1]); // e
+        print(c_arr[2]); // s
+        print(eol);
+        
+        i_arr = new int[5];
+        i_arr[0] = 10;
+        i_arr[4] = 20;
+        
+        sum = sum_two(i_arr[0], i_arr[4]);
+        
+        print(sum); // 30
+        print(eol);
+        
+        s1 = new set[5];
+        add(s1, 1);
+        add(s1, 2);
+        
+        s2 = new set[5];
+        counter = 3;
+        do {
+            add(s2, counter);
+            counter++;
+            print(s2);
+            print(counter);
+            print(eol);
+        } while(counter <= 5);
+        
+        s3 = new set[10];
+        s3 = s1 union s2;
+        print(s3); // {1, 2, 3, 4, 5}
+        print(eol);
+    }
+}

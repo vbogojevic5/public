@@ -1,0 +1,297 @@
+  <div class="section-header" *ngIf="!hasNoOrganizations">
+    <div class="header-content"> 
+      <h1 class="section-title">Dashboard</h1>
+      <p class="section-subtitle" *ngIf="!hasNoOrganizations">Welcome back! Here's what's happening with your projects and tasks.</p>
+    </div>
+    <div class="header-actions">
+    </div>
+  </div>
+
+  <!-- Loading State -->
+  <div *ngIf="loading" class="empty-state">
+    <div class="spinner mb-4"></div>
+    <p class="dashboard-subtitle">Loading dashboard data...</p>
+  </div>
+
+  <!-- Error State -->
+  <div *ngIf="error && !loading" class="empty-state">
+    <div class="alert alert-error max-w-md mx-auto">
+      <p>{{ error }}</p>
+      <button class="btn btn-primary mt-4" (click)="loadDashboardData()">
+        Try Again
+      </button>
+    </div>
+  </div>
+
+  <!-- Dashboard Content -->
+  <div *ngIf="!loading && !error">
+    <!-- Invitations for users without organizations -->
+    <div *ngIf="hasNoOrganizations" class="invitations-section">
+      <!-- Section Header -->
+      <div class="section-header">
+        <div class="header-content">
+          <h2 class="section-title">Organization Invitations</h2>
+          <p class="section-subtitle">You have pending invitations to join organizations</p>
+        </div>
+        <div class="header-actions">
+          <button class="btn btn-primary" (click)="openCreateOrganizationModal()">
+            <i class="fas fa-plus"></i>
+            Create Organization
+          </button>
+        </div>
+      </div>
+
+      <!-- Invitations List -->
+      <div *ngIf="pendingInvitations.length > 0" class="invitations-list">
+        <div *ngFor="let invitation of pendingInvitations" class="invitation-card">
+          <div class="invitation-avatar">
+            <i class="fas fa-building"></i>
+          </div>
+          
+          <div class="invitation-info">
+            <div class="invitation-header">
+              <h3 class="invitation-organization">{{ invitation.organization_name }}</h3>
+            </div>
+            
+            <div class="invitation-details">
+              <div class="meta-item">
+                <i class="fas fa-user"></i>
+                <span>Invited by {{ invitation.invited_by_name }}</span>
+              </div>
+              <div class="meta-item">
+                <i class="fas fa-calendar"></i>
+                <span>Invited {{ formatDate(invitation.created_at) }}</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="invitation-actions">
+            <button class="btn btn-sm btn-success" (click)="acceptInvitation(invitation._id)">
+              <i class="fas fa-check"></i>
+              Accept
+            </button>
+            <button class="btn btn-sm btn-danger" (click)="declineInvitation(invitation._id)">
+              <i class="fas fa-times"></i>
+              Decline
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- No Invitations State -->
+      <div *ngIf="pendingInvitations.length === 0" class="empty-state">
+        <div class="empty-state-icon">
+          <i class="fas fa-envelope-open"></i>
+        </div>
+        <h3 class="empty-state-title">No Pending Invitations</h3>
+        <p class="empty-state-text">You don't have any pending organization invitations at the moment.</p>
+      </div>
+    </div>
+
+    <!-- Normal dashboard for users with organizations -->
+    <div *ngIf="!hasNoOrganizations">
+    <!-- Stats Cards -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-card-content">
+          <div class="stat-icon"><i class="fas fa-folder"></i></div>
+          <div>
+            <h3 class="stat-number">{{ stats.totalProjects }}</h3>
+            <p class="stat-label">Total Projects</p>
+          </div>
+        </div>
+      </div>
+      
+      <div class="stat-card">
+        <div class="stat-card-content">
+          <div class="stat-icon"><i class="fas fa-rocket"></i></div>
+          <div>
+            <h3 class="stat-number">{{ stats.activeProjects }}</h3>
+            <p class="stat-label">Active Projects</p>
+          </div>
+        </div>
+      </div>
+      
+      <div class="stat-card">
+        <div class="stat-card-content">
+          <div class="stat-icon"><i class="fas fa-check-circle"></i></div>
+          <div>
+            <h3 class="stat-number">{{ stats.totalTasks }}</h3>
+            <p class="stat-label">Total Tasks</p>
+          </div>
+        </div>
+      </div>
+      
+      <div class="stat-card">
+        <div class="stat-card-content">
+          <div class="stat-icon"><i class="fas fa-bullseye"></i></div>
+          <div>
+            <h3 class="stat-number">{{ stats.myTasks }}</h3>
+            <p class="stat-label">My Tasks</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Content Grid -->
+    <div class="content-grid">
+      <!-- My Tasks Widget -->
+      <div class="widget">
+        <div class="widget-header">
+          <h3 class="widget-title">My Tasks</h3>
+        </div>
+        <div class="widget-content">
+          <div class="space-y-4">
+            <div *ngFor="let task of tasks | slice:0:4" class="widget-item-tasks">
+              <div class="flex-1">
+                <h4 class="widget-item-title clickable" (click)="viewTask(task._id)">{{ task.title }}</h4>
+                <p class="widget-item-subtitle">ID: {{ task.display_number }}</p>
+              </div>
+              <div class="flex gap-2">
+                <span class="priority-badge" [ngClass]="task.priority">
+                  {{ task.priority }}
+                </span>
+                <span class="status-badge" [ngClass]="task.status">
+                  {{ task.status }}
+                </span>
+              </div>
+            </div>
+            <div *ngIf="tasks.length === 0" class="empty-state">
+              <p class="empty-state-text">No tasks assigned to you</p>
+            </div>
+          </div>
+        </div>
+        
+        <div class="widget-footer" *ngIf="tasks.length > 0">
+          <button class="btn btn-link" (click)="viewAllTasks()">
+            View all tasks
+          </button>
+        </div>
+      </div>
+
+      <!-- Recent Projects Widget -->
+      <div class="widget">
+        <div class="widget-header">
+          <h3 class="widget-title">Recent Projects</h3>
+        </div>
+        <div class="widget-content">
+          <div class="space-y-4">
+            <div *ngFor="let project of projects | slice:0:3" class="widget-item">
+              <div class="flex justify-between items-center mb-2">
+                <div>
+                  <span style="white-space: nowrap;">
+                    <h4 class="widget-item-title clickable" style="display: inline" (click)="viewProject(project._id)">{{ project.name }}</h4>
+                    <span *ngIf="project.client">
+                      &nbsp;-&nbsp;<span class="widget-item-subtitle">{{ project.client }}</span>
+                    </span>
+                  </span>
+                </div>
+              </div>
+              <span class="widget-item-value">{{ getProgressPercentage(project) }}%</span>
+              <div class="progress-bar">
+                <div 
+                  class="progress-fill" 
+                  [style.width.%]="getProgressPercentage(project)"
+                ></div>
+              </div>
+            </div>
+            <div *ngIf="projects.length === 0" class="empty-state">
+              <p class="empty-state-text">No projects found</p>
+            </div>
+          </div>
+        </div>
+        <div class="widget-footer" *ngIf="projects.length > 0">
+          <button class="btn btn-link" (click)="viewAllProjects()">
+            View all projects
+          </button>
+        </div>
+      </div>
+
+      <!-- Task Status Overview -->
+      <div class="widget">
+        <div class="widget-header">
+          <h3 class="widget-title">Task Status Overview</h3>
+        </div>
+        <div class="widget-content">
+          <div class="space-y-3">
+            <div class="system-status-item">
+              <span class="status-badge todo">To Do</span>
+              <span class="widget-item-value">{{ getMyTasksByStatus('todo').length }}</span>
+            </div>
+            <div class="system-status-item">
+              <span class="status-badge in-progress">In Progress</span>
+              <span class="widget-item-value">{{ getMyTasksByStatus('in-progress').length }}</span>
+            </div>
+            <div class="system-status-item">
+              <span class="status-badge review">Review</span>
+              <span class="widget-item-value">{{ getMyTasksByStatus('review').length }}</span>
+            </div>
+            <div class="system-status-item">
+              <span class="status-badge done">Done</span>
+              <span class="widget-item-value">{{ getMyTasksByStatus('done').length }}</span>
+            </div>
+            <div class="system-status-item">
+              <span class="status-badge overdue">Late</span>
+              <span class="widget-item-value">{{ getMyOverdueTasks() }}</span>
+            </div>
+          </div>
+        </div>
+        <div class="widget-footer" *ngIf="projects.length > 0">
+          <button class="btn btn-link" (click)="viewTaskAnalytics()">
+            View task analytics
+          </button>
+        </div>
+      </div>
+
+      <!-- Quick Actions -->
+      <div class="widget">
+        <div class="widget-header">
+          <h3 class="widget-title">Quick Actions</h3>
+        </div>
+        <div class="widget-content">
+          <div class="quick-actions">
+            <button class="btn btn-primary" (click)="openCreateTaskModal()" *ngIf="canCreateTask">
+              <i class="fas fa-plus mr-2"></i>
+              Create Task
+            </button>
+            <a routerLink="/dashboard/tasks/priority-chart" class="btn btn-secondary">
+              <i class="fas fa-chart-bar"></i>
+              Task Analytics
+            </a>
+            <button class="btn btn-secondary" (click)="openCreateModal()" *ngIf="canCreateProject">
+              <i class="fas fa-plus mr-2"></i>
+              New Project
+            </button>
+            <button 
+              *ngIf="canInviteToOrganization" 
+              class="btn btn-secondary" 
+              (click)="openInviteModal()">
+              <i class="fas fa-user-plus mr-2"></i>
+              Invite Users
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+
+    <!-- Priority Chart Widget -->
+    <div class="priority-chart-widget" *ngIf="recentTasks.length > 0">
+      <app-priority-chart 
+        [tasks]="recentTasks"
+        [projects]="projects"
+        [title]="'Recent Tasks'"
+        [showTypes]="true"
+        [showFilters]="false">
+      </app-priority-chart>
+    </div>
+    </div>
+  </div>
+
+<app-modal-create-project [show]="showCreateModal" (closed)="closeCreateModal()" (created)="onProjectCreated($event)"></app-modal-create-project>
+
+<app-modal-invite-users [show]="showInviteModal" (closed)="closeInviteModal()" (invited)="onInvited($event)"></app-modal-invite-users>
+
+<app-modal-create-task [show]="showCreateTaskModal" (closed)="closeCreateTaskModal()" (created)="onTaskCreated($event)"></app-modal-create-task>
+
+<app-modal-create-organization [show]="showCreateOrganizationModal" (closed)="closeCreateOrganizationModal()" (created)="onOrganizationCreated($event)"></app-modal-create-organization>

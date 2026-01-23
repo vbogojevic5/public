@@ -1,0 +1,167 @@
+INFO  00:37:42,790 - Compiling source file: D:\Java\workspace\MJCompiler\test\program.mj
+INFO  00:37:42,810 - #2 program
+INFO  00:37:42,810 - #43 Vlada
+INFO  00:37:42,810 - #5 const
+INFO  00:37:42,811 - #43 int
+INFO  00:37:42,811 - #43 pi
+INFO  00:37:42,811 - #7 =
+INFO  00:37:42,811 - #44 4
+INFO  00:37:42,811 - #6 ;
+INFO  00:37:42,812 - #5 const
+INFO  00:37:42,812 - #43 int
+INFO  00:37:42,812 - #43 g
+INFO  00:37:42,812 - #7 =
+INFO  00:37:42,812 - #44 33
+INFO  00:37:42,812 - #6 ;
+INFO  00:37:42,812 - #43 char
+INFO  00:37:42,812 - #43 x
+INFO  00:37:42,812 - #8 ,
+INFO  00:37:42,812 - #43 y
+INFO  00:37:42,812 - #23 [
+INFO  00:37:42,812 - #24 ]
+INFO  00:37:42,812 - #6 ;
+INFO  00:37:42,813 - #3 {
+INFO  00:37:42,814 - #9 void
+INFO  00:37:42,814 - #43 main
+INFO  00:37:42,814 - #21 (
+INFO  00:37:42,814 - #43 int
+INFO  00:37:42,814 - #43 f
+INFO  00:37:42,814 - #22 )
+INFO  00:37:42,814 - #3 {
+INFO  00:37:42,815 - #4 }
+INFO  00:37:42,815 - #43 bool
+INFO  00:37:42,816 - #43 m
+INFO  00:37:42,816 - #21 (
+INFO  00:37:42,816 - #43 int
+INFO  00:37:42,816 - #43 i
+INFO  00:37:42,816 - #8 ,
+INFO  00:37:42,816 - #43 char
+INFO  00:37:42,816 - #43 a
+INFO  00:37:42,816 - #8 ,
+INFO  00:37:42,816 - #43 bool
+INFO  00:37:42,816 - #43 b
+INFO  00:37:42,816 - #23 [
+INFO  00:37:42,816 - #24 ]
+INFO  00:37:42,816 - #22 )
+INFO  00:37:42,816 - #3 {
+INFO  00:37:42,817 - #4 }
+INFO  00:37:42,817 - #4 }
+INFO  00:37:42,817 - Program(
+  ProgramName(
+   Vlada
+  ) [ProgramName]
+  ConVarDecList_var(
+    ConVarDecList_con(
+      ConVarDecList_con(
+        ConVarDecList_e(
+        ) [ConVarDecList_e]
+        ConDecList(
+          Type(
+           int
+          ) [Type]
+          ConDecl(
+           pi
+            Constant_num(
+             4
+            ) [Constant_num]
+          ) [ConDecl]
+          ConDeclMore_e(
+          ) [ConDeclMore_e]
+        ) [ConDecList]
+      ) [ConVarDecList_con]
+      ConDecList(
+        Type(
+         int
+        ) [Type]
+        ConDecl(
+         g
+          Constant_num(
+           33
+          ) [Constant_num]
+        ) [ConDecl]
+        ConDeclMore_e(
+        ) [ConDeclMore_e]
+      ) [ConDecList]
+    ) [ConVarDecList_con]
+    VarDecl(
+      Type(
+       char
+      ) [Type]
+      VarDecVar_ident(
+       x
+      ) [VarDecVar_ident]
+      VarDeclMore_comma(
+        VarDecVar_array(
+         y
+        ) [VarDecVar_array]
+        VarDeclMore_e(
+        ) [VarDeclMore_e]
+      ) [VarDeclMore_comma]
+    ) [VarDecl]
+  ) [ConVarDecList_var]
+  MethodDeclList_m(
+    MethodDecl(
+      MethodSignature_void(
+       main
+        FormPars_list(
+          FormPar_ident(
+            Type(
+             int
+            ) [Type]
+           f
+          ) [FormPar_ident]
+          FormParsMore_e(
+          ) [FormParsMore_e]
+        ) [FormPars_list]
+      ) [MethodSignature_void]
+      VarDeclList_e(
+      ) [VarDeclList_e]
+      Statements_e(
+      ) [Statements_e]
+    ) [MethodDecl]
+    MethodDeclList_m(
+      MethodDecl(
+        MethodSignature_type(
+          Type(
+           bool
+          ) [Type]
+         m
+          FormPars_list(
+            FormPar_ident(
+              Type(
+               int
+              ) [Type]
+             i
+            ) [FormPar_ident]
+            FormParsMore_comma(
+              FormPar_ident(
+                Type(
+                 char
+                ) [Type]
+               a
+              ) [FormPar_ident]
+              FormParsMore_comma(
+                FormPar_array(
+                  Type(
+                   bool
+                  ) [Type]
+                 b
+                ) [FormPar_array]
+                FormParsMore_e(
+                ) [FormParsMore_e]
+              ) [FormParsMore_comma]
+            ) [FormParsMore_comma]
+          ) [FormPars_list]
+        ) [MethodSignature_type]
+        VarDeclList_e(
+        ) [VarDeclList_e]
+        Statements_e(
+        ) [Statements_e]
+      ) [MethodDecl]
+      MethodDeclList_e(
+      ) [MethodDeclList_e]
+    ) [MethodDeclList_m]
+  ) [MethodDeclList_m]
+) [Program]
+INFO  00:37:42,818 - =====================================================================
+ERROR 00:37:42,822 - Semanticka greska. [FormPar_var] na liniji 9

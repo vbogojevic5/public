@@ -1,0 +1,2929 @@
+INFO  22:55:16,627 - Compiling source file: D:\Java\workspace\MJCompiler\test\program.mj
+INFO  22:55:16,650 - #2 program
+INFO  22:55:16,650 - #43 test302
+INFO  22:55:16,650 - #43 int
+INFO  22:55:16,651 - #43 i
+INFO  22:55:16,652 - #6 ;
+INFO  22:55:16,652 - #43 bool
+INFO  22:55:16,653 - #43 ibool
+INFO  22:55:16,653 - #6 ;
+INFO  22:55:16,653 - #43 int
+INFO  22:55:16,653 - #43 niz2
+INFO  22:55:16,653 - #6 ;
+INFO  22:55:16,653 - #43 int
+INFO  22:55:16,653 - #43 niz
+INFO  22:55:16,653 - #23 [
+INFO  22:55:16,653 - #24 ]
+INFO  22:55:16,653 - #6 ;
+INFO  22:55:16,653 - #43 int
+INFO  22:55:16,653 - #43 a
+INFO  22:55:16,653 - #6 ;
+INFO  22:55:16,653 - #3 {
+INFO  22:55:16,653 - #43 int
+INFO  22:55:16,653 - #43 sum
+INFO  22:55:16,654 - #21 (
+INFO  22:55:16,654 - #43 int
+INFO  22:55:16,654 - #43 z
+INFO  22:55:16,654 - #8 ,
+INFO  22:55:16,654 - #43 int
+INFO  22:55:16,654 - #43 d
+INFO  22:55:16,654 - #22 )
+INFO  22:55:16,654 - #3 {
+INFO  22:55:16,655 - #15 return
+INFO  22:55:16,655 - #43 z
+INFO  22:55:16,655 - #27 +
+INFO  22:55:16,655 - #43 d
+INFO  22:55:16,656 - #6 ;
+INFO  22:55:16,656 - #4 }
+INFO  22:55:16,657 - #43 int
+INFO  22:55:16,658 - #43 inkrement
+INFO  22:55:16,658 - #21 (
+INFO  22:55:16,658 - #43 int
+INFO  22:55:16,658 - #43 a
+INFO  22:55:16,658 - #8 ,
+INFO  22:55:16,658 - #43 int
+INFO  22:55:16,658 - #43 inc
+INFO  22:55:16,658 - #22 )
+INFO  22:55:16,658 - #43 int
+INFO  22:55:16,658 - #43 pom
+INFO  22:55:16,658 - #6 ;
+INFO  22:55:16,658 - #3 {
+INFO  22:55:16,659 - #10 if
+INFO  22:55:16,659 - #21 (
+INFO  22:55:16,659 - #43 inc
+INFO  22:55:16,659 - #32 ==
+INFO  22:55:16,659 - #44 1
+INFO  22:55:16,660 - #22 )
+INFO  22:55:16,660 - #43 pom
+INFO  22:55:16,660 - #7 =
+INFO  22:55:16,660 - #44 1
+INFO  22:55:16,661 - #6 ;
+INFO  22:55:16,661 - #11 else
+INFO  22:55:16,661 - #10 if
+INFO  22:55:16,661 - #21 (
+INFO  22:55:16,661 - #43 inc
+INFO  22:55:16,661 - #32 ==
+INFO  22:55:16,661 - #44 2
+INFO  22:55:16,661 - #22 )
+INFO  22:55:16,662 - #43 pom
+INFO  22:55:16,662 - #7 =
+INFO  22:55:16,662 - #43 a
+INFO  22:55:16,662 - #6 ;
+INFO  22:55:16,662 - #15 return
+INFO  22:55:16,662 - #43 sum
+INFO  22:55:16,662 - #21 (
+INFO  22:55:16,662 - #43 a
+INFO  22:55:16,662 - #8 ,
+INFO  22:55:16,663 - #43 pom
+INFO  22:55:16,663 - #22 )
+INFO  22:55:16,663 - #6 ;
+INFO  22:55:16,663 - #4 }
+INFO  22:55:16,663 - #43 bool
+INFO  22:55:16,663 - #43 verify
+INFO  22:55:16,663 - #21 (
+INFO  22:55:16,663 - #22 )
+INFO  22:55:16,664 - #3 {
+INFO  22:55:16,664 - #17 print
+INFO  22:55:16,664 - #21 (
+INFO  22:55:16,664 - #46 v
+INFO  22:55:16,664 - #22 )
+INFO  22:55:16,664 - #6 ;
+INFO  22:55:16,664 - #15 return
+INFO  22:55:16,664 - #45 0
+INFO  22:55:16,664 - #6 ;
+INFO  22:55:16,664 - #4 }
+INFO  22:55:16,664 - #43 int
+INFO  22:55:16,664 - #43 f1
+INFO  22:55:16,664 - #21 (
+INFO  22:55:16,664 - #43 int
+INFO  22:55:16,664 - #43 arg
+INFO  22:55:16,664 - #22 )
+INFO  22:55:16,664 - #3 {
+INFO  22:55:16,665 - #17 print
+INFO  22:55:16,665 - #21 (
+INFO  22:55:16,665 - #43 arg
+INFO  22:55:16,665 - #22 )
+INFO  22:55:16,665 - #6 ;
+INFO  22:55:16,665 - #17 print
+INFO  22:55:16,665 - #21 (
+INFO  22:55:16,665 - #43 eol
+INFO  22:55:16,665 - #22 )
+INFO  22:55:16,665 - #6 ;
+INFO  22:55:16,665 - #15 return
+INFO  22:55:16,665 - #43 arg
+INFO  22:55:16,665 - #29 *
+INFO  22:55:16,665 - #44 2
+INFO  22:55:16,666 - #6 ;
+INFO  22:55:16,666 - #4 }
+INFO  22:55:16,666 - #9 void
+INFO  22:55:16,666 - #43 main
+INFO  22:55:16,666 - #21 (
+INFO  22:55:16,666 - #22 )
+INFO  22:55:16,666 - #3 {
+INFO  22:55:16,666 - #10 if
+INFO  22:55:16,666 - #21 (
+INFO  22:55:16,666 - #44 1
+INFO  22:55:16,666 - #33 !=
+INFO  22:55:16,666 - #44 1
+INFO  22:55:16,667 - #22 )
+INFO  22:55:16,668 - #17 print
+INFO  22:55:16,668 - #21 (
+INFO  22:55:16,668 - #28 -
+INFO  22:55:16,668 - #44 6
+INFO  22:55:16,669 - #22 )
+INFO  22:55:16,669 - #6 ;
+INFO  22:55:16,669 - #11 else
+INFO  22:55:16,669 - #17 print
+INFO  22:55:16,669 - #21 (
+INFO  22:55:16,669 - #44 0
+INFO  22:55:16,669 - #22 )
+INFO  22:55:16,669 - #6 ;
+INFO  22:55:16,669 - #17 print
+INFO  22:55:16,669 - #21 (
+INFO  22:55:16,669 - #43 eol
+INFO  22:55:16,669 - #22 )
+INFO  22:55:16,669 - #6 ;
+INFO  22:55:16,669 - #43 ibool
+INFO  22:55:16,669 - #7 =
+INFO  22:55:16,669 - #45 0
+INFO  22:55:16,669 - #6 ;
+INFO  22:55:16,669 - #43 i
+INFO  22:55:16,669 - #7 =
+INFO  22:55:16,669 - #44 0
+INFO  22:55:16,669 - #6 ;
+INFO  22:55:16,669 - #19 do
+INFO  22:55:16,669 - #3 {
+INFO  22:55:16,670 - #10 if
+INFO  22:55:16,670 - #21 (
+INFO  22:55:16,670 - #43 i
+INFO  22:55:16,670 - #32 ==
+INFO  22:55:16,670 - #44 2
+INFO  22:55:16,670 - #22 )
+INFO  22:55:16,670 - #43 ibool
+INFO  22:55:16,670 - #7 =
+INFO  22:55:16,670 - #45 1
+INFO  22:55:16,670 - #6 ;
+INFO  22:55:16,670 - #4 }
+INFO  22:55:16,670 - #12 while
+INFO  22:55:16,671 - #21 (
+INFO  22:55:16,671 - #43 i
+INFO  22:55:16,671 - #36 <
+INFO  22:55:16,671 - #44 4
+INFO  22:55:16,671 - #8 ,
+INFO  22:55:16,672 - #43 i
+INFO  22:55:16,672 - #40 ++
+INFO  22:55:16,672 - #22 )
+INFO  22:55:16,672 - #6 ;
+INFO  22:55:16,672 - #10 if
+INFO  22:55:16,672 - #21 (
+INFO  22:55:16,672 - #43 ibool
+INFO  22:55:16,672 - #22 )
+INFO  22:55:16,672 - #10 if
+INFO  22:55:16,672 - #21 (
+INFO  22:55:16,672 - #43 i
+INFO  22:55:16,672 - #32 ==
+INFO  22:55:16,672 - #44 4
+INFO  22:55:16,672 - #22 )
+INFO  22:55:16,672 - #17 print
+INFO  22:55:16,672 - #21 (
+INFO  22:55:16,672 - #44 1
+INFO  22:55:16,672 - #22 )
+INFO  22:55:16,672 - #6 ;
+INFO  22:55:16,672 - #11 else
+INFO  22:55:16,672 - #17 print
+INFO  22:55:16,672 - #21 (
+INFO  22:55:16,672 - #28 -
+INFO  22:55:16,672 - #44 1
+INFO  22:55:16,672 - #22 )
+INFO  22:55:16,672 - #6 ;
+INFO  22:55:16,673 - #43 a
+INFO  22:55:16,673 - #7 =
+INFO  22:55:16,673 - #44 2
+INFO  22:55:16,673 - #6 ;
+INFO  22:55:16,673 - #43 niz
+INFO  22:55:16,673 - #7 =
+INFO  22:55:16,673 - #18 new
+INFO  22:55:16,673 - #43 int
+INFO  22:55:16,673 - #23 [
+INFO  22:55:16,673 - #44 3
+INFO  22:55:16,673 - #24 ]
+INFO  22:55:16,673 - #6 ;
+INFO  22:55:16,673 - #43 niz
+INFO  22:55:16,673 - #23 [
+INFO  22:55:16,673 - #44 0
+INFO  22:55:16,674 - #24 ]
+INFO  22:55:16,674 - #7 =
+INFO  22:55:16,674 - #44 1
+INFO  22:55:16,674 - #29 *
+INFO  22:55:16,674 - #43 a
+INFO  22:55:16,674 - #6 ;
+INFO  22:55:16,674 - #43 niz
+INFO  22:55:16,674 - #23 [
+INFO  22:55:16,674 - #44 1
+INFO  22:55:16,674 - #24 ]
+INFO  22:55:16,674 - #7 =
+INFO  22:55:16,674 - #44 2
+INFO  22:55:16,674 - #29 *
+INFO  22:55:16,674 - #43 a
+INFO  22:55:16,674 - #6 ;
+INFO  22:55:16,674 - #43 niz
+INFO  22:55:16,674 - #23 [
+INFO  22:55:16,674 - #44 2
+INFO  22:55:16,674 - #24 ]
+INFO  22:55:16,674 - #7 =
+INFO  22:55:16,674 - #43 sum
+INFO  22:55:16,674 - #21 (
+INFO  22:55:16,674 - #43 niz
+INFO  22:55:16,674 - #23 [
+INFO  22:55:16,674 - #44 1
+INFO  22:55:16,674 - #24 ]
+INFO  22:55:16,674 - #8 ,
+INFO  22:55:16,674 - #43 niz
+INFO  22:55:16,674 - #23 [
+INFO  22:55:16,674 - #44 0
+INFO  22:55:16,675 - #24 ]
+INFO  22:55:16,675 - #22 )
+INFO  22:55:16,675 - #29 *
+INFO  22:55:16,675 - #43 a
+INFO  22:55:16,675 - #27 +
+INFO  22:55:16,675 - #44 1
+INFO  22:55:16,675 - #6 ;
+INFO  22:55:16,675 - #10 if
+INFO  22:55:16,675 - #21 (
+INFO  22:55:16,675 - #43 verify
+INFO  22:55:16,675 - #21 (
+INFO  22:55:16,675 - #22 )
+INFO  22:55:16,675 - #39 ||
+INFO  22:55:16,675 - #43 niz
+INFO  22:55:16,675 - #23 [
+INFO  22:55:16,675 - #44 2
+INFO  22:55:16,675 - #24 ]
+INFO  22:55:16,675 - #32 ==
+INFO  22:55:16,675 - #44 4
+INFO  22:55:16,675 - #22 )
+INFO  22:55:16,675 - #17 print
+INFO  22:55:16,675 - #21 (
+INFO  22:55:16,676 - #43 ord
+INFO  22:55:16,676 - #21 (
+INFO  22:55:16,676 - #46 A
+INFO  22:55:16,676 - #22 )
+INFO  22:55:16,676 - #22 )
+INFO  22:55:16,676 - #6 ;
+INFO  22:55:16,676 - #11 else
+INFO  22:55:16,676 - #17 print
+INFO  22:55:16,676 - #21 (
+INFO  22:55:16,676 - #43 ord
+INFO  22:55:16,676 - #21 (
+INFO  22:55:16,676 - #46 a
+INFO  22:55:16,676 - #22 )
+INFO  22:55:16,676 - #22 )
+INFO  22:55:16,676 - #6 ;
+INFO  22:55:16,676 - #17 print
+INFO  22:55:16,676 - #21 (
+INFO  22:55:16,676 - #43 eol
+INFO  22:55:16,676 - #22 )
+INFO  22:55:16,676 - #6 ;
+INFO  22:55:16,676 - #43 i
+INFO  22:55:16,676 - #7 =
+INFO  22:55:16,676 - #44 0
+INFO  22:55:16,676 - #6 ;
+INFO  22:55:16,676 - #19 do
+INFO  22:55:16,676 - #3 {
+INFO  22:55:16,676 - #10 if
+INFO  22:55:16,676 - #21 (
+INFO  22:55:16,676 - #43 i
+INFO  22:55:16,676 - #32 ==
+INFO  22:55:16,676 - #44 3
+INFO  22:55:16,677 - #22 )
+INFO  22:55:16,677 - #3 {
+INFO  22:55:16,677 - #43 i
+INFO  22:55:16,677 - #40 ++
+INFO  22:55:16,677 - #6 ;
+INFO  22:55:16,677 - #14 continue
+INFO  22:55:16,677 - #6 ;
+INFO  22:55:16,677 - #4 }
+INFO  22:55:16,677 - #10 if
+INFO  22:55:16,677 - #21 (
+INFO  22:55:16,677 - #43 i
+INFO  22:55:16,678 - #32 ==
+INFO  22:55:16,678 - #44 4
+INFO  22:55:16,678 - #22 )
+INFO  22:55:16,678 - #13 break
+INFO  22:55:16,678 - #6 ;
+INFO  22:55:16,678 - #43 i
+INFO  22:55:16,678 - #7 =
+INFO  22:55:16,678 - #43 inkrement
+INFO  22:55:16,678 - #21 (
+INFO  22:55:16,678 - #43 i
+INFO  22:55:16,678 - #8 ,
+INFO  22:55:16,678 - #44 1
+INFO  22:55:16,678 - #22 )
+INFO  22:55:16,678 - #6 ;
+INFO  22:55:16,678 - #4 }
+INFO  22:55:16,679 - #12 while
+INFO  22:55:16,679 - #21 (
+INFO  22:55:16,679 - #43 i
+INFO  22:55:16,679 - #36 <
+INFO  22:55:16,679 - #44 10
+INFO  22:55:16,679 - #22 )
+INFO  22:55:16,679 - #6 ;
+INFO  22:55:16,679 - #10 if
+INFO  22:55:16,679 - #21 (
+INFO  22:55:16,679 - #43 i
+INFO  22:55:16,679 - #32 ==
+INFO  22:55:16,679 - #44 3
+INFO  22:55:16,679 - #38 &&
+INFO  22:55:16,679 - #43 verify
+INFO  22:55:16,679 - #21 (
+INFO  22:55:16,679 - #22 )
+INFO  22:55:16,679 - #22 )
+INFO  22:55:16,679 - #17 print
+INFO  22:55:16,679 - #21 (
+INFO  22:55:16,679 - #28 -
+INFO  22:55:16,679 - #44 4
+INFO  22:55:16,679 - #22 )
+INFO  22:55:16,679 - #6 ;
+INFO  22:55:16,679 - #11 else
+INFO  22:55:16,679 - #17 print
+INFO  22:55:16,679 - #21 (
+INFO  22:55:16,679 - #44 4
+INFO  22:55:16,679 - #22 )
+INFO  22:55:16,679 - #6 ;
+INFO  22:55:16,679 - #16 read
+INFO  22:55:16,679 - #21 (
+INFO  22:55:16,679 - #43 niz
+INFO  22:55:16,679 - #23 [
+INFO  22:55:16,679 - #44 0
+INFO  22:55:16,680 - #24 ]
+INFO  22:55:16,680 - #22 )
+INFO  22:55:16,680 - #6 ;
+INFO  22:55:16,680 - #16 read
+INFO  22:55:16,680 - #21 (
+INFO  22:55:16,680 - #43 niz
+INFO  22:55:16,680 - #23 [
+INFO  22:55:16,680 - #44 1
+INFO  22:55:16,680 - #24 ]
+INFO  22:55:16,680 - #22 )
+INFO  22:55:16,680 - #6 ;
+INFO  22:55:16,680 - #16 read
+INFO  22:55:16,680 - #21 (
+INFO  22:55:16,680 - #43 niz
+INFO  22:55:16,680 - #23 [
+INFO  22:55:16,680 - #44 2
+INFO  22:55:16,680 - #24 ]
+INFO  22:55:16,680 - #22 )
+INFO  22:55:16,680 - #6 ;
+INFO  22:55:16,680 - #17 print
+INFO  22:55:16,680 - #21 (
+INFO  22:55:16,680 - #43 eol
+INFO  22:55:16,680 - #22 )
+INFO  22:55:16,680 - #6 ;
+INFO  22:55:16,680 - #17 print
+INFO  22:55:16,680 - #21 (
+INFO  22:55:16,680 - #43 sum
+INFO  22:55:16,680 - #21 (
+INFO  22:55:16,680 - #43 sum
+INFO  22:55:16,680 - #21 (
+INFO  22:55:16,680 - #43 niz
+INFO  22:55:16,680 - #23 [
+INFO  22:55:16,680 - #44 0
+INFO  22:55:16,680 - #24 ]
+INFO  22:55:16,680 - #8 ,
+INFO  22:55:16,680 - #43 niz
+INFO  22:55:16,680 - #23 [
+INFO  22:55:16,680 - #44 1
+INFO  22:55:16,680 - #24 ]
+INFO  22:55:16,680 - #22 )
+INFO  22:55:16,680 - #8 ,
+INFO  22:55:16,680 - #43 niz
+INFO  22:55:16,680 - #23 [
+INFO  22:55:16,680 - #44 2
+INFO  22:55:16,680 - #24 ]
+INFO  22:55:16,680 - #22 )
+INFO  22:55:16,680 - #22 )
+INFO  22:55:16,680 - #6 ;
+INFO  22:55:16,681 - #17 print
+INFO  22:55:16,681 - #21 (
+INFO  22:55:16,681 - #43 eol
+INFO  22:55:16,681 - #22 )
+INFO  22:55:16,681 - #6 ;
+INFO  22:55:16,681 - #17 print
+INFO  22:55:16,681 - #21 (
+INFO  22:55:16,681 - #43 inkrement
+INFO  22:55:16,681 - #21 (
+INFO  22:55:16,681 - #43 niz
+INFO  22:55:16,681 - #23 [
+INFO  22:55:16,681 - #44 2
+INFO  22:55:16,681 - #24 ]
+INFO  22:55:16,681 - #8 ,
+INFO  22:55:16,681 - #44 2
+INFO  22:55:16,681 - #22 )
+INFO  22:55:16,681 - #22 )
+INFO  22:55:16,681 - #6 ;
+INFO  22:55:16,681 - #17 print
+INFO  22:55:16,681 - #21 (
+INFO  22:55:16,681 - #43 eol
+INFO  22:55:16,681 - #22 )
+INFO  22:55:16,681 - #6 ;
+INFO  22:55:16,681 - #43 a
+INFO  22:55:16,681 - #7 =
+INFO  22:55:16,681 - #44 3
+INFO  22:55:16,681 - #6 ;
+INFO  22:55:16,681 - #43 i
+INFO  22:55:16,681 - #7 =
+INFO  22:55:16,681 - #44 0
+INFO  22:55:16,681 - #6 ;
+INFO  22:55:16,681 - #19 do
+INFO  22:55:16,681 - #3 {
+INFO  22:55:16,681 - #43 niz
+INFO  22:55:16,681 - #23 [
+INFO  22:55:16,681 - #43 i
+INFO  22:55:16,681 - #24 ]
+INFO  22:55:16,681 - #7 =
+INFO  22:55:16,681 - #43 niz
+INFO  22:55:16,681 - #23 [
+INFO  22:55:16,681 - #43 i
+INFO  22:55:16,681 - #24 ]
+INFO  22:55:16,681 - #29 *
+INFO  22:55:16,681 - #44 2
+INFO  22:55:16,681 - #29 *
+INFO  22:55:16,681 - #43 a
+INFO  22:55:16,681 - #6 ;
+INFO  22:55:16,682 - #4 }
+INFO  22:55:16,682 - #12 while
+INFO  22:55:16,682 - #21 (
+INFO  22:55:16,682 - #43 i
+INFO  22:55:16,682 - #36 <
+INFO  22:55:16,682 - #44 2
+INFO  22:55:16,682 - #8 ,
+INFO  22:55:16,682 - #43 i
+INFO  22:55:16,682 - #40 ++
+INFO  22:55:16,682 - #22 )
+INFO  22:55:16,682 - #6 ;
+INFO  22:55:16,682 - #43 i
+INFO  22:55:16,682 - #7 =
+INFO  22:55:16,682 - #44 0
+INFO  22:55:16,682 - #6 ;
+INFO  22:55:16,682 - #19 do
+INFO  22:55:16,682 - #17 print
+INFO  22:55:16,682 - #21 (
+INFO  22:55:16,682 - #43 niz
+INFO  22:55:16,682 - #23 [
+INFO  22:55:16,682 - #43 i
+INFO  22:55:16,682 - #24 ]
+INFO  22:55:16,682 - #22 )
+INFO  22:55:16,682 - #6 ;
+INFO  22:55:16,682 - #12 while
+INFO  22:55:16,682 - #21 (
+INFO  22:55:16,682 - #43 i
+INFO  22:55:16,682 - #36 <
+INFO  22:55:16,682 - #44 2
+INFO  22:55:16,682 - #8 ,
+INFO  22:55:16,682 - #43 i
+INFO  22:55:16,682 - #40 ++
+INFO  22:55:16,682 - #22 )
+INFO  22:55:16,682 - #6 ;
+INFO  22:55:16,682 - #17 print
+INFO  22:55:16,682 - #21 (
+INFO  22:55:16,682 - #43 eol
+INFO  22:55:16,682 - #22 )
+INFO  22:55:16,682 - #6 ;
+INFO  22:55:16,682 - #43 niz2
+INFO  22:55:16,682 - #7 =
+INFO  22:55:16,682 - #44 0
+INFO  22:55:16,682 - #6 ;
+INFO  22:55:16,682 - #43 i
+INFO  22:55:16,682 - #7 =
+INFO  22:55:16,682 - #44 0
+INFO  22:55:16,682 - #6 ;
+INFO  22:55:16,682 - #19 do
+INFO  22:55:16,682 - #43 niz2
+INFO  22:55:16,682 - #7 =
+INFO  22:55:16,682 - #43 niz2
+INFO  22:55:16,682 - #27 +
+INFO  22:55:16,682 - #43 niz
+INFO  22:55:16,682 - #23 [
+INFO  22:55:16,682 - #43 i
+INFO  22:55:16,682 - #24 ]
+INFO  22:55:16,682 - #29 *
+INFO  22:55:16,682 - #43 niz
+INFO  22:55:16,682 - #23 [
+INFO  22:55:16,682 - #43 i
+INFO  22:55:16,682 - #24 ]
+INFO  22:55:16,683 - #6 ;
+INFO  22:55:16,683 - #12 while
+INFO  22:55:16,683 - #21 (
+INFO  22:55:16,683 - #43 i
+INFO  22:55:16,683 - #36 <
+INFO  22:55:16,683 - #44 2
+INFO  22:55:16,683 - #8 ,
+INFO  22:55:16,683 - #43 i
+INFO  22:55:16,683 - #40 ++
+INFO  22:55:16,683 - #22 )
+INFO  22:55:16,683 - #6 ;
+INFO  22:55:16,683 - #17 print
+INFO  22:55:16,683 - #21 (
+INFO  22:55:16,683 - #43 niz2
+INFO  22:55:16,683 - #22 )
+INFO  22:55:16,683 - #6 ;
+INFO  22:55:16,683 - #17 print
+INFO  22:55:16,683 - #21 (
+INFO  22:55:16,683 - #43 eol
+INFO  22:55:16,683 - #22 )
+INFO  22:55:16,683 - #6 ;
+INFO  22:55:16,683 - #43 niz
+INFO  22:55:16,683 - #23 [
+INFO  22:55:16,683 - #44 0
+INFO  22:55:16,683 - #24 ]
+INFO  22:55:16,683 - #7 =
+INFO  22:55:16,683 - #44 1
+INFO  22:55:16,683 - #6 ;
+INFO  22:55:16,683 - #43 niz
+INFO  22:55:16,683 - #23 [
+INFO  22:55:16,683 - #44 1
+INFO  22:55:16,683 - #24 ]
+INFO  22:55:16,683 - #7 =
+INFO  22:55:16,683 - #44 2
+INFO  22:55:16,683 - #6 ;
+INFO  22:55:16,683 - #43 niz
+INFO  22:55:16,683 - #23 [
+INFO  22:55:16,683 - #44 2
+INFO  22:55:16,683 - #24 ]
+INFO  22:55:16,683 - #7 =
+INFO  22:55:16,683 - #44 3
+INFO  22:55:16,683 - #6 ;
+INFO  22:55:16,683 - #4 }
+INFO  22:55:16,683 - #4 }
+INFO  22:55:16,697 - Program(
+  ProgramName(
+   test302
+  ) [ProgramName]
+  ConVarDecList_var(
+    ConVarDecList_var(
+      ConVarDecList_var(
+        ConVarDecList_var(
+          ConVarDecList_var(
+            ConVarDecList_e(
+            ) [ConVarDecList_e]
+            VarDecl(
+              Type(
+               int
+              ) [Type]
+              VarDecVar_ident(
+               i
+              ) [VarDecVar_ident]
+              VarDeclMore_e(
+              ) [VarDeclMore_e]
+            ) [VarDecl]
+          ) [ConVarDecList_var]
+          VarDecl(
+            Type(
+             bool
+            ) [Type]
+            VarDecVar_ident(
+             ibool
+            ) [VarDecVar_ident]
+            VarDeclMore_e(
+            ) [VarDeclMore_e]
+          ) [VarDecl]
+        ) [ConVarDecList_var]
+        VarDecl(
+          Type(
+           int
+          ) [Type]
+          VarDecVar_ident(
+           niz2
+          ) [VarDecVar_ident]
+          VarDeclMore_e(
+          ) [VarDeclMore_e]
+        ) [VarDecl]
+      ) [ConVarDecList_var]
+      VarDecl(
+        Type(
+         int
+        ) [Type]
+        VarDecVar_array(
+         niz
+        ) [VarDecVar_array]
+        VarDeclMore_e(
+        ) [VarDeclMore_e]
+      ) [VarDecl]
+    ) [ConVarDecList_var]
+    VarDecl(
+      Type(
+       int
+      ) [Type]
+      VarDecVar_ident(
+       a
+      ) [VarDecVar_ident]
+      VarDeclMore_e(
+      ) [VarDeclMore_e]
+    ) [VarDecl]
+  ) [ConVarDecList_var]
+  MethodDeclList_m(
+    MethodDecl(
+      MethodInfo_type(
+        Type(
+         int
+        ) [Type]
+       sum
+      ) [MethodInfo_type]
+      FormPars_list(
+        FormPar_ident(
+          Type(
+           int
+          ) [Type]
+         z
+        ) [FormPar_ident]
+        FormParsMore_comma(
+          FormPar_ident(
+            Type(
+             int
+            ) [Type]
+           d
+          ) [FormPar_ident]
+          FormParsMore_e(
+          ) [FormParsMore_e]
+        ) [FormParsMore_comma]
+      ) [FormPars_list]
+      VarDeclList_e(
+      ) [VarDeclList_e]
+      StatementMore_list(
+        StatementMore_e(
+        ) [StatementMore_e]
+        StatementNonTerm_single(
+          Statement_return_expr(
+            Expr_addop(
+              Expr_term(
+                Term_factor(
+                  Factor_plus(
+                    FactorSub_designator(
+                      Designator_ident(
+                       z
+                      ) [Designator_ident]
+                    ) [FactorSub_designator]
+                  ) [Factor_plus]
+                ) [Term_factor]
+              ) [Expr_term]
+              Addop_plus(
+              ) [Addop_plus]
+              Term_factor(
+                Factor_plus(
+                  FactorSub_designator(
+                    Designator_ident(
+                     d
+                    ) [Designator_ident]
+                  ) [FactorSub_designator]
+                ) [Factor_plus]
+              ) [Term_factor]
+            ) [Expr_addop]
+          ) [Statement_return_expr]
+        ) [StatementNonTerm_single]
+      ) [StatementMore_list]
+    ) [MethodDecl]
+    MethodDeclList_m(
+      MethodDecl(
+        MethodInfo_type(
+          Type(
+           int
+          ) [Type]
+         inkrement
+        ) [MethodInfo_type]
+        FormPars_list(
+          FormPar_ident(
+            Type(
+             int
+            ) [Type]
+           a
+          ) [FormPar_ident]
+          FormParsMore_comma(
+            FormPar_ident(
+              Type(
+               int
+              ) [Type]
+             inc
+            ) [FormPar_ident]
+            FormParsMore_e(
+            ) [FormParsMore_e]
+          ) [FormParsMore_comma]
+        ) [FormPars_list]
+        VarDeclList_v(
+          VarDeclList_e(
+          ) [VarDeclList_e]
+          VarDecl(
+            Type(
+             int
+            ) [Type]
+            VarDecVar_ident(
+             pom
+            ) [VarDecVar_ident]
+            VarDeclMore_e(
+            ) [VarDeclMore_e]
+          ) [VarDecl]
+        ) [VarDeclList_v]
+        StatementMore_list(
+          StatementMore_list(
+            StatementMore_e(
+            ) [StatementMore_e]
+            StatementNonTerm_single(
+              Statement_if_else(
+                Condition_term(
+                  CondTerm_fact(
+                    CondFact_relop(
+                      Expr_term(
+                        Term_factor(
+                          Factor_plus(
+                            FactorSub_designator(
+                              Designator_ident(
+                               inc
+                              ) [Designator_ident]
+                            ) [FactorSub_designator]
+                          ) [Factor_plus]
+                        ) [Term_factor]
+                      ) [Expr_term]
+                      Relop_eq(
+                      ) [Relop_eq]
+                      Expr_term(
+                        Term_factor(
+                          Factor_plus(
+                            FactorSub_number(
+                             1
+                            ) [FactorSub_number]
+                          ) [Factor_plus]
+                        ) [Term_factor]
+                      ) [Expr_term]
+                    ) [CondFact_relop]
+                  ) [CondTerm_fact]
+                ) [Condition_term]
+                StatementNonTerm_single(
+                  Statement_designator(
+                    DesignatorStatement_assign(
+                      Designator_ident(
+                       pom
+                      ) [Designator_ident]
+                      Assignop(
+                      ) [Assignop]
+                      Expr_term(
+                        Term_factor(
+                          Factor_plus(
+                            FactorSub_number(
+                             1
+                            ) [FactorSub_number]
+                          ) [Factor_plus]
+                        ) [Term_factor]
+                      ) [Expr_term]
+                    ) [DesignatorStatement_assign]
+                  ) [Statement_designator]
+                ) [StatementNonTerm_single]
+                Statement_if(
+                  Condition_term(
+                    CondTerm_fact(
+                      CondFact_relop(
+                        Expr_term(
+                          Term_factor(
+                            Factor_plus(
+                              FactorSub_designator(
+                                Designator_ident(
+                                 inc
+                                ) [Designator_ident]
+                              ) [FactorSub_designator]
+                            ) [Factor_plus]
+                          ) [Term_factor]
+                        ) [Expr_term]
+                        Relop_eq(
+                        ) [Relop_eq]
+                        Expr_term(
+                          Term_factor(
+                            Factor_plus(
+                              FactorSub_number(
+                               2
+                              ) [FactorSub_number]
+                            ) [Factor_plus]
+                          ) [Term_factor]
+                        ) [Expr_term]
+                      ) [CondFact_relop]
+                    ) [CondTerm_fact]
+                  ) [Condition_term]
+                  StatementNonTerm_single(
+                    Statement_designator(
+                      DesignatorStatement_assign(
+                        Designator_ident(
+                         pom
+                        ) [Designator_ident]
+                        Assignop(
+                        ) [Assignop]
+                        Expr_term(
+                          Term_factor(
+                            Factor_plus(
+                              FactorSub_designator(
+                                Designator_ident(
+                                 a
+                                ) [Designator_ident]
+                              ) [FactorSub_designator]
+                            ) [Factor_plus]
+                          ) [Term_factor]
+                        ) [Expr_term]
+                      ) [DesignatorStatement_assign]
+                    ) [Statement_designator]
+                  ) [StatementNonTerm_single]
+                ) [Statement_if]
+              ) [Statement_if_else]
+            ) [StatementNonTerm_single]
+          ) [StatementMore_list]
+          StatementNonTerm_single(
+            Statement_return_expr(
+              Expr_term(
+                Term_factor(
+                  Factor_plus(
+                    FactorSub_call(
+                      Designator_ident(
+                       sum
+                      ) [Designator_ident]
+                      ActPars_list(
+                        ActParsBegin(
+                        ) [ActParsBegin]
+                        ActPar(
+                          Expr_term(
+                            Term_factor(
+                              Factor_plus(
+                                FactorSub_designator(
+                                  Designator_ident(
+                                   a
+                                  ) [Designator_ident]
+                                ) [FactorSub_designator]
+                              ) [Factor_plus]
+                            ) [Term_factor]
+                          ) [Expr_term]
+                        ) [ActPar]
+                        ActParsMore_comma(
+                          ActPar(
+                            Expr_term(
+                              Term_factor(
+                                Factor_plus(
+                                  FactorSub_designator(
+                                    Designator_ident(
+                                     pom
+                                    ) [Designator_ident]
+                                  ) [FactorSub_designator]
+                                ) [Factor_plus]
+                              ) [Term_factor]
+                            ) [Expr_term]
+                          ) [ActPar]
+                          ActParsMore_e(
+                          ) [ActParsMore_e]
+                        ) [ActParsMore_comma]
+                      ) [ActPars_list]
+                    ) [FactorSub_call]
+                  ) [Factor_plus]
+                ) [Term_factor]
+              ) [Expr_term]
+            ) [Statement_return_expr]
+          ) [StatementNonTerm_single]
+        ) [StatementMore_list]
+      ) [MethodDecl]
+      MethodDeclList_m(
+        MethodDecl(
+          MethodInfo_type(
+            Type(
+             bool
+            ) [Type]
+           verify
+          ) [MethodInfo_type]
+          FormPars_e(
+          ) [FormPars_e]
+          VarDeclList_e(
+          ) [VarDeclList_e]
+          StatementMore_list(
+            StatementMore_list(
+              StatementMore_e(
+              ) [StatementMore_e]
+              StatementNonTerm_single(
+                Statement_print(
+                  Expr_term(
+                    Term_factor(
+                      Factor_plus(
+                        FactorSub_character(
+                         v
+                        ) [FactorSub_character]
+                      ) [Factor_plus]
+                    ) [Term_factor]
+                  ) [Expr_term]
+                ) [Statement_print]
+              ) [StatementNonTerm_single]
+            ) [StatementMore_list]
+            StatementNonTerm_single(
+              Statement_return_expr(
+                Expr_term(
+                  Term_factor(
+                    Factor_plus(
+                      FactorSub_bool(
+                       0
+                      ) [FactorSub_bool]
+                    ) [Factor_plus]
+                  ) [Term_factor]
+                ) [Expr_term]
+              ) [Statement_return_expr]
+            ) [StatementNonTerm_single]
+          ) [StatementMore_list]
+        ) [MethodDecl]
+        MethodDeclList_m(
+          MethodDecl(
+            MethodInfo_type(
+              Type(
+               int
+              ) [Type]
+             f1
+            ) [MethodInfo_type]
+            FormPars_list(
+              FormPar_ident(
+                Type(
+                 int
+                ) [Type]
+               arg
+              ) [FormPar_ident]
+              FormParsMore_e(
+              ) [FormParsMore_e]
+            ) [FormPars_list]
+            VarDeclList_e(
+            ) [VarDeclList_e]
+            StatementMore_list(
+              StatementMore_list(
+                StatementMore_list(
+                  StatementMore_e(
+                  ) [StatementMore_e]
+                  StatementNonTerm_single(
+                    Statement_print(
+                      Expr_term(
+                        Term_factor(
+                          Factor_plus(
+                            FactorSub_designator(
+                              Designator_ident(
+                               arg
+                              ) [Designator_ident]
+                            ) [FactorSub_designator]
+                          ) [Factor_plus]
+                        ) [Term_factor]
+                      ) [Expr_term]
+                    ) [Statement_print]
+                  ) [StatementNonTerm_single]
+                ) [StatementMore_list]
+                StatementNonTerm_single(
+                  Statement_print(
+                    Expr_term(
+                      Term_factor(
+                        Factor_plus(
+                          FactorSub_designator(
+                            Designator_ident(
+                             eol
+                            ) [Designator_ident]
+                          ) [FactorSub_designator]
+                        ) [Factor_plus]
+                      ) [Term_factor]
+                    ) [Expr_term]
+                  ) [Statement_print]
+                ) [StatementNonTerm_single]
+              ) [StatementMore_list]
+              StatementNonTerm_single(
+                Statement_return_expr(
+                  Expr_term(
+                    Term_mulop(
+                      Term_factor(
+                        Factor_plus(
+                          FactorSub_designator(
+                            Designator_ident(
+                             arg
+                            ) [Designator_ident]
+                          ) [FactorSub_designator]
+                        ) [Factor_plus]
+                      ) [Term_factor]
+                      Mulop_mul(
+                      ) [Mulop_mul]
+                      Factor_plus(
+                        FactorSub_number(
+                         2
+                        ) [FactorSub_number]
+                      ) [Factor_plus]
+                    ) [Term_mulop]
+                  ) [Expr_term]
+                ) [Statement_return_expr]
+              ) [StatementNonTerm_single]
+            ) [StatementMore_list]
+          ) [MethodDecl]
+          MethodDeclList_m(
+            MethodDecl(
+              MethodInfo_void(
+               main
+              ) [MethodInfo_void]
+              FormPars_e(
+              ) [FormPars_e]
+              VarDeclList_e(
+              ) [VarDeclList_e]
+              StatementMore_list(
+                StatementMore_list(
+                  StatementMore_list(
+                    StatementMore_list(
+                      StatementMore_list(
+                        StatementMore_list(
+                          StatementMore_list(
+                            StatementMore_list(
+                              StatementMore_list(
+                                StatementMore_list(
+                                  StatementMore_list(
+                                    StatementMore_list(
+                                      StatementMore_list(
+                                        StatementMore_list(
+                                          StatementMore_list(
+                                            StatementMore_list(
+                                              StatementMore_list(
+                                                StatementMore_list(
+                                                  StatementMore_list(
+                                                    StatementMore_list(
+                                                      StatementMore_list(
+                                                        StatementMore_list(
+                                                          StatementMore_list(
+                                                            StatementMore_list(
+                                                              StatementMore_list(
+                                                                StatementMore_list(
+                                                                  StatementMore_list(
+                                                                    StatementMore_list(
+                                                                      StatementMore_list(
+                                                                        StatementMore_list(
+                                                                          StatementMore_list(
+                                                                            StatementMore_list(
+                                                                              StatementMore_list(
+                                                                                StatementMore_list(
+                                                                                  StatementMore_list(
+                                                                                    StatementMore_list(
+                                                                                      StatementMore_list(
+                                                                                        StatementMore_list(
+                                                                                          StatementMore_e(
+                                                                                          ) [StatementMore_e]
+                                                                                          StatementNonTerm_single(
+                                                                                            Statement_if_else(
+                                                                                              Condition_term(
+                                                                                                CondTerm_fact(
+                                                                                                  CondFact_relop(
+                                                                                                    Expr_term(
+                                                                                                      Term_factor(
+                                                                                                        Factor_plus(
+                                                                                                          FactorSub_number(
+                                                                                                           1
+                                                                                                          ) [FactorSub_number]
+                                                                                                        ) [Factor_plus]
+                                                                                                      ) [Term_factor]
+                                                                                                    ) [Expr_term]
+                                                                                                    Relop_neq(
+                                                                                                    ) [Relop_neq]
+                                                                                                    Expr_term(
+                                                                                                      Term_factor(
+                                                                                                        Factor_plus(
+                                                                                                          FactorSub_number(
+                                                                                                           1
+                                                                                                          ) [FactorSub_number]
+                                                                                                        ) [Factor_plus]
+                                                                                                      ) [Term_factor]
+                                                                                                    ) [Expr_term]
+                                                                                                  ) [CondFact_relop]
+                                                                                                ) [CondTerm_fact]
+                                                                                              ) [Condition_term]
+                                                                                              StatementNonTerm_single(
+                                                                                                Statement_print(
+                                                                                                  Expr_term(
+                                                                                                    Term_factor(
+                                                                                                      Factor_minus(
+                                                                                                        Unary(
+                                                                                                        ) [Unary]
+                                                                                                        FactorSub_number(
+                                                                                                         6
+                                                                                                        ) [FactorSub_number]
+                                                                                                      ) [Factor_minus]
+                                                                                                    ) [Term_factor]
+                                                                                                  ) [Expr_term]
+                                                                                                ) [Statement_print]
+                                                                                              ) [StatementNonTerm_single]
+                                                                                              Statement_print(
+                                                                                                Expr_term(
+                                                                                                  Term_factor(
+                                                                                                    Factor_plus(
+                                                                                                      FactorSub_number(
+                                                                                                       0
+                                                                                                      ) [FactorSub_number]
+                                                                                                    ) [Factor_plus]
+                                                                                                  ) [Term_factor]
+                                                                                                ) [Expr_term]
+                                                                                              ) [Statement_print]
+                                                                                            ) [Statement_if_else]
+                                                                                          ) [StatementNonTerm_single]
+                                                                                        ) [StatementMore_list]
+                                                                                        StatementNonTerm_single(
+                                                                                          Statement_print(
+                                                                                            Expr_term(
+                                                                                              Term_factor(
+                                                                                                Factor_plus(
+                                                                                                  FactorSub_designator(
+                                                                                                    Designator_ident(
+                                                                                                     eol
+                                                                                                    ) [Designator_ident]
+                                                                                                  ) [FactorSub_designator]
+                                                                                                ) [Factor_plus]
+                                                                                              ) [Term_factor]
+                                                                                            ) [Expr_term]
+                                                                                          ) [Statement_print]
+                                                                                        ) [StatementNonTerm_single]
+                                                                                      ) [StatementMore_list]
+                                                                                      StatementNonTerm_single(
+                                                                                        Statement_designator(
+                                                                                          DesignatorStatement_assign(
+                                                                                            Designator_ident(
+                                                                                             ibool
+                                                                                            ) [Designator_ident]
+                                                                                            Assignop(
+                                                                                            ) [Assignop]
+                                                                                            Expr_term(
+                                                                                              Term_factor(
+                                                                                                Factor_plus(
+                                                                                                  FactorSub_bool(
+                                                                                                   0
+                                                                                                  ) [FactorSub_bool]
+                                                                                                ) [Factor_plus]
+                                                                                              ) [Term_factor]
+                                                                                            ) [Expr_term]
+                                                                                          ) [DesignatorStatement_assign]
+                                                                                        ) [Statement_designator]
+                                                                                      ) [StatementNonTerm_single]
+                                                                                    ) [StatementMore_list]
+                                                                                    StatementNonTerm_single(
+                                                                                      Statement_designator(
+                                                                                        DesignatorStatement_assign(
+                                                                                          Designator_ident(
+                                                                                           i
+                                                                                          ) [Designator_ident]
+                                                                                          Assignop(
+                                                                                          ) [Assignop]
+                                                                                          Expr_term(
+                                                                                            Term_factor(
+                                                                                              Factor_plus(
+                                                                                                FactorSub_number(
+                                                                                                 0
+                                                                                                ) [FactorSub_number]
+                                                                                              ) [Factor_plus]
+                                                                                            ) [Term_factor]
+                                                                                          ) [Expr_term]
+                                                                                        ) [DesignatorStatement_assign]
+                                                                                      ) [Statement_designator]
+                                                                                    ) [StatementNonTerm_single]
+                                                                                  ) [StatementMore_list]
+                                                                                  StatementNonTerm_single(
+                                                                                    Statement_do_while(
+                                                                                      DoSeparate(
+                                                                                      ) [DoSeparate]
+                                                                                      StatementNonTerm_multiple(
+                                                                                        Statements(
+                                                                                          StatementMore_list(
+                                                                                            StatementMore_e(
+                                                                                            ) [StatementMore_e]
+                                                                                            StatementNonTerm_single(
+                                                                                              Statement_if(
+                                                                                                Condition_term(
+                                                                                                  CondTerm_fact(
+                                                                                                    CondFact_relop(
+                                                                                                      Expr_term(
+                                                                                                        Term_factor(
+                                                                                                          Factor_plus(
+                                                                                                            FactorSub_designator(
+                                                                                                              Designator_ident(
+                                                                                                               i
+                                                                                                              ) [Designator_ident]
+                                                                                                            ) [FactorSub_designator]
+                                                                                                          ) [Factor_plus]
+                                                                                                        ) [Term_factor]
+                                                                                                      ) [Expr_term]
+                                                                                                      Relop_eq(
+                                                                                                      ) [Relop_eq]
+                                                                                                      Expr_term(
+                                                                                                        Term_factor(
+                                                                                                          Factor_plus(
+                                                                                                            FactorSub_number(
+                                                                                                             2
+                                                                                                            ) [FactorSub_number]
+                                                                                                          ) [Factor_plus]
+                                                                                                        ) [Term_factor]
+                                                                                                      ) [Expr_term]
+                                                                                                    ) [CondFact_relop]
+                                                                                                  ) [CondTerm_fact]
+                                                                                                ) [Condition_term]
+                                                                                                StatementNonTerm_single(
+                                                                                                  Statement_designator(
+                                                                                                    DesignatorStatement_assign(
+                                                                                                      Designator_ident(
+                                                                                                       ibool
+                                                                                                      ) [Designator_ident]
+                                                                                                      Assignop(
+                                                                                                      ) [Assignop]
+                                                                                                      Expr_term(
+                                                                                                        Term_factor(
+                                                                                                          Factor_plus(
+                                                                                                            FactorSub_bool(
+                                                                                                             1
+                                                                                                            ) [FactorSub_bool]
+                                                                                                          ) [Factor_plus]
+                                                                                                        ) [Term_factor]
+                                                                                                      ) [Expr_term]
+                                                                                                    ) [DesignatorStatement_assign]
+                                                                                                  ) [Statement_designator]
+                                                                                                ) [StatementNonTerm_single]
+                                                                                              ) [Statement_if]
+                                                                                            ) [StatementNonTerm_single]
+                                                                                          ) [StatementMore_list]
+                                                                                        ) [Statements]
+                                                                                      ) [StatementNonTerm_multiple]
+                                                                                      Condition_term(
+                                                                                        CondTerm_fact(
+                                                                                          CondFact_relop(
+                                                                                            Expr_term(
+                                                                                              Term_factor(
+                                                                                                Factor_plus(
+                                                                                                  FactorSub_designator(
+                                                                                                    Designator_ident(
+                                                                                                     i
+                                                                                                    ) [Designator_ident]
+                                                                                                  ) [FactorSub_designator]
+                                                                                                ) [Factor_plus]
+                                                                                              ) [Term_factor]
+                                                                                            ) [Expr_term]
+                                                                                            Relop_lt(
+                                                                                            ) [Relop_lt]
+                                                                                            Expr_term(
+                                                                                              Term_factor(
+                                                                                                Factor_plus(
+                                                                                                  FactorSub_number(
+                                                                                                   4
+                                                                                                  ) [FactorSub_number]
+                                                                                                ) [Factor_plus]
+                                                                                              ) [Term_factor]
+                                                                                            ) [Expr_term]
+                                                                                          ) [CondFact_relop]
+                                                                                        ) [CondTerm_fact]
+                                                                                      ) [Condition_term]
+                                                                                      DoWhileComma_comma(
+                                                                                        DesignatorStatement_inc(
+                                                                                          Designator_ident(
+                                                                                           i
+                                                                                          ) [Designator_ident]
+                                                                                        ) [DesignatorStatement_inc]
+                                                                                      ) [DoWhileComma_comma]
+                                                                                    ) [Statement_do_while]
+                                                                                  ) [StatementNonTerm_single]
+                                                                                ) [StatementMore_list]
+                                                                                StatementNonTerm_single(
+                                                                                  Statement_if(
+                                                                                    Condition_term(
+                                                                                      CondTerm_fact(
+                                                                                        CondFact_expr(
+                                                                                          Expr_term(
+                                                                                            Term_factor(
+                                                                                              Factor_plus(
+                                                                                                FactorSub_designator(
+                                                                                                  Designator_ident(
+                                                                                                   ibool
+                                                                                                  ) [Designator_ident]
+                                                                                                ) [FactorSub_designator]
+                                                                                              ) [Factor_plus]
+                                                                                            ) [Term_factor]
+                                                                                          ) [Expr_term]
+                                                                                        ) [CondFact_expr]
+                                                                                      ) [CondTerm_fact]
+                                                                                    ) [Condition_term]
+                                                                                    StatementNonTerm_single(
+                                                                                      Statement_if_else(
+                                                                                        Condition_term(
+                                                                                          CondTerm_fact(
+                                                                                            CondFact_relop(
+                                                                                              Expr_term(
+                                                                                                Term_factor(
+                                                                                                  Factor_plus(
+                                                                                                    FactorSub_designator(
+                                                                                                      Designator_ident(
+                                                                                                       i
+                                                                                                      ) [Designator_ident]
+                                                                                                    ) [FactorSub_designator]
+                                                                                                  ) [Factor_plus]
+                                                                                                ) [Term_factor]
+                                                                                              ) [Expr_term]
+                                                                                              Relop_eq(
+                                                                                              ) [Relop_eq]
+                                                                                              Expr_term(
+                                                                                                Term_factor(
+                                                                                                  Factor_plus(
+                                                                                                    FactorSub_number(
+                                                                                                     4
+                                                                                                    ) [FactorSub_number]
+                                                                                                  ) [Factor_plus]
+                                                                                                ) [Term_factor]
+                                                                                              ) [Expr_term]
+                                                                                            ) [CondFact_relop]
+                                                                                          ) [CondTerm_fact]
+                                                                                        ) [Condition_term]
+                                                                                        StatementNonTerm_single(
+                                                                                          Statement_print(
+                                                                                            Expr_term(
+                                                                                              Term_factor(
+                                                                                                Factor_plus(
+                                                                                                  FactorSub_number(
+                                                                                                   1
+                                                                                                  ) [FactorSub_number]
+                                                                                                ) [Factor_plus]
+                                                                                              ) [Term_factor]
+                                                                                            ) [Expr_term]
+                                                                                          ) [Statement_print]
+                                                                                        ) [StatementNonTerm_single]
+                                                                                        Statement_print(
+                                                                                          Expr_term(
+                                                                                            Term_factor(
+                                                                                              Factor_minus(
+                                                                                                Unary(
+                                                                                                ) [Unary]
+                                                                                                FactorSub_number(
+                                                                                                 1
+                                                                                                ) [FactorSub_number]
+                                                                                              ) [Factor_minus]
+                                                                                            ) [Term_factor]
+                                                                                          ) [Expr_term]
+                                                                                        ) [Statement_print]
+                                                                                      ) [Statement_if_else]
+                                                                                    ) [StatementNonTerm_single]
+                                                                                  ) [Statement_if]
+                                                                                ) [StatementNonTerm_single]
+                                                                              ) [StatementMore_list]
+                                                                              StatementNonTerm_single(
+                                                                                Statement_designator(
+                                                                                  DesignatorStatement_assign(
+                                                                                    Designator_ident(
+                                                                                     a
+                                                                                    ) [Designator_ident]
+                                                                                    Assignop(
+                                                                                    ) [Assignop]
+                                                                                    Expr_term(
+                                                                                      Term_factor(
+                                                                                        Factor_plus(
+                                                                                          FactorSub_number(
+                                                                                           2
+                                                                                          ) [FactorSub_number]
+                                                                                        ) [Factor_plus]
+                                                                                      ) [Term_factor]
+                                                                                    ) [Expr_term]
+                                                                                  ) [DesignatorStatement_assign]
+                                                                                ) [Statement_designator]
+                                                                              ) [StatementNonTerm_single]
+                                                                            ) [StatementMore_list]
+                                                                            StatementNonTerm_single(
+                                                                              Statement_designator(
+                                                                                DesignatorStatement_assign(
+                                                                                  Designator_ident(
+                                                                                   niz
+                                                                                  ) [Designator_ident]
+                                                                                  Assignop(
+                                                                                  ) [Assignop]
+                                                                                  Expr_term(
+                                                                                    Term_factor(
+                                                                                      Factor_plus(
+                                                                                        FactorSub_new_array(
+                                                                                          Type(
+                                                                                           int
+                                                                                          ) [Type]
+                                                                                          Expr_term(
+                                                                                            Term_factor(
+                                                                                              Factor_plus(
+                                                                                                FactorSub_number(
+                                                                                                 3
+                                                                                                ) [FactorSub_number]
+                                                                                              ) [Factor_plus]
+                                                                                            ) [Term_factor]
+                                                                                          ) [Expr_term]
+                                                                                        ) [FactorSub_new_array]
+                                                                                      ) [Factor_plus]
+                                                                                    ) [Term_factor]
+                                                                                  ) [Expr_term]
+                                                                                ) [DesignatorStatement_assign]
+                                                                              ) [Statement_designator]
+                                                                            ) [StatementNonTerm_single]
+                                                                          ) [StatementMore_list]
+                                                                          StatementNonTerm_single(
+                                                                            Statement_designator(
+                                                                              DesignatorStatement_assign(
+                                                                                Designator_array(
+                                                                                  DesignatorArrayName(
+                                                                                   niz
+                                                                                  ) [DesignatorArrayName]
+                                                                                  Expr_term(
+                                                                                    Term_factor(
+                                                                                      Factor_plus(
+                                                                                        FactorSub_number(
+                                                                                         0
+                                                                                        ) [FactorSub_number]
+                                                                                      ) [Factor_plus]
+                                                                                    ) [Term_factor]
+                                                                                  ) [Expr_term]
+                                                                                ) [Designator_array]
+                                                                                Assignop(
+                                                                                ) [Assignop]
+                                                                                Expr_term(
+                                                                                  Term_mulop(
+                                                                                    Term_factor(
+                                                                                      Factor_plus(
+                                                                                        FactorSub_number(
+                                                                                         1
+                                                                                        ) [FactorSub_number]
+                                                                                      ) [Factor_plus]
+                                                                                    ) [Term_factor]
+                                                                                    Mulop_mul(
+                                                                                    ) [Mulop_mul]
+                                                                                    Factor_plus(
+                                                                                      FactorSub_designator(
+                                                                                        Designator_ident(
+                                                                                         a
+                                                                                        ) [Designator_ident]
+                                                                                      ) [FactorSub_designator]
+                                                                                    ) [Factor_plus]
+                                                                                  ) [Term_mulop]
+                                                                                ) [Expr_term]
+                                                                              ) [DesignatorStatement_assign]
+                                                                            ) [Statement_designator]
+                                                                          ) [StatementNonTerm_single]
+                                                                        ) [StatementMore_list]
+                                                                        StatementNonTerm_single(
+                                                                          Statement_designator(
+                                                                            DesignatorStatement_assign(
+                                                                              Designator_array(
+                                                                                DesignatorArrayName(
+                                                                                 niz
+                                                                                ) [DesignatorArrayName]
+                                                                                Expr_term(
+                                                                                  Term_factor(
+                                                                                    Factor_plus(
+                                                                                      FactorSub_number(
+                                                                                       1
+                                                                                      ) [FactorSub_number]
+                                                                                    ) [Factor_plus]
+                                                                                  ) [Term_factor]
+                                                                                ) [Expr_term]
+                                                                              ) [Designator_array]
+                                                                              Assignop(
+                                                                              ) [Assignop]
+                                                                              Expr_term(
+                                                                                Term_mulop(
+                                                                                  Term_factor(
+                                                                                    Factor_plus(
+                                                                                      FactorSub_number(
+                                                                                       2
+                                                                                      ) [FactorSub_number]
+                                                                                    ) [Factor_plus]
+                                                                                  ) [Term_factor]
+                                                                                  Mulop_mul(
+                                                                                  ) [Mulop_mul]
+                                                                                  Factor_plus(
+                                                                                    FactorSub_designator(
+                                                                                      Designator_ident(
+                                                                                       a
+                                                                                      ) [Designator_ident]
+                                                                                    ) [FactorSub_designator]
+                                                                                  ) [Factor_plus]
+                                                                                ) [Term_mulop]
+                                                                              ) [Expr_term]
+                                                                            ) [DesignatorStatement_assign]
+                                                                          ) [Statement_designator]
+                                                                        ) [StatementNonTerm_single]
+                                                                      ) [StatementMore_list]
+                                                                      StatementNonTerm_single(
+                                                                        Statement_designator(
+                                                                          DesignatorStatement_assign(
+                                                                            Designator_array(
+                                                                              DesignatorArrayName(
+                                                                               niz
+                                                                              ) [DesignatorArrayName]
+                                                                              Expr_term(
+                                                                                Term_factor(
+                                                                                  Factor_plus(
+                                                                                    FactorSub_number(
+                                                                                     2
+                                                                                    ) [FactorSub_number]
+                                                                                  ) [Factor_plus]
+                                                                                ) [Term_factor]
+                                                                              ) [Expr_term]
+                                                                            ) [Designator_array]
+                                                                            Assignop(
+                                                                            ) [Assignop]
+                                                                            Expr_addop(
+                                                                              Expr_term(
+                                                                                Term_mulop(
+                                                                                  Term_factor(
+                                                                                    Factor_plus(
+                                                                                      FactorSub_call(
+                                                                                        Designator_ident(
+                                                                                         sum
+                                                                                        ) [Designator_ident]
+                                                                                        ActPars_list(
+                                                                                          ActParsBegin(
+                                                                                          ) [ActParsBegin]
+                                                                                          ActPar(
+                                                                                            Expr_term(
+                                                                                              Term_factor(
+                                                                                                Factor_plus(
+                                                                                                  FactorSub_designator(
+                                                                                                    Designator_array(
+                                                                                                      DesignatorArrayName(
+                                                                                                       niz
+                                                                                                      ) [DesignatorArrayName]
+                                                                                                      Expr_term(
+                                                                                                        Term_factor(
+                                                                                                          Factor_plus(
+                                                                                                            FactorSub_number(
+                                                                                                             1
+                                                                                                            ) [FactorSub_number]
+                                                                                                          ) [Factor_plus]
+                                                                                                        ) [Term_factor]
+                                                                                                      ) [Expr_term]
+                                                                                                    ) [Designator_array]
+                                                                                                  ) [FactorSub_designator]
+                                                                                                ) [Factor_plus]
+                                                                                              ) [Term_factor]
+                                                                                            ) [Expr_term]
+                                                                                          ) [ActPar]
+                                                                                          ActParsMore_comma(
+                                                                                            ActPar(
+                                                                                              Expr_term(
+                                                                                                Term_factor(
+                                                                                                  Factor_plus(
+                                                                                                    FactorSub_designator(
+                                                                                                      Designator_array(
+                                                                                                        DesignatorArrayName(
+                                                                                                         niz
+                                                                                                        ) [DesignatorArrayName]
+                                                                                                        Expr_term(
+                                                                                                          Term_factor(
+                                                                                                            Factor_plus(
+                                                                                                              FactorSub_number(
+                                                                                                               0
+                                                                                                              ) [FactorSub_number]
+                                                                                                            ) [Factor_plus]
+                                                                                                          ) [Term_factor]
+                                                                                                        ) [Expr_term]
+                                                                                                      ) [Designator_array]
+                                                                                                    ) [FactorSub_designator]
+                                                                                                  ) [Factor_plus]
+                                                                                                ) [Term_factor]
+                                                                                              ) [Expr_term]
+                                                                                            ) [ActPar]
+                                                                                            ActParsMore_e(
+                                                                                            ) [ActParsMore_e]
+                                                                                          ) [ActParsMore_comma]
+                                                                                        ) [ActPars_list]
+                                                                                      ) [FactorSub_call]
+                                                                                    ) [Factor_plus]
+                                                                                  ) [Term_factor]
+                                                                                  Mulop_mul(
+                                                                                  ) [Mulop_mul]
+                                                                                  Factor_plus(
+                                                                                    FactorSub_designator(
+                                                                                      Designator_ident(
+                                                                                       a
+                                                                                      ) [Designator_ident]
+                                                                                    ) [FactorSub_designator]
+                                                                                  ) [Factor_plus]
+                                                                                ) [Term_mulop]
+                                                                              ) [Expr_term]
+                                                                              Addop_plus(
+                                                                              ) [Addop_plus]
+                                                                              Term_factor(
+                                                                                Factor_plus(
+                                                                                  FactorSub_number(
+                                                                                   1
+                                                                                  ) [FactorSub_number]
+                                                                                ) [Factor_plus]
+                                                                              ) [Term_factor]
+                                                                            ) [Expr_addop]
+                                                                          ) [DesignatorStatement_assign]
+                                                                        ) [Statement_designator]
+                                                                      ) [StatementNonTerm_single]
+                                                                    ) [StatementMore_list]
+                                                                    StatementNonTerm_single(
+                                                                      Statement_if_else(
+                                                                        Condition_or(
+                                                                          Condition_term(
+                                                                            CondTerm_fact(
+                                                                              CondFact_expr(
+                                                                                Expr_term(
+                                                                                  Term_factor(
+                                                                                    Factor_plus(
+                                                                                      FactorSub_call(
+                                                                                        Designator_ident(
+                                                                                         verify
+                                                                                        ) [Designator_ident]
+                                                                                        ActPars_e(
+                                                                                          ActParsBegin(
+                                                                                          ) [ActParsBegin]
+                                                                                        ) [ActPars_e]
+                                                                                      ) [FactorSub_call]
+                                                                                    ) [Factor_plus]
+                                                                                  ) [Term_factor]
+                                                                                ) [Expr_term]
+                                                                              ) [CondFact_expr]
+                                                                            ) [CondTerm_fact]
+                                                                          ) [Condition_term]
+                                                                          CondTerm_fact(
+                                                                            CondFact_relop(
+                                                                              Expr_term(
+                                                                                Term_factor(
+                                                                                  Factor_plus(
+                                                                                    FactorSub_designator(
+                                                                                      Designator_array(
+                                                                                        DesignatorArrayName(
+                                                                                         niz
+                                                                                        ) [DesignatorArrayName]
+                                                                                        Expr_term(
+                                                                                          Term_factor(
+                                                                                            Factor_plus(
+                                                                                              FactorSub_number(
+                                                                                               2
+                                                                                              ) [FactorSub_number]
+                                                                                            ) [Factor_plus]
+                                                                                          ) [Term_factor]
+                                                                                        ) [Expr_term]
+                                                                                      ) [Designator_array]
+                                                                                    ) [FactorSub_designator]
+                                                                                  ) [Factor_plus]
+                                                                                ) [Term_factor]
+                                                                              ) [Expr_term]
+                                                                              Relop_eq(
+                                                                              ) [Relop_eq]
+                                                                              Expr_term(
+                                                                                Term_factor(
+                                                                                  Factor_plus(
+                                                                                    FactorSub_number(
+                                                                                     4
+                                                                                    ) [FactorSub_number]
+                                                                                  ) [Factor_plus]
+                                                                                ) [Term_factor]
+                                                                              ) [Expr_term]
+                                                                            ) [CondFact_relop]
+                                                                          ) [CondTerm_fact]
+                                                                        ) [Condition_or]
+                                                                        StatementNonTerm_single(
+                                                                          Statement_print(
+                                                                            Expr_term(
+                                                                              Term_factor(
+                                                                                Factor_plus(
+                                                                                  FactorSub_call(
+                                                                                    Designator_ident(
+                                                                                     ord
+                                                                                    ) [Designator_ident]
+                                                                                    ActPars_list(
+                                                                                      ActParsBegin(
+                                                                                      ) [ActParsBegin]
+                                                                                      ActPar(
+                                                                                        Expr_term(
+                                                                                          Term_factor(
+                                                                                            Factor_plus(
+                                                                                              FactorSub_character(
+                                                                                               A
+                                                                                              ) [FactorSub_character]
+                                                                                            ) [Factor_plus]
+                                                                                          ) [Term_factor]
+                                                                                        ) [Expr_term]
+                                                                                      ) [ActPar]
+                                                                                      ActParsMore_e(
+                                                                                      ) [ActParsMore_e]
+                                                                                    ) [ActPars_list]
+                                                                                  ) [FactorSub_call]
+                                                                                ) [Factor_plus]
+                                                                              ) [Term_factor]
+                                                                            ) [Expr_term]
+                                                                          ) [Statement_print]
+                                                                        ) [StatementNonTerm_single]
+                                                                        Statement_print(
+                                                                          Expr_term(
+                                                                            Term_factor(
+                                                                              Factor_plus(
+                                                                                FactorSub_call(
+                                                                                  Designator_ident(
+                                                                                   ord
+                                                                                  ) [Designator_ident]
+                                                                                  ActPars_list(
+                                                                                    ActParsBegin(
+                                                                                    ) [ActParsBegin]
+                                                                                    ActPar(
+                                                                                      Expr_term(
+                                                                                        Term_factor(
+                                                                                          Factor_plus(
+                                                                                            FactorSub_character(
+                                                                                             a
+                                                                                            ) [FactorSub_character]
+                                                                                          ) [Factor_plus]
+                                                                                        ) [Term_factor]
+                                                                                      ) [Expr_term]
+                                                                                    ) [ActPar]
+                                                                                    ActParsMore_e(
+                                                                                    ) [ActParsMore_e]
+                                                                                  ) [ActPars_list]
+                                                                                ) [FactorSub_call]
+                                                                              ) [Factor_plus]
+                                                                            ) [Term_factor]
+                                                                          ) [Expr_term]
+                                                                        ) [Statement_print]
+                                                                      ) [Statement_if_else]
+                                                                    ) [StatementNonTerm_single]
+                                                                  ) [StatementMore_list]
+                                                                  StatementNonTerm_single(
+                                                                    Statement_print(
+                                                                      Expr_term(
+                                                                        Term_factor(
+                                                                          Factor_plus(
+                                                                            FactorSub_designator(
+                                                                              Designator_ident(
+                                                                               eol
+                                                                              ) [Designator_ident]
+                                                                            ) [FactorSub_designator]
+                                                                          ) [Factor_plus]
+                                                                        ) [Term_factor]
+                                                                      ) [Expr_term]
+                                                                    ) [Statement_print]
+                                                                  ) [StatementNonTerm_single]
+                                                                ) [StatementMore_list]
+                                                                StatementNonTerm_single(
+                                                                  Statement_designator(
+                                                                    DesignatorStatement_assign(
+                                                                      Designator_ident(
+                                                                       i
+                                                                      ) [Designator_ident]
+                                                                      Assignop(
+                                                                      ) [Assignop]
+                                                                      Expr_term(
+                                                                        Term_factor(
+                                                                          Factor_plus(
+                                                                            FactorSub_number(
+                                                                             0
+                                                                            ) [FactorSub_number]
+                                                                          ) [Factor_plus]
+                                                                        ) [Term_factor]
+                                                                      ) [Expr_term]
+                                                                    ) [DesignatorStatement_assign]
+                                                                  ) [Statement_designator]
+                                                                ) [StatementNonTerm_single]
+                                                              ) [StatementMore_list]
+                                                              StatementNonTerm_single(
+                                                                Statement_do_while(
+                                                                  DoSeparate(
+                                                                  ) [DoSeparate]
+                                                                  StatementNonTerm_multiple(
+                                                                    Statements(
+                                                                      StatementMore_list(
+                                                                        StatementMore_list(
+                                                                          StatementMore_list(
+                                                                            StatementMore_e(
+                                                                            ) [StatementMore_e]
+                                                                            StatementNonTerm_single(
+                                                                              Statement_if(
+                                                                                Condition_term(
+                                                                                  CondTerm_fact(
+                                                                                    CondFact_relop(
+                                                                                      Expr_term(
+                                                                                        Term_factor(
+                                                                                          Factor_plus(
+                                                                                            FactorSub_designator(
+                                                                                              Designator_ident(
+                                                                                               i
+                                                                                              ) [Designator_ident]
+                                                                                            ) [FactorSub_designator]
+                                                                                          ) [Factor_plus]
+                                                                                        ) [Term_factor]
+                                                                                      ) [Expr_term]
+                                                                                      Relop_eq(
+                                                                                      ) [Relop_eq]
+                                                                                      Expr_term(
+                                                                                        Term_factor(
+                                                                                          Factor_plus(
+                                                                                            FactorSub_number(
+                                                                                             3
+                                                                                            ) [FactorSub_number]
+                                                                                          ) [Factor_plus]
+                                                                                        ) [Term_factor]
+                                                                                      ) [Expr_term]
+                                                                                    ) [CondFact_relop]
+                                                                                  ) [CondTerm_fact]
+                                                                                ) [Condition_term]
+                                                                                StatementNonTerm_multiple(
+                                                                                  Statements(
+                                                                                    StatementMore_list(
+                                                                                      StatementMore_list(
+                                                                                        StatementMore_e(
+                                                                                        ) [StatementMore_e]
+                                                                                        StatementNonTerm_single(
+                                                                                          Statement_designator(
+                                                                                            DesignatorStatement_inc(
+                                                                                              Designator_ident(
+                                                                                               i
+                                                                                              ) [Designator_ident]
+                                                                                            ) [DesignatorStatement_inc]
+                                                                                          ) [Statement_designator]
+                                                                                        ) [StatementNonTerm_single]
+                                                                                      ) [StatementMore_list]
+                                                                                      StatementNonTerm_single(
+                                                                                        Statement_continue(
+                                                                                        ) [Statement_continue]
+                                                                                      ) [StatementNonTerm_single]
+                                                                                    ) [StatementMore_list]
+                                                                                  ) [Statements]
+                                                                                ) [StatementNonTerm_multiple]
+                                                                              ) [Statement_if]
+                                                                            ) [StatementNonTerm_single]
+                                                                          ) [StatementMore_list]
+                                                                          StatementNonTerm_single(
+                                                                            Statement_if(
+                                                                              Condition_term(
+                                                                                CondTerm_fact(
+                                                                                  CondFact_relop(
+                                                                                    Expr_term(
+                                                                                      Term_factor(
+                                                                                        Factor_plus(
+                                                                                          FactorSub_designator(
+                                                                                            Designator_ident(
+                                                                                             i
+                                                                                            ) [Designator_ident]
+                                                                                          ) [FactorSub_designator]
+                                                                                        ) [Factor_plus]
+                                                                                      ) [Term_factor]
+                                                                                    ) [Expr_term]
+                                                                                    Relop_eq(
+                                                                                    ) [Relop_eq]
+                                                                                    Expr_term(
+                                                                                      Term_factor(
+                                                                                        Factor_plus(
+                                                                                          FactorSub_number(
+                                                                                           4
+                                                                                          ) [FactorSub_number]
+                                                                                        ) [Factor_plus]
+                                                                                      ) [Term_factor]
+                                                                                    ) [Expr_term]
+                                                                                  ) [CondFact_relop]
+                                                                                ) [CondTerm_fact]
+                                                                              ) [Condition_term]
+                                                                              StatementNonTerm_single(
+                                                                                Statement_break(
+                                                                                ) [Statement_break]
+                                                                              ) [StatementNonTerm_single]
+                                                                            ) [Statement_if]
+                                                                          ) [StatementNonTerm_single]
+                                                                        ) [StatementMore_list]
+                                                                        StatementNonTerm_single(
+                                                                          Statement_designator(
+                                                                            DesignatorStatement_assign(
+                                                                              Designator_ident(
+                                                                               i
+                                                                              ) [Designator_ident]
+                                                                              Assignop(
+                                                                              ) [Assignop]
+                                                                              Expr_term(
+                                                                                Term_factor(
+                                                                                  Factor_plus(
+                                                                                    FactorSub_call(
+                                                                                      Designator_ident(
+                                                                                       inkrement
+                                                                                      ) [Designator_ident]
+                                                                                      ActPars_list(
+                                                                                        ActParsBegin(
+                                                                                        ) [ActParsBegin]
+                                                                                        ActPar(
+                                                                                          Expr_term(
+                                                                                            Term_factor(
+                                                                                              Factor_plus(
+                                                                                                FactorSub_designator(
+                                                                                                  Designator_ident(
+                                                                                                   i
+                                                                                                  ) [Designator_ident]
+                                                                                                ) [FactorSub_designator]
+                                                                                              ) [Factor_plus]
+                                                                                            ) [Term_factor]
+                                                                                          ) [Expr_term]
+                                                                                        ) [ActPar]
+                                                                                        ActParsMore_comma(
+                                                                                          ActPar(
+                                                                                            Expr_term(
+                                                                                              Term_factor(
+                                                                                                Factor_plus(
+                                                                                                  FactorSub_number(
+                                                                                                   1
+                                                                                                  ) [FactorSub_number]
+                                                                                                ) [Factor_plus]
+                                                                                              ) [Term_factor]
+                                                                                            ) [Expr_term]
+                                                                                          ) [ActPar]
+                                                                                          ActParsMore_e(
+                                                                                          ) [ActParsMore_e]
+                                                                                        ) [ActParsMore_comma]
+                                                                                      ) [ActPars_list]
+                                                                                    ) [FactorSub_call]
+                                                                                  ) [Factor_plus]
+                                                                                ) [Term_factor]
+                                                                              ) [Expr_term]
+                                                                            ) [DesignatorStatement_assign]
+                                                                          ) [Statement_designator]
+                                                                        ) [StatementNonTerm_single]
+                                                                      ) [StatementMore_list]
+                                                                    ) [Statements]
+                                                                  ) [StatementNonTerm_multiple]
+                                                                  Condition_term(
+                                                                    CondTerm_fact(
+                                                                      CondFact_relop(
+                                                                        Expr_term(
+                                                                          Term_factor(
+                                                                            Factor_plus(
+                                                                              FactorSub_designator(
+                                                                                Designator_ident(
+                                                                                 i
+                                                                                ) [Designator_ident]
+                                                                              ) [FactorSub_designator]
+                                                                            ) [Factor_plus]
+                                                                          ) [Term_factor]
+                                                                        ) [Expr_term]
+                                                                        Relop_lt(
+                                                                        ) [Relop_lt]
+                                                                        Expr_term(
+                                                                          Term_factor(
+                                                                            Factor_plus(
+                                                                              FactorSub_number(
+                                                                               10
+                                                                              ) [FactorSub_number]
+                                                                            ) [Factor_plus]
+                                                                          ) [Term_factor]
+                                                                        ) [Expr_term]
+                                                                      ) [CondFact_relop]
+                                                                    ) [CondTerm_fact]
+                                                                  ) [Condition_term]
+                                                                  DoWhileComma_e(
+                                                                  ) [DoWhileComma_e]
+                                                                ) [Statement_do_while]
+                                                              ) [StatementNonTerm_single]
+                                                            ) [StatementMore_list]
+                                                            StatementNonTerm_single(
+                                                              Statement_if_else(
+                                                                Condition_term(
+                                                                  CondTerm_and(
+                                                                    CondTerm_fact(
+                                                                      CondFact_relop(
+                                                                        Expr_term(
+                                                                          Term_factor(
+                                                                            Factor_plus(
+                                                                              FactorSub_designator(
+                                                                                Designator_ident(
+                                                                                 i
+                                                                                ) [Designator_ident]
+                                                                              ) [FactorSub_designator]
+                                                                            ) [Factor_plus]
+                                                                          ) [Term_factor]
+                                                                        ) [Expr_term]
+                                                                        Relop_eq(
+                                                                        ) [Relop_eq]
+                                                                        Expr_term(
+                                                                          Term_factor(
+                                                                            Factor_plus(
+                                                                              FactorSub_number(
+                                                                               3
+                                                                              ) [FactorSub_number]
+                                                                            ) [Factor_plus]
+                                                                          ) [Term_factor]
+                                                                        ) [Expr_term]
+                                                                      ) [CondFact_relop]
+                                                                    ) [CondTerm_fact]
+                                                                    CondFact_expr(
+                                                                      Expr_term(
+                                                                        Term_factor(
+                                                                          Factor_plus(
+                                                                            FactorSub_call(
+                                                                              Designator_ident(
+                                                                               verify
+                                                                              ) [Designator_ident]
+                                                                              ActPars_e(
+                                                                                ActParsBegin(
+                                                                                ) [ActParsBegin]
+                                                                              ) [ActPars_e]
+                                                                            ) [FactorSub_call]
+                                                                          ) [Factor_plus]
+                                                                        ) [Term_factor]
+                                                                      ) [Expr_term]
+                                                                    ) [CondFact_expr]
+                                                                  ) [CondTerm_and]
+                                                                ) [Condition_term]
+                                                                StatementNonTerm_single(
+                                                                  Statement_print(
+                                                                    Expr_term(
+                                                                      Term_factor(
+                                                                        Factor_minus(
+                                                                          Unary(
+                                                                          ) [Unary]
+                                                                          FactorSub_number(
+                                                                           4
+                                                                          ) [FactorSub_number]
+                                                                        ) [Factor_minus]
+                                                                      ) [Term_factor]
+                                                                    ) [Expr_term]
+                                                                  ) [Statement_print]
+                                                                ) [StatementNonTerm_single]
+                                                                Statement_print(
+                                                                  Expr_term(
+                                                                    Term_factor(
+                                                                      Factor_plus(
+                                                                        FactorSub_number(
+                                                                         4
+                                                                        ) [FactorSub_number]
+                                                                      ) [Factor_plus]
+                                                                    ) [Term_factor]
+                                                                  ) [Expr_term]
+                                                                ) [Statement_print]
+                                                              ) [Statement_if_else]
+                                                            ) [StatementNonTerm_single]
+                                                          ) [StatementMore_list]
+                                                          StatementNonTerm_single(
+                                                            Statement_read(
+                                                              Designator_array(
+                                                                DesignatorArrayName(
+                                                                 niz
+                                                                ) [DesignatorArrayName]
+                                                                Expr_term(
+                                                                  Term_factor(
+                                                                    Factor_plus(
+                                                                      FactorSub_number(
+                                                                       0
+                                                                      ) [FactorSub_number]
+                                                                    ) [Factor_plus]
+                                                                  ) [Term_factor]
+                                                                ) [Expr_term]
+                                                              ) [Designator_array]
+                                                            ) [Statement_read]
+                                                          ) [StatementNonTerm_single]
+                                                        ) [StatementMore_list]
+                                                        StatementNonTerm_single(
+                                                          Statement_read(
+                                                            Designator_array(
+                                                              DesignatorArrayName(
+                                                               niz
+                                                              ) [DesignatorArrayName]
+                                                              Expr_term(
+                                                                Term_factor(
+                                                                  Factor_plus(
+                                                                    FactorSub_number(
+                                                                     1
+                                                                    ) [FactorSub_number]
+                                                                  ) [Factor_plus]
+                                                                ) [Term_factor]
+                                                              ) [Expr_term]
+                                                            ) [Designator_array]
+                                                          ) [Statement_read]
+                                                        ) [StatementNonTerm_single]
+                                                      ) [StatementMore_list]
+                                                      StatementNonTerm_single(
+                                                        Statement_read(
+                                                          Designator_array(
+                                                            DesignatorArrayName(
+                                                             niz
+                                                            ) [DesignatorArrayName]
+                                                            Expr_term(
+                                                              Term_factor(
+                                                                Factor_plus(
+                                                                  FactorSub_number(
+                                                                   2
+                                                                  ) [FactorSub_number]
+                                                                ) [Factor_plus]
+                                                              ) [Term_factor]
+                                                            ) [Expr_term]
+                                                          ) [Designator_array]
+                                                        ) [Statement_read]
+                                                      ) [StatementNonTerm_single]
+                                                    ) [StatementMore_list]
+                                                    StatementNonTerm_single(
+                                                      Statement_print(
+                                                        Expr_term(
+                                                          Term_factor(
+                                                            Factor_plus(
+                                                              FactorSub_designator(
+                                                                Designator_ident(
+                                                                 eol
+                                                                ) [Designator_ident]
+                                                              ) [FactorSub_designator]
+                                                            ) [Factor_plus]
+                                                          ) [Term_factor]
+                                                        ) [Expr_term]
+                                                      ) [Statement_print]
+                                                    ) [StatementNonTerm_single]
+                                                  ) [StatementMore_list]
+                                                  StatementNonTerm_single(
+                                                    Statement_print(
+                                                      Expr_term(
+                                                        Term_factor(
+                                                          Factor_plus(
+                                                            FactorSub_call(
+                                                              Designator_ident(
+                                                               sum
+                                                              ) [Designator_ident]
+                                                              ActPars_list(
+                                                                ActParsBegin(
+                                                                ) [ActParsBegin]
+                                                                ActPar(
+                                                                  Expr_term(
+                                                                    Term_factor(
+                                                                      Factor_plus(
+                                                                        FactorSub_call(
+                                                                          Designator_ident(
+                                                                           sum
+                                                                          ) [Designator_ident]
+                                                                          ActPars_list(
+                                                                            ActParsBegin(
+                                                                            ) [ActParsBegin]
+                                                                            ActPar(
+                                                                              Expr_term(
+                                                                                Term_factor(
+                                                                                  Factor_plus(
+                                                                                    FactorSub_designator(
+                                                                                      Designator_array(
+                                                                                        DesignatorArrayName(
+                                                                                         niz
+                                                                                        ) [DesignatorArrayName]
+                                                                                        Expr_term(
+                                                                                          Term_factor(
+                                                                                            Factor_plus(
+                                                                                              FactorSub_number(
+                                                                                               0
+                                                                                              ) [FactorSub_number]
+                                                                                            ) [Factor_plus]
+                                                                                          ) [Term_factor]
+                                                                                        ) [Expr_term]
+                                                                                      ) [Designator_array]
+                                                                                    ) [FactorSub_designator]
+                                                                                  ) [Factor_plus]
+                                                                                ) [Term_factor]
+                                                                              ) [Expr_term]
+                                                                            ) [ActPar]
+                                                                            ActParsMore_comma(
+                                                                              ActPar(
+                                                                                Expr_term(
+                                                                                  Term_factor(
+                                                                                    Factor_plus(
+                                                                                      FactorSub_designator(
+                                                                                        Designator_array(
+                                                                                          DesignatorArrayName(
+                                                                                           niz
+                                                                                          ) [DesignatorArrayName]
+                                                                                          Expr_term(
+                                                                                            Term_factor(
+                                                                                              Factor_plus(
+                                                                                                FactorSub_number(
+                                                                                                 1
+                                                                                                ) [FactorSub_number]
+                                                                                              ) [Factor_plus]
+                                                                                            ) [Term_factor]
+                                                                                          ) [Expr_term]
+                                                                                        ) [Designator_array]
+                                                                                      ) [FactorSub_designator]
+                                                                                    ) [Factor_plus]
+                                                                                  ) [Term_factor]
+                                                                                ) [Expr_term]
+                                                                              ) [ActPar]
+                                                                              ActParsMore_e(
+                                                                              ) [ActParsMore_e]
+                                                                            ) [ActParsMore_comma]
+                                                                          ) [ActPars_list]
+                                                                        ) [FactorSub_call]
+                                                                      ) [Factor_plus]
+                                                                    ) [Term_factor]
+                                                                  ) [Expr_term]
+                                                                ) [ActPar]
+                                                                ActParsMore_comma(
+                                                                  ActPar(
+                                                                    Expr_term(
+                                                                      Term_factor(
+                                                                        Factor_plus(
+                                                                          FactorSub_designator(
+                                                                            Designator_array(
+                                                                              DesignatorArrayName(
+                                                                               niz
+                                                                              ) [DesignatorArrayName]
+                                                                              Expr_term(
+                                                                                Term_factor(
+                                                                                  Factor_plus(
+                                                                                    FactorSub_number(
+                                                                                     2
+                                                                                    ) [FactorSub_number]
+                                                                                  ) [Factor_plus]
+                                                                                ) [Term_factor]
+                                                                              ) [Expr_term]
+                                                                            ) [Designator_array]
+                                                                          ) [FactorSub_designator]
+                                                                        ) [Factor_plus]
+                                                                      ) [Term_factor]
+                                                                    ) [Expr_term]
+                                                                  ) [ActPar]
+                                                                  ActParsMore_e(
+                                                                  ) [ActParsMore_e]
+                                                                ) [ActParsMore_comma]
+                                                              ) [ActPars_list]
+                                                            ) [FactorSub_call]
+                                                          ) [Factor_plus]
+                                                        ) [Term_factor]
+                                                      ) [Expr_term]
+                                                    ) [Statement_print]
+                                                  ) [StatementNonTerm_single]
+                                                ) [StatementMore_list]
+                                                StatementNonTerm_single(
+                                                  Statement_print(
+                                                    Expr_term(
+                                                      Term_factor(
+                                                        Factor_plus(
+                                                          FactorSub_designator(
+                                                            Designator_ident(
+                                                             eol
+                                                            ) [Designator_ident]
+                                                          ) [FactorSub_designator]
+                                                        ) [Factor_plus]
+                                                      ) [Term_factor]
+                                                    ) [Expr_term]
+                                                  ) [Statement_print]
+                                                ) [StatementNonTerm_single]
+                                              ) [StatementMore_list]
+                                              StatementNonTerm_single(
+                                                Statement_print(
+                                                  Expr_term(
+                                                    Term_factor(
+                                                      Factor_plus(
+                                                        FactorSub_call(
+                                                          Designator_ident(
+                                                           inkrement
+                                                          ) [Designator_ident]
+                                                          ActPars_list(
+                                                            ActParsBegin(
+                                                            ) [ActParsBegin]
+                                                            ActPar(
+                                                              Expr_term(
+                                                                Term_factor(
+                                                                  Factor_plus(
+                                                                    FactorSub_designator(
+                                                                      Designator_array(
+                                                                        DesignatorArrayName(
+                                                                         niz
+                                                                        ) [DesignatorArrayName]
+                                                                        Expr_term(
+                                                                          Term_factor(
+                                                                            Factor_plus(
+                                                                              FactorSub_number(
+                                                                               2
+                                                                              ) [FactorSub_number]
+                                                                            ) [Factor_plus]
+                                                                          ) [Term_factor]
+                                                                        ) [Expr_term]
+                                                                      ) [Designator_array]
+                                                                    ) [FactorSub_designator]
+                                                                  ) [Factor_plus]
+                                                                ) [Term_factor]
+                                                              ) [Expr_term]
+                                                            ) [ActPar]
+                                                            ActParsMore_comma(
+                                                              ActPar(
+                                                                Expr_term(
+                                                                  Term_factor(
+                                                                    Factor_plus(
+                                                                      FactorSub_number(
+                                                                       2
+                                                                      ) [FactorSub_number]
+                                                                    ) [Factor_plus]
+                                                                  ) [Term_factor]
+                                                                ) [Expr_term]
+                                                              ) [ActPar]
+                                                              ActParsMore_e(
+                                                              ) [ActParsMore_e]
+                                                            ) [ActParsMore_comma]
+                                                          ) [ActPars_list]
+                                                        ) [FactorSub_call]
+                                                      ) [Factor_plus]
+                                                    ) [Term_factor]
+                                                  ) [Expr_term]
+                                                ) [Statement_print]
+                                              ) [StatementNonTerm_single]
+                                            ) [StatementMore_list]
+                                            StatementNonTerm_single(
+                                              Statement_print(
+                                                Expr_term(
+                                                  Term_factor(
+                                                    Factor_plus(
+                                                      FactorSub_designator(
+                                                        Designator_ident(
+                                                         eol
+                                                        ) [Designator_ident]
+                                                      ) [FactorSub_designator]
+                                                    ) [Factor_plus]
+                                                  ) [Term_factor]
+                                                ) [Expr_term]
+                                              ) [Statement_print]
+                                            ) [StatementNonTerm_single]
+                                          ) [StatementMore_list]
+                                          StatementNonTerm_single(
+                                            Statement_designator(
+                                              DesignatorStatement_assign(
+                                                Designator_ident(
+                                                 a
+                                                ) [Designator_ident]
+                                                Assignop(
+                                                ) [Assignop]
+                                                Expr_term(
+                                                  Term_factor(
+                                                    Factor_plus(
+                                                      FactorSub_number(
+                                                       3
+                                                      ) [FactorSub_number]
+                                                    ) [Factor_plus]
+                                                  ) [Term_factor]
+                                                ) [Expr_term]
+                                              ) [DesignatorStatement_assign]
+                                            ) [Statement_designator]
+                                          ) [StatementNonTerm_single]
+                                        ) [StatementMore_list]
+                                        StatementNonTerm_single(
+                                          Statement_designator(
+                                            DesignatorStatement_assign(
+                                              Designator_ident(
+                                               i
+                                              ) [Designator_ident]
+                                              Assignop(
+                                              ) [Assignop]
+                                              Expr_term(
+                                                Term_factor(
+                                                  Factor_plus(
+                                                    FactorSub_number(
+                                                     0
+                                                    ) [FactorSub_number]
+                                                  ) [Factor_plus]
+                                                ) [Term_factor]
+                                              ) [Expr_term]
+                                            ) [DesignatorStatement_assign]
+                                          ) [Statement_designator]
+                                        ) [StatementNonTerm_single]
+                                      ) [StatementMore_list]
+                                      StatementNonTerm_single(
+                                        Statement_do_while(
+                                          DoSeparate(
+                                          ) [DoSeparate]
+                                          StatementNonTerm_multiple(
+                                            Statements(
+                                              StatementMore_list(
+                                                StatementMore_e(
+                                                ) [StatementMore_e]
+                                                StatementNonTerm_single(
+                                                  Statement_designator(
+                                                    DesignatorStatement_assign(
+                                                      Designator_array(
+                                                        DesignatorArrayName(
+                                                         niz
+                                                        ) [DesignatorArrayName]
+                                                        Expr_term(
+                                                          Term_factor(
+                                                            Factor_plus(
+                                                              FactorSub_designator(
+                                                                Designator_ident(
+                                                                 i
+                                                                ) [Designator_ident]
+                                                              ) [FactorSub_designator]
+                                                            ) [Factor_plus]
+                                                          ) [Term_factor]
+                                                        ) [Expr_term]
+                                                      ) [Designator_array]
+                                                      Assignop(
+                                                      ) [Assignop]
+                                                      Expr_term(
+                                                        Term_mulop(
+                                                          Term_mulop(
+                                                            Term_factor(
+                                                              Factor_plus(
+                                                                FactorSub_designator(
+                                                                  Designator_array(
+                                                                    DesignatorArrayName(
+                                                                     niz
+                                                                    ) [DesignatorArrayName]
+                                                                    Expr_term(
+                                                                      Term_factor(
+                                                                        Factor_plus(
+                                                                          FactorSub_designator(
+                                                                            Designator_ident(
+                                                                             i
+                                                                            ) [Designator_ident]
+                                                                          ) [FactorSub_designator]
+                                                                        ) [Factor_plus]
+                                                                      ) [Term_factor]
+                                                                    ) [Expr_term]
+                                                                  ) [Designator_array]
+                                                                ) [FactorSub_designator]
+                                                              ) [Factor_plus]
+                                                            ) [Term_factor]
+                                                            Mulop_mul(
+                                                            ) [Mulop_mul]
+                                                            Factor_plus(
+                                                              FactorSub_number(
+                                                               2
+                                                              ) [FactorSub_number]
+                                                            ) [Factor_plus]
+                                                          ) [Term_mulop]
+                                                          Mulop_mul(
+                                                          ) [Mulop_mul]
+                                                          Factor_plus(
+                                                            FactorSub_designator(
+                                                              Designator_ident(
+                                                               a
+                                                              ) [Designator_ident]
+                                                            ) [FactorSub_designator]
+                                                          ) [Factor_plus]
+                                                        ) [Term_mulop]
+                                                      ) [Expr_term]
+                                                    ) [DesignatorStatement_assign]
+                                                  ) [Statement_designator]
+                                                ) [StatementNonTerm_single]
+                                              ) [StatementMore_list]
+                                            ) [Statements]
+                                          ) [StatementNonTerm_multiple]
+                                          Condition_term(
+                                            CondTerm_fact(
+                                              CondFact_relop(
+                                                Expr_term(
+                                                  Term_factor(
+                                                    Factor_plus(
+                                                      FactorSub_designator(
+                                                        Designator_ident(
+                                                         i
+                                                        ) [Designator_ident]
+                                                      ) [FactorSub_designator]
+                                                    ) [Factor_plus]
+                                                  ) [Term_factor]
+                                                ) [Expr_term]
+                                                Relop_lt(
+                                                ) [Relop_lt]
+                                                Expr_term(
+                                                  Term_factor(
+                                                    Factor_plus(
+                                                      FactorSub_number(
+                                                       2
+                                                      ) [FactorSub_number]
+                                                    ) [Factor_plus]
+                                                  ) [Term_factor]
+                                                ) [Expr_term]
+                                              ) [CondFact_relop]
+                                            ) [CondTerm_fact]
+                                          ) [Condition_term]
+                                          DoWhileComma_comma(
+                                            DesignatorStatement_inc(
+                                              Designator_ident(
+                                               i
+                                              ) [Designator_ident]
+                                            ) [DesignatorStatement_inc]
+                                          ) [DoWhileComma_comma]
+                                        ) [Statement_do_while]
+                                      ) [StatementNonTerm_single]
+                                    ) [StatementMore_list]
+                                    StatementNonTerm_single(
+                                      Statement_designator(
+                                        DesignatorStatement_assign(
+                                          Designator_ident(
+                                           i
+                                          ) [Designator_ident]
+                                          Assignop(
+                                          ) [Assignop]
+                                          Expr_term(
+                                            Term_factor(
+                                              Factor_plus(
+                                                FactorSub_number(
+                                                 0
+                                                ) [FactorSub_number]
+                                              ) [Factor_plus]
+                                            ) [Term_factor]
+                                          ) [Expr_term]
+                                        ) [DesignatorStatement_assign]
+                                      ) [Statement_designator]
+                                    ) [StatementNonTerm_single]
+                                  ) [StatementMore_list]
+                                  StatementNonTerm_single(
+                                    Statement_do_while(
+                                      DoSeparate(
+                                      ) [DoSeparate]
+                                      StatementNonTerm_single(
+                                        Statement_print(
+                                          Expr_term(
+                                            Term_factor(
+                                              Factor_plus(
+                                                FactorSub_designator(
+                                                  Designator_array(
+                                                    DesignatorArrayName(
+                                                     niz
+                                                    ) [DesignatorArrayName]
+                                                    Expr_term(
+                                                      Term_factor(
+                                                        Factor_plus(
+                                                          FactorSub_designator(
+                                                            Designator_ident(
+                                                             i
+                                                            ) [Designator_ident]
+                                                          ) [FactorSub_designator]
+                                                        ) [Factor_plus]
+                                                      ) [Term_factor]
+                                                    ) [Expr_term]
+                                                  ) [Designator_array]
+                                                ) [FactorSub_designator]
+                                              ) [Factor_plus]
+                                            ) [Term_factor]
+                                          ) [Expr_term]
+                                        ) [Statement_print]
+                                      ) [StatementNonTerm_single]
+                                      Condition_term(
+                                        CondTerm_fact(
+                                          CondFact_relop(
+                                            Expr_term(
+                                              Term_factor(
+                                                Factor_plus(
+                                                  FactorSub_designator(
+                                                    Designator_ident(
+                                                     i
+                                                    ) [Designator_ident]
+                                                  ) [FactorSub_designator]
+                                                ) [Factor_plus]
+                                              ) [Term_factor]
+                                            ) [Expr_term]
+                                            Relop_lt(
+                                            ) [Relop_lt]
+                                            Expr_term(
+                                              Term_factor(
+                                                Factor_plus(
+                                                  FactorSub_number(
+                                                   2
+                                                  ) [FactorSub_number]
+                                                ) [Factor_plus]
+                                              ) [Term_factor]
+                                            ) [Expr_term]
+                                          ) [CondFact_relop]
+                                        ) [CondTerm_fact]
+                                      ) [Condition_term]
+                                      DoWhileComma_comma(
+                                        DesignatorStatement_inc(
+                                          Designator_ident(
+                                           i
+                                          ) [Designator_ident]
+                                        ) [DesignatorStatement_inc]
+                                      ) [DoWhileComma_comma]
+                                    ) [Statement_do_while]
+                                  ) [StatementNonTerm_single]
+                                ) [StatementMore_list]
+                                StatementNonTerm_single(
+                                  Statement_print(
+                                    Expr_term(
+                                      Term_factor(
+                                        Factor_plus(
+                                          FactorSub_designator(
+                                            Designator_ident(
+                                             eol
+                                            ) [Designator_ident]
+                                          ) [FactorSub_designator]
+                                        ) [Factor_plus]
+                                      ) [Term_factor]
+                                    ) [Expr_term]
+                                  ) [Statement_print]
+                                ) [StatementNonTerm_single]
+                              ) [StatementMore_list]
+                              StatementNonTerm_single(
+                                Statement_designator(
+                                  DesignatorStatement_assign(
+                                    Designator_ident(
+                                     niz2
+                                    ) [Designator_ident]
+                                    Assignop(
+                                    ) [Assignop]
+                                    Expr_term(
+                                      Term_factor(
+                                        Factor_plus(
+                                          FactorSub_number(
+                                           0
+                                          ) [FactorSub_number]
+                                        ) [Factor_plus]
+                                      ) [Term_factor]
+                                    ) [Expr_term]
+                                  ) [DesignatorStatement_assign]
+                                ) [Statement_designator]
+                              ) [StatementNonTerm_single]
+                            ) [StatementMore_list]
+                            StatementNonTerm_single(
+                              Statement_designator(
+                                DesignatorStatement_assign(
+                                  Designator_ident(
+                                   i
+                                  ) [Designator_ident]
+                                  Assignop(
+                                  ) [Assignop]
+                                  Expr_term(
+                                    Term_factor(
+                                      Factor_plus(
+                                        FactorSub_number(
+                                         0
+                                        ) [FactorSub_number]
+                                      ) [Factor_plus]
+                                    ) [Term_factor]
+                                  ) [Expr_term]
+                                ) [DesignatorStatement_assign]
+                              ) [Statement_designator]
+                            ) [StatementNonTerm_single]
+                          ) [StatementMore_list]
+                          StatementNonTerm_single(
+                            Statement_do_while(
+                              DoSeparate(
+                              ) [DoSeparate]
+                              StatementNonTerm_single(
+                                Statement_designator(
+                                  DesignatorStatement_assign(
+                                    Designator_ident(
+                                     niz2
+                                    ) [Designator_ident]
+                                    Assignop(
+                                    ) [Assignop]
+                                    Expr_addop(
+                                      Expr_term(
+                                        Term_factor(
+                                          Factor_plus(
+                                            FactorSub_designator(
+                                              Designator_ident(
+                                               niz2
+                                              ) [Designator_ident]
+                                            ) [FactorSub_designator]
+                                          ) [Factor_plus]
+                                        ) [Term_factor]
+                                      ) [Expr_term]
+                                      Addop_plus(
+                                      ) [Addop_plus]
+                                      Term_mulop(
+                                        Term_factor(
+                                          Factor_plus(
+                                            FactorSub_designator(
+                                              Designator_array(
+                                                DesignatorArrayName(
+                                                 niz
+                                                ) [DesignatorArrayName]
+                                                Expr_term(
+                                                  Term_factor(
+                                                    Factor_plus(
+                                                      FactorSub_designator(
+                                                        Designator_ident(
+                                                         i
+                                                        ) [Designator_ident]
+                                                      ) [FactorSub_designator]
+                                                    ) [Factor_plus]
+                                                  ) [Term_factor]
+                                                ) [Expr_term]
+                                              ) [Designator_array]
+                                            ) [FactorSub_designator]
+                                          ) [Factor_plus]
+                                        ) [Term_factor]
+                                        Mulop_mul(
+                                        ) [Mulop_mul]
+                                        Factor_plus(
+                                          FactorSub_designator(
+                                            Designator_array(
+                                              DesignatorArrayName(
+                                               niz
+                                              ) [DesignatorArrayName]
+                                              Expr_term(
+                                                Term_factor(
+                                                  Factor_plus(
+                                                    FactorSub_designator(
+                                                      Designator_ident(
+                                                       i
+                                                      ) [Designator_ident]
+                                                    ) [FactorSub_designator]
+                                                  ) [Factor_plus]
+                                                ) [Term_factor]
+                                              ) [Expr_term]
+                                            ) [Designator_array]
+                                          ) [FactorSub_designator]
+                                        ) [Factor_plus]
+                                      ) [Term_mulop]
+                                    ) [Expr_addop]
+                                  ) [DesignatorStatement_assign]
+                                ) [Statement_designator]
+                              ) [StatementNonTerm_single]
+                              Condition_term(
+                                CondTerm_fact(
+                                  CondFact_relop(
+                                    Expr_term(
+                                      Term_factor(
+                                        Factor_plus(
+                                          FactorSub_designator(
+                                            Designator_ident(
+                                             i
+                                            ) [Designator_ident]
+                                          ) [FactorSub_designator]
+                                        ) [Factor_plus]
+                                      ) [Term_factor]
+                                    ) [Expr_term]
+                                    Relop_lt(
+                                    ) [Relop_lt]
+                                    Expr_term(
+                                      Term_factor(
+                                        Factor_plus(
+                                          FactorSub_number(
+                                           2
+                                          ) [FactorSub_number]
+                                        ) [Factor_plus]
+                                      ) [Term_factor]
+                                    ) [Expr_term]
+                                  ) [CondFact_relop]
+                                ) [CondTerm_fact]
+                              ) [Condition_term]
+                              DoWhileComma_comma(
+                                DesignatorStatement_inc(
+                                  Designator_ident(
+                                   i
+                                  ) [Designator_ident]
+                                ) [DesignatorStatement_inc]
+                              ) [DoWhileComma_comma]
+                            ) [Statement_do_while]
+                          ) [StatementNonTerm_single]
+                        ) [StatementMore_list]
+                        StatementNonTerm_single(
+                          Statement_print(
+                            Expr_term(
+                              Term_factor(
+                                Factor_plus(
+                                  FactorSub_designator(
+                                    Designator_ident(
+                                     niz2
+                                    ) [Designator_ident]
+                                  ) [FactorSub_designator]
+                                ) [Factor_plus]
+                              ) [Term_factor]
+                            ) [Expr_term]
+                          ) [Statement_print]
+                        ) [StatementNonTerm_single]
+                      ) [StatementMore_list]
+                      StatementNonTerm_single(
+                        Statement_print(
+                          Expr_term(
+                            Term_factor(
+                              Factor_plus(
+                                FactorSub_designator(
+                                  Designator_ident(
+                                   eol
+                                  ) [Designator_ident]
+                                ) [FactorSub_designator]
+                              ) [Factor_plus]
+                            ) [Term_factor]
+                          ) [Expr_term]
+                        ) [Statement_print]
+                      ) [StatementNonTerm_single]
+                    ) [StatementMore_list]
+                    StatementNonTerm_single(
+                      Statement_designator(
+                        DesignatorStatement_assign(
+                          Designator_array(
+                            DesignatorArrayName(
+                             niz
+                            ) [DesignatorArrayName]
+                            Expr_term(
+                              Term_factor(
+                                Factor_plus(
+                                  FactorSub_number(
+                                   0
+                                  ) [FactorSub_number]
+                                ) [Factor_plus]
+                              ) [Term_factor]
+                            ) [Expr_term]
+                          ) [Designator_array]
+                          Assignop(
+                          ) [Assignop]
+                          Expr_term(
+                            Term_factor(
+                              Factor_plus(
+                                FactorSub_number(
+                                 1
+                                ) [FactorSub_number]
+                              ) [Factor_plus]
+                            ) [Term_factor]
+                          ) [Expr_term]
+                        ) [DesignatorStatement_assign]
+                      ) [Statement_designator]
+                    ) [StatementNonTerm_single]
+                  ) [StatementMore_list]
+                  StatementNonTerm_single(
+                    Statement_designator(
+                      DesignatorStatement_assign(
+                        Designator_array(
+                          DesignatorArrayName(
+                           niz
+                          ) [DesignatorArrayName]
+                          Expr_term(
+                            Term_factor(
+                              Factor_plus(
+                                FactorSub_number(
+                                 1
+                                ) [FactorSub_number]
+                              ) [Factor_plus]
+                            ) [Term_factor]
+                          ) [Expr_term]
+                        ) [Designator_array]
+                        Assignop(
+                        ) [Assignop]
+                        Expr_term(
+                          Term_factor(
+                            Factor_plus(
+                              FactorSub_number(
+                               2
+                              ) [FactorSub_number]
+                            ) [Factor_plus]
+                          ) [Term_factor]
+                        ) [Expr_term]
+                      ) [DesignatorStatement_assign]
+                    ) [Statement_designator]
+                  ) [StatementNonTerm_single]
+                ) [StatementMore_list]
+                StatementNonTerm_single(
+                  Statement_designator(
+                    DesignatorStatement_assign(
+                      Designator_array(
+                        DesignatorArrayName(
+                         niz
+                        ) [DesignatorArrayName]
+                        Expr_term(
+                          Term_factor(
+                            Factor_plus(
+                              FactorSub_number(
+                               2
+                              ) [FactorSub_number]
+                            ) [Factor_plus]
+                          ) [Term_factor]
+                        ) [Expr_term]
+                      ) [Designator_array]
+                      Assignop(
+                      ) [Assignop]
+                      Expr_term(
+                        Term_factor(
+                          Factor_plus(
+                            FactorSub_number(
+                             3
+                            ) [FactorSub_number]
+                          ) [Factor_plus]
+                        ) [Term_factor]
+                      ) [Expr_term]
+                    ) [DesignatorStatement_assign]
+                  ) [Statement_designator]
+                ) [StatementNonTerm_single]
+              ) [StatementMore_list]
+            ) [MethodDecl]
+            MethodDeclList_e(
+            ) [MethodDeclList_e]
+          ) [MethodDeclList_m]
+        ) [MethodDeclList_m]
+      ) [MethodDeclList_m]
+    ) [MethodDeclList_m]
+  ) [MethodDeclList_m]
+) [Program]
+INFO  22:55:16,698 - =====================================================================
+INFO  22:55:16,703 - Poziv funkcije sum - 3 na liniji 24
+INFO  22:55:16,703 - doSeparate
+INFO  22:55:16,703 - statementdowhile na liniji 46
+INFO  22:55:16,703 - Pristup elementu niza: niz - 5 na liniji 56
+INFO  22:55:16,703 - Pristup elementu niza: niz - 5 na liniji 57
+INFO  22:55:16,703 - Pristup elementu niza: niz - 5 na liniji 58
+INFO  22:55:16,703 - Pristup elementu niza: niz - 5 na liniji 58
+INFO  22:55:16,703 - Pristup elementu niza: niz - 5 na liniji 58
+INFO  22:55:16,703 - Poziv funkcije sum - 3 na liniji 58
+INFO  22:55:16,703 - Poziv funkcije verify - 3 na liniji 59
+INFO  22:55:16,703 - Pristup elementu niza: niz - 5 na liniji 59
+INFO  22:55:16,704 - Poziv funkcije ord - 3 na liniji 59
+INFO  22:55:16,704 - Poziv funkcije ord - 3 na liniji 60
+INFO  22:55:16,704 - doSeparate
+INFO  22:55:16,704 - Poziv funkcije inkrement - 3 na liniji 71
+INFO  22:55:16,704 - statementdowhile na liniji 64
+INFO  22:55:16,704 - Poziv funkcije verify - 3 na liniji 74
+INFO  22:55:16,704 - Pristup elementu niza: niz - 5 na liniji 77
+INFO  22:55:16,704 - Pristup elementu niza: niz - 5 na liniji 78
+INFO  22:55:16,704 - Pristup elementu niza: niz - 5 na liniji 79
+INFO  22:55:16,704 - Pristup elementu niza: niz - 5 na liniji 81
+INFO  22:55:16,704 - Pristup elementu niza: niz - 5 na liniji 81
+INFO  22:55:16,704 - Poziv funkcije sum - 3 na liniji 81
+INFO  22:55:16,704 - Pristup elementu niza: niz - 5 na liniji 81
+INFO  22:55:16,704 - Poziv funkcije sum - 3 na liniji 81
+INFO  22:55:16,704 - Pristup elementu niza: niz - 5 na liniji 83
+INFO  22:55:16,704 - Poziv funkcije inkrement - 3 na liniji 83
+INFO  22:55:16,704 - doSeparate
+INFO  22:55:16,704 - Pristup elementu niza: niz - 5 na liniji 89
+INFO  22:55:16,704 - Pristup elementu niza: niz - 5 na liniji 89
+INFO  22:55:16,704 - statementdowhile na liniji 88
+INFO  22:55:16,704 - doSeparate
+INFO  22:55:16,704 - Pristup elementu niza: niz - 5 na liniji 94
+INFO  22:55:16,704 - statementdowhile na liniji 93
+INFO  22:55:16,704 - doSeparate
+INFO  22:55:16,704 - Pristup elementu niza: niz - 5 na liniji 101
+INFO  22:55:16,704 - Pristup elementu niza: niz - 5 na liniji 101
+INFO  22:55:16,704 - statementdowhile na liniji 100
+INFO  22:55:16,704 - Pristup elementu niza: niz - 5 na liniji 106
+INFO  22:55:16,704 - Pristup elementu niza: niz - 5 na liniji 106
+INFO  22:55:16,704 - Pristup elementu niza: niz - 5 na liniji 106
+INFO  22:55:16,704 - =====================================================================
+INFO  22:55:16,704 - Parsiranje uspesno zavrseno!

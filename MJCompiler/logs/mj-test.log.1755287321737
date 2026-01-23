@@ -1,0 +1,216 @@
+INFO  21:48:22,148 - Compiling source file: D:\Java\workspace\MJCompiler\test\program.mj
+INFO  21:48:22,170 - #2 program
+INFO  21:48:22,170 - #43 Vlada
+INFO  21:48:22,170 - #5 const
+INFO  21:48:22,171 - #43 int
+INFO  21:48:22,171 - #43 pi
+INFO  21:48:22,171 - #7 =
+INFO  21:48:22,171 - #44 3
+INFO  21:48:22,171 - #6 ;
+INFO  21:48:22,172 - #43 int
+INFO  21:48:22,172 - #43 y
+INFO  21:48:22,172 - #23 [
+INFO  21:48:22,172 - #24 ]
+INFO  21:48:22,173 - #6 ;
+INFO  21:48:22,173 - #3 {
+INFO  21:48:22,173 - #43 int
+INFO  21:48:22,173 - #43 ispis
+INFO  21:48:22,173 - #21 (
+INFO  21:48:22,173 - #43 int
+INFO  21:48:22,173 - #43 x
+INFO  21:48:22,173 - #22 )
+INFO  21:48:22,174 - #3 {
+INFO  21:48:22,174 - #15 return
+INFO  21:48:22,174 - #43 x
+INFO  21:48:22,174 - #6 ;
+INFO  21:48:22,175 - #4 }
+INFO  21:48:22,175 - #9 void
+INFO  21:48:22,175 - #43 main
+INFO  21:48:22,175 - #21 (
+INFO  21:48:22,175 - #22 )
+INFO  21:48:22,176 - #43 int
+INFO  21:48:22,176 - #43 a
+INFO  21:48:22,176 - #8 ,
+INFO  21:48:22,176 - #43 b
+INFO  21:48:22,176 - #8 ,
+INFO  21:48:22,176 - #43 d
+INFO  21:48:22,176 - #23 [
+INFO  21:48:22,176 - #24 ]
+INFO  21:48:22,176 - #6 ;
+INFO  21:48:22,176 - #43 char
+INFO  21:48:22,176 - #43 c
+INFO  21:48:22,176 - #23 [
+INFO  21:48:22,176 - #24 ]
+INFO  21:48:22,176 - #6 ;
+INFO  21:48:22,176 - #3 {
+INFO  21:48:22,176 - #43 a
+INFO  21:48:22,176 - #7 =
+INFO  21:48:22,176 - #16 read
+ERROR 21:48:22,176 - 
+Sintaksna greska na liniji 12
+INFO  21:48:22,176 - #21 (
+INFO  21:48:22,176 - #22 )
+INFO  21:48:22,176 - #6 ;
+INFO  21:48:22,177 - #17 print
+INFO  21:48:22,177 - #21 (
+INFO  21:48:22,177 - #43 a
+ERROR 21:48:22,177 - Oporavak: designator
+INFO  21:48:22,177 - #22 )
+INFO  21:48:22,177 - #6 ;
+INFO  21:48:22,177 - #4 }
+INFO  21:48:22,178 - #4 }
+INFO  21:48:22,179 - Program(
+  ProgramName(
+   Vlada
+  ) [ProgramName]
+  ConVarDecList_var(
+    ConVarDecList_con(
+      ConVarDecList_e(
+      ) [ConVarDecList_e]
+      ConDecList(
+        Type(
+         int
+        ) [Type]
+        ConDecl(
+         pi
+          Constant_num(
+           3
+          ) [Constant_num]
+        ) [ConDecl]
+        ConDeclMore_e(
+        ) [ConDeclMore_e]
+      ) [ConDecList]
+    ) [ConVarDecList_con]
+    VarDecl(
+      Type(
+       int
+      ) [Type]
+      VarDecVar_array(
+       y
+      ) [VarDecVar_array]
+      VarDeclMore_e(
+      ) [VarDeclMore_e]
+    ) [VarDecl]
+  ) [ConVarDecList_var]
+  MethodDeclList_m(
+    MethodDecl(
+      MethodInfo_type(
+        Type(
+         int
+        ) [Type]
+       ispis
+      ) [MethodInfo_type]
+      FormPars_list(
+        FormPar_ident(
+          Type(
+           int
+          ) [Type]
+         x
+        ) [FormPar_ident]
+        FormParsMore_e(
+        ) [FormParsMore_e]
+      ) [FormPars_list]
+      VarDeclList_e(
+      ) [VarDeclList_e]
+      StatementMore_list(
+        StatementMore_e(
+        ) [StatementMore_e]
+        StatementNonTerm_single(
+          Statement_return_expr(
+            Expr_term(
+              Term_factor(
+                Factor_plus(
+                  FactorSub_designator(
+                    Designator_ident(
+                     x
+                    ) [Designator_ident]
+                  ) [FactorSub_designator]
+                ) [Factor_plus]
+              ) [Term_factor]
+            ) [Expr_term]
+          ) [Statement_return_expr]
+        ) [StatementNonTerm_single]
+      ) [StatementMore_list]
+    ) [MethodDecl]
+    MethodDeclList_m(
+      MethodDecl(
+        MethodInfo_void(
+         main
+        ) [MethodInfo_void]
+        FormPars_e(
+        ) [FormPars_e]
+        VarDeclList_v(
+          VarDeclList_v(
+            VarDeclList_e(
+            ) [VarDeclList_e]
+            VarDecl(
+              Type(
+               int
+              ) [Type]
+              VarDecVar_ident(
+               a
+              ) [VarDecVar_ident]
+              VarDeclMore_comma(
+                VarDecVar_ident(
+                 b
+                ) [VarDecVar_ident]
+                VarDeclMore_comma(
+                  VarDecVar_array(
+                   d
+                  ) [VarDecVar_array]
+                  VarDeclMore_e(
+                  ) [VarDeclMore_e]
+                ) [VarDeclMore_comma]
+              ) [VarDeclMore_comma]
+            ) [VarDecl]
+          ) [VarDeclList_v]
+          VarDecl(
+            Type(
+             char
+            ) [Type]
+            VarDecVar_array(
+             c
+            ) [VarDecVar_array]
+            VarDeclMore_e(
+            ) [VarDeclMore_e]
+          ) [VarDecl]
+        ) [VarDeclList_v]
+        StatementMore_list(
+          StatementMore_list(
+            StatementMore_e(
+            ) [StatementMore_e]
+            StatementNonTerm_single(
+              Statement_designator(
+                DesignatorStatement_assign_error(
+                ) [DesignatorStatement_assign_error]
+              ) [Statement_designator]
+            ) [StatementNonTerm_single]
+          ) [StatementMore_list]
+          StatementNonTerm_single(
+            Statement_print(
+              Expr_term(
+                Term_factor(
+                  Factor_plus(
+                    FactorSub_designator(
+                      Designator_ident(
+                       a
+                      ) [Designator_ident]
+                    ) [FactorSub_designator]
+                  ) [Factor_plus]
+                ) [Term_factor]
+              ) [Expr_term]
+            ) [Statement_print]
+          ) [StatementNonTerm_single]
+        ) [StatementMore_list]
+      ) [MethodDecl]
+      MethodDeclList_e(
+      ) [MethodDeclList_e]
+    ) [MethodDeclList_m]
+  ) [MethodDeclList_m]
+) [Program]
+INFO  21:48:22,179 - =====================================================================
+INFO  21:48:22,183 - Pristup konstanti: pi - pi na liniji 3
+INFO  21:48:22,183 - Korišćenje formalnog argumenta x - rs.etf.pp1.symboltable.concepts.Obj@37574691 na liniji 8
+INFO  21:48:22,183 - Pristup lokalnoj promenljivoj a - rs.etf.pp1.symboltable.concepts.Obj@25359ed8 na liniji 14
+INFO  21:48:22,183 - =====================================================================
+ERROR 21:48:22,184 - Parsiranje NIJE uspesno zavrseno!

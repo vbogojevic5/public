@@ -1,0 +1,17 @@
+[
+  {
+    "name": "Face2Face",
+    "description": "A leading technology company specializing in team management and collaboration solutions. We help organizations streamline their workflows and improve productivity through innovative software solutions.",
+    "industry": "Technology",
+    "size": "51-200",
+    "approved": true,
+    "website": "https://www.face2face.com",
+    "address": {
+      "street": "123 Tech Street",
+      "city": "San Francisco",
+      "state": "California",
+      "country": "United States",
+      "zip_code": "94105"
+    }
+  }
+]

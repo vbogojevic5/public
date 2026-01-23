@@ -1,0 +1,79 @@
+INFO  08:36:42,080 - Compiling source file: C:\Users\PC\eclipse-workspace\MJCompiler\test\program.mj
+INFO  08:36:42,169 - #2 program
+INFO  08:36:42,169 - #43 Vlada
+INFO  08:36:42,170 - #5 const
+INFO  08:36:42,172 - #43 int
+INFO  08:36:42,172 - #43 pi
+INFO  08:36:42,172 - #7 =
+INFO  08:36:42,173 - #44 3
+INFO  08:36:42,173 - #6 ;
+INFO  08:36:42,179 - #43 char
+INFO  08:36:42,180 - #43 carr
+INFO  08:36:42,181 - #23 [
+INFO  08:36:42,181 - #24 ]
+INFO  08:36:42,181 - #6 ;
+INFO  08:36:42,183 - #3 {
+INFO  08:36:42,184 - #9 void
+INFO  08:36:42,184 - #9 void
+ERROR 08:36:42,186 - 
+Sintaksna greska na liniji 9
+INFO  08:36:42,186 - #43 main
+INFO  08:36:42,186 - #21 (
+INFO  08:36:42,186 - #22 )
+INFO  08:36:42,187 - #3 {
+ERROR 08:36:42,195 - Oporavak: deklaracija promenljive
+INFO  08:36:42,199 - #4 }
+INFO  08:36:42,200 - #4 }
+INFO  08:36:42,210 - Program(
+  ProgramName(
+   Vlada
+  ) [ProgramName]
+  ConVarDecList_var(
+    ConVarDecList_con(
+      ConVarDecList_e(
+      ) [ConVarDecList_e]
+      ConDecList(
+        Type_ident(
+         int
+        ) [Type_ident]
+        ConDecl(
+         pi
+          Constant_num(
+           3
+          ) [Constant_num]
+        ) [ConDecl]
+        ConDeclMore_e(
+        ) [ConDeclMore_e]
+      ) [ConDecList]
+    ) [ConVarDecList_con]
+    VarDecl(
+      Type_ident(
+       char
+      ) [Type_ident]
+      VarDecVar_array(
+       carr
+      ) [VarDecVar_array]
+      VarDeclMore_e(
+      ) [VarDeclMore_e]
+    ) [VarDecl]
+  ) [ConVarDecList_var]
+  MethodDeclList_m(
+    MethodDecl(
+      MethodSignature_type(
+        Type_error(
+        ) [Type_error]
+       main
+        FormPars_e(
+        ) [FormPars_e]
+      ) [MethodSignature_type]
+      VarDeclList_e(
+      ) [VarDeclList_e]
+      Statements_e(
+      ) [Statements_e]
+    ) [MethodDecl]
+    MethodDeclList_e(
+    ) [MethodDeclList_e]
+  ) [MethodDeclList_m]
+) [Program]
+INFO  08:36:42,211 - =====================================================================
+ERROR 08:36:42,211 - Parsiranje NIJE uspesno zavrseno!

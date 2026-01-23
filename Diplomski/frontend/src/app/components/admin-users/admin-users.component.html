@@ -1,0 +1,138 @@
+<div class="dashboard-container">
+  <!-- Users Management Header -->
+  <div class="section-header">
+    <div class="header-content">
+      <h1 class="section-title">Users Management</h1>
+      <p class="section-subtitle">Manage and monitor all users in the system</p>
+    </div>
+  </div>
+
+  <!-- Search and Actions -->
+  <div class="widget mb-6">
+    <div class="widget-content">
+      <div class="search-form">
+        <div class="form-group">
+          <label class="form-label">Search Users</label>
+          <div class="input-group">
+            <input 
+              type="text" 
+              [(ngModel)]="searchTerm" 
+              (keyup.enter)="onSearch()"
+              placeholder="Search by name, email, or username..."
+              class="form-input"
+            >
+            <button (click)="onSearch()" class="btn btn-primary">
+              <i class="fas fa-search"></i>
+              Search
+            </button>
+            <button (click)="refreshUsers()" class="btn btn-secondary">
+              <i class="fas fa-sync-alt"></i>
+              Refresh
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Users Table -->
+  <div class="widget">
+    <div class="widget-content">
+      <div class="table-container">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Email</th>
+              <th>Type</th>
+              <th>Organization</th>
+              <th>Status</th>
+              <th>Last Login</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let user of users">
+              <td>
+                <div class="user-info">
+                  <div class="user-avatar">
+                    {{ user.first_name.charAt(0) }}{{ user.last_name.charAt(0) }}
+                  </div>
+                  <div class="user-details">
+                    <div class="widget-item-title">{{ user.first_name }} {{ user.last_name }}</div>
+                    <div class="widget-item-subtitle">@{{ user.username }}</div>
+                  </div>
+                </div>
+              </td>
+              <td>
+                <div class="widget-item-value">{{ user.email }}</div>
+              </td>
+              <td>
+                <span class="status-badge" [ngClass]="user.type">
+                  {{ user.type }}
+                </span>
+              </td>
+              <td>
+                <div class="widget-item-value">{{ getUserOrganizationName(user) }}</div>
+              </td>
+              <td class="widget-item-value">
+                {{ user.last_login ? (user.last_login | date:'dd/MM/yyyy') : 'Never' }}
+              </td>
+              <td>
+                <span class="status-badge" [ngClass]="user.is_active ? 'active' : 'banned'">
+                  {{ user.is_active ? 'Active' : 'Banned' }}
+                </span>
+              </td>
+              <td>
+                <div class="org-actions">
+                  <button (click)="viewUserDetails(user)" class="btn btn-outline btn-sm">
+                    <i class="fas fa-eye"></i>
+                    View
+                  </button>
+                  <button 
+                    (click)="toggleUserStatus(user._id, !user.is_active)"
+                    [class]="user.is_active ? 'btn btn-danger btn-sm' : 'btn btn-success btn-sm'">
+                    <i class="fas" [class.fa-ban]="user.is_active" [class.fa-check]="!user.is_active"></i>
+                    {{ user.is_active ? 'Ban' : 'Unban' }}
+                  </button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Empty State -->
+      <div *ngIf="users.length === 0" class="empty-state">
+        <i class="fas fa-users empty-icon"></i>
+        <h3 class="widget-title">No users found</h3>
+        <p class="empty-state-text">Try adjusting your search criteria or check back later.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pagination -->
+  <div class="pagination-container">
+    <div class="pagination-info">
+      Showing {{ (currentPage - 1) * pageSize + 1 }} to {{ Math.min(currentPage * pageSize, totalUsers) }} of {{ totalUsers }} results
+    </div>
+    <div class="pagination-buttons">
+      <button 
+        (click)="previousPage()" 
+        [disabled]="currentPage === 1"
+        class="btn btn-secondary btn-sm"
+        [class.disabled]="currentPage === 1">
+        <i class="fas fa-chevron-left"></i>
+        Previous
+      </button>
+      <button 
+        (click)="nextPage()" 
+        [disabled]="currentPage * pageSize >= totalUsers"
+        class="btn btn-secondary btn-sm"
+        [class.disabled]="currentPage * pageSize >= totalUsers">
+        Next
+        <i class="fas fa-chevron-right"></i>
+      </button>
+    </div>
+  </div>
+</div>

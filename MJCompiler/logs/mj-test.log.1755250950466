@@ -1,0 +1,154 @@
+INFO  11:40:03,850 - Compiling source file: C:\Users\PC\eclipse-workspace\MJCompiler\test\program.mj
+INFO  11:40:03,894 - #2 program
+INFO  11:40:03,894 - #43 Vlada
+INFO  11:40:03,895 - #5 const
+INFO  11:40:03,896 - #43 int
+INFO  11:40:03,896 - #43 pi
+INFO  11:40:03,896 - #7 =
+INFO  11:40:03,896 - #44 3
+INFO  11:40:03,896 - #6 ;
+INFO  11:40:03,898 - #43 int
+INFO  11:40:03,900 - #43 x
+INFO  11:40:03,900 - #8 ,
+INFO  11:40:03,900 - #43 y
+INFO  11:40:03,900 - #23 [
+INFO  11:40:03,900 - #24 ]
+INFO  11:40:03,900 - #6 ;
+INFO  11:40:03,901 - #3 {
+INFO  11:40:03,902 - #9 void
+INFO  11:40:03,902 - #43 main
+INFO  11:40:03,902 - #21 (
+INFO  11:40:03,902 - #22 )
+INFO  11:40:03,902 - #43 int
+INFO  11:40:03,904 - #43 a
+INFO  11:40:03,904 - #8 ,
+INFO  11:40:03,905 - #43 b
+INFO  11:40:03,905 - #6 ;
+INFO  11:40:03,905 - #43 char
+INFO  11:40:03,905 - #43 c
+INFO  11:40:03,905 - #23 [
+INFO  11:40:03,905 - #24 ]
+INFO  11:40:03,905 - #6 ;
+INFO  11:40:03,905 - #3 {
+INFO  11:40:03,905 - #17 print
+INFO  11:40:03,906 - #21 (
+INFO  11:40:03,906 - #44 1
+INFO  11:40:03,906 - #27 +
+INFO  11:40:03,907 - #44 3
+INFO  11:40:03,908 - #22 )
+INFO  11:40:03,908 - #6 ;
+INFO  11:40:03,908 - #4 }
+INFO  11:40:03,908 - #4 }
+INFO  11:40:03,913 - Program(
+  ProgramName(
+   Vlada
+  ) [ProgramName]
+  ConVarDecList_var(
+    ConVarDecList_con(
+      ConVarDecList_e(
+      ) [ConVarDecList_e]
+      ConDecList(
+        Type(
+         int
+        ) [Type]
+        ConDecl(
+         pi
+          Constant_num(
+           3
+          ) [Constant_num]
+        ) [ConDecl]
+        ConDeclMore_e(
+        ) [ConDeclMore_e]
+      ) [ConDecList]
+    ) [ConVarDecList_con]
+    VarDecl(
+      Type(
+       int
+      ) [Type]
+      VarDecVar_ident(
+       x
+      ) [VarDecVar_ident]
+      VarDeclMore_comma(
+        VarDecVar_array(
+         y
+        ) [VarDecVar_array]
+        VarDeclMore_e(
+        ) [VarDeclMore_e]
+      ) [VarDeclMore_comma]
+    ) [VarDecl]
+  ) [ConVarDecList_var]
+  MethodDeclList_m(
+    MethodDecl(
+      MethodInfo_void(
+       main
+      ) [MethodInfo_void]
+      FormPars_e(
+      ) [FormPars_e]
+      VarDeclList_v(
+        VarDeclList_v(
+          VarDeclList_e(
+          ) [VarDeclList_e]
+          VarDecl(
+            Type(
+             int
+            ) [Type]
+            VarDecVar_ident(
+             a
+            ) [VarDecVar_ident]
+            VarDeclMore_comma(
+              VarDecVar_ident(
+               b
+              ) [VarDecVar_ident]
+              VarDeclMore_e(
+              ) [VarDeclMore_e]
+            ) [VarDeclMore_comma]
+          ) [VarDecl]
+        ) [VarDeclList_v]
+        VarDecl(
+          Type(
+           char
+          ) [Type]
+          VarDecVar_array(
+           c
+          ) [VarDecVar_array]
+          VarDeclMore_e(
+          ) [VarDeclMore_e]
+        ) [VarDecl]
+      ) [VarDeclList_v]
+      StatementMore_list(
+        StatementMore_e(
+        ) [StatementMore_e]
+        StatementNonTerm_single(
+          Statement_print(
+            Expr_addop(
+              Expr_term(
+                Term_factor(
+                  Factor_plus(
+                    FactorSub_number(
+                     1
+                    ) [FactorSub_number]
+                  ) [Factor_plus]
+                ) [Term_factor]
+              ) [Expr_term]
+              Addop_plus(
+              ) [Addop_plus]
+              Term_factor(
+                Factor_plus(
+                  FactorSub_number(
+                   3
+                  ) [FactorSub_number]
+                ) [Factor_plus]
+              ) [Term_factor]
+            ) [Expr_addop]
+          ) [Statement_print]
+        ) [StatementNonTerm_single]
+      ) [StatementMore_list]
+    ) [MethodDecl]
+    MethodDeclList_e(
+    ) [MethodDeclList_e]
+  ) [MethodDeclList_m]
+) [Program]
+INFO  11:40:03,913 - =====================================================================
+INFO  11:40:03,921 - Pristup konstanti: pi - pi na liniji 3
+INFO  11:40:03,921 - =====================================================================
+INFO  11:40:03,925 - Generisanje uspesno zavrseno!

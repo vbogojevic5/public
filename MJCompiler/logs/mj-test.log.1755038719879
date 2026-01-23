@@ -1,0 +1,164 @@
+INFO  00:45:11,511 - Compiling source file: D:\Java\workspace\MJCompiler\test\program.mj
+INFO  00:45:11,529 - #2 program
+INFO  00:45:11,529 - #43 Vlada
+INFO  00:45:11,529 - #5 const
+INFO  00:45:11,529 - #43 int
+INFO  00:45:11,530 - #43 pi
+INFO  00:45:11,530 - #7 =
+INFO  00:45:11,530 - #44 4
+INFO  00:45:11,530 - #6 ;
+INFO  00:45:11,530 - #5 const
+INFO  00:45:11,531 - #43 int
+INFO  00:45:11,531 - #43 g
+INFO  00:45:11,531 - #7 =
+INFO  00:45:11,531 - #44 33
+INFO  00:45:11,531 - #6 ;
+INFO  00:45:11,531 - #43 char
+INFO  00:45:11,531 - #43 y
+INFO  00:45:11,531 - #23 [
+INFO  00:45:11,531 - #24 ]
+INFO  00:45:11,531 - #6 ;
+INFO  00:45:11,531 - #3 {
+INFO  00:45:11,532 - #9 void
+INFO  00:45:11,532 - #43 main
+INFO  00:45:11,532 - #21 (
+INFO  00:45:11,532 - #22 )
+INFO  00:45:11,532 - #43 int
+INFO  00:45:11,533 - #43 i
+INFO  00:45:11,533 - #6 ;
+INFO  00:45:11,533 - #43 int
+INFO  00:45:11,533 - #43 x
+INFO  00:45:11,533 - #23 [
+INFO  00:45:11,533 - #24 ]
+INFO  00:45:11,533 - #6 ;
+INFO  00:45:11,533 - #3 {
+INFO  00:45:11,533 - #17 print
+INFO  00:45:11,533 - #21 (
+INFO  00:45:11,533 - #43 x
+INFO  00:45:11,533 - #23 [
+INFO  00:45:11,533 - #44 5
+INFO  00:45:11,534 - #24 ]
+INFO  00:45:11,534 - #22 )
+INFO  00:45:11,534 - #6 ;
+INFO  00:45:11,534 - #4 }
+INFO  00:45:11,534 - #4 }
+INFO  00:45:11,535 - Program(
+  ProgramName(
+   Vlada
+  ) [ProgramName]
+  ConVarDecList_var(
+    ConVarDecList_con(
+      ConVarDecList_con(
+        ConVarDecList_e(
+        ) [ConVarDecList_e]
+        ConDecList(
+          Type(
+           int
+          ) [Type]
+          ConDecl(
+           pi
+            Constant_num(
+             4
+            ) [Constant_num]
+          ) [ConDecl]
+          ConDeclMore_e(
+          ) [ConDeclMore_e]
+        ) [ConDecList]
+      ) [ConVarDecList_con]
+      ConDecList(
+        Type(
+         int
+        ) [Type]
+        ConDecl(
+         g
+          Constant_num(
+           33
+          ) [Constant_num]
+        ) [ConDecl]
+        ConDeclMore_e(
+        ) [ConDeclMore_e]
+      ) [ConDecList]
+    ) [ConVarDecList_con]
+    VarDecl(
+      Type(
+       char
+      ) [Type]
+      VarDecVar_array(
+       y
+      ) [VarDecVar_array]
+      VarDeclMore_e(
+      ) [VarDeclMore_e]
+    ) [VarDecl]
+  ) [ConVarDecList_var]
+  MethodDeclList_m(
+    MethodDecl(
+      MethodInfo_void(
+       main
+      ) [MethodInfo_void]
+      FormPars_e(
+      ) [FormPars_e]
+      VarDeclList_v(
+        VarDeclList_v(
+          VarDeclList_e(
+          ) [VarDeclList_e]
+          VarDecl(
+            Type(
+             int
+            ) [Type]
+            VarDecVar_ident(
+             i
+            ) [VarDecVar_ident]
+            VarDeclMore_e(
+            ) [VarDeclMore_e]
+          ) [VarDecl]
+        ) [VarDeclList_v]
+        VarDecl(
+          Type(
+           int
+          ) [Type]
+          VarDecVar_array(
+           x
+          ) [VarDecVar_array]
+          VarDeclMore_e(
+          ) [VarDeclMore_e]
+        ) [VarDecl]
+      ) [VarDeclList_v]
+      Statements_s(
+        Statement_print(
+          Expr_term(
+            Term_factor(
+              Factor_plus(
+                FactorSub_designator(
+                  Designator_array(
+                    DesignatorArrayName(
+                     x
+                    ) [DesignatorArrayName]
+                    Expr_term(
+                      Term_factor(
+                        Factor_plus(
+                          FactorSub_number(
+                           5
+                          ) [FactorSub_number]
+                        ) [Factor_plus]
+                      ) [Term_factor]
+                    ) [Expr_term]
+                  ) [Designator_array]
+                ) [FactorSub_designator]
+              ) [Factor_plus]
+            ) [Term_factor]
+          ) [Expr_term]
+        ) [Statement_print]
+        Statements_e(
+        ) [Statements_e]
+      ) [Statements_s]
+    ) [MethodDecl]
+    MethodDeclList_e(
+    ) [MethodDeclList_e]
+  ) [MethodDeclList_m]
+) [Program]
+INFO  00:45:11,536 - =====================================================================
+INFO  00:45:11,539 - report ime: main na liniji 9
+INFO  00:45:11,539 - report: 0 na liniji 9
+INFO  00:45:11,539 - report 2: 0 na liniji 1
+INFO  00:45:11,539 - =====================================================================
+INFO  00:45:11,540 - Parsiranje uspesno zavrseno!

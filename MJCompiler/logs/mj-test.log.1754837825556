@@ -1,0 +1,87 @@
+INFO  16:56:52,418 - Compiling source file: D:\Java\workspace\MJCompiler\test\program.mj
+INFO  16:56:52,466 - #2 program
+INFO  16:56:52,466 - #43 Vlada
+INFO  16:56:52,466 - #5 const
+INFO  16:56:52,467 - #43 int
+INFO  16:56:52,467 - #43 pi
+INFO  16:56:52,467 - #7 =
+INFO  16:56:52,467 - #44 3
+INFO  16:56:52,467 - #6 ;
+INFO  16:56:52,468 - #43 char
+INFO  16:56:52,468 - #43 carr
+INFO  16:56:52,468 - #23 [
+INFO  16:56:52,468 - #24 ]
+INFO  16:56:52,468 - #6 ;
+INFO  16:56:52,468 - #3 {
+INFO  16:56:52,469 - #9 void
+INFO  16:56:52,469 - #43 main
+INFO  16:56:52,469 - #21 (
+INFO  16:56:52,469 - #22 )
+INFO  16:56:52,469 - #3 {
+INFO  16:56:52,469 - #43 a
+INFO  16:56:52,470 - #40 ++
+INFO  16:56:52,470 - #6 ;
+INFO  16:56:52,470 - #4 }
+INFO  16:56:52,470 - #4 }
+INFO  16:56:52,471 - Program(
+  ProgramName(
+   Vlada
+  ) [ProgramName]
+  ConVarDecList_var(
+    ConVarDecList_con(
+      ConVarDecList_e(
+      ) [ConVarDecList_e]
+      ConDecList(
+        Type_ident(
+         int
+        ) [Type_ident]
+        ConDecl(
+         pi
+          Constant_num(
+           3
+          ) [Constant_num]
+        ) [ConDecl]
+        ConDeclMore_e(
+        ) [ConDeclMore_e]
+      ) [ConDecList]
+    ) [ConVarDecList_con]
+    VarDecl(
+      Type_ident(
+       char
+      ) [Type_ident]
+      VarDecVar_array(
+       carr
+      ) [VarDecVar_array]
+      VarDeclMore_e(
+      ) [VarDeclMore_e]
+    ) [VarDecl]
+  ) [ConVarDecList_var]
+  MethodDeclList_m(
+    MethodDecl(
+      MethodSignature_void(
+       main
+        FormPars_e(
+        ) [FormPars_e]
+      ) [MethodSignature_void]
+      VarDeclList_e(
+      ) [VarDeclList_e]
+      Statements_s(
+        Statement_designator(
+          DesignatorStatement_inc(
+            Designator_ident(
+             a
+            ) [Designator_ident]
+          ) [DesignatorStatement_inc]
+        ) [Statement_designator]
+        Statements_e(
+        ) [Statements_e]
+      ) [Statements_s]
+    ) [MethodDecl]
+    MethodDeclList_e(
+    ) [MethodDeclList_e]
+  ) [MethodDeclList_m]
+) [Program]
+INFO  16:56:52,472 - =====================================================================
+INFO  16:56:52,477 - Hello program na liniji 1
+INFO  16:56:52,477 - =====================================================================
+INFO  16:56:52,477 - Parsiranje uspesno zavrseno!

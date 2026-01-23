@@ -1,0 +1,217 @@
+INFO  12:28:28,720 - Compiling source file: D:\Java\workspace\MJCompiler\test\program.mj
+INFO  12:28:28,741 - #2 program
+INFO  12:28:28,742 - #43 Vlada
+INFO  12:28:28,742 - #3 {
+INFO  12:28:28,742 - #9 void
+INFO  12:28:28,742 - #43 main
+INFO  12:28:28,742 - #21 (
+INFO  12:28:28,743 - #22 )
+INFO  12:28:28,743 - #43 int
+INFO  12:28:28,743 - #43 i
+INFO  12:28:28,744 - #6 ;
+INFO  12:28:28,744 - #3 {
+INFO  12:28:28,745 - #43 i
+INFO  12:28:28,746 - #7 =
+INFO  12:28:28,746 - #44 3
+INFO  12:28:28,746 - #6 ;
+INFO  12:28:28,747 - #10 if
+INFO  12:28:28,747 - #21 (
+INFO  12:28:28,747 - #43 i
+INFO  12:28:28,747 - #32 ==
+INFO  12:28:28,747 - #44 2
+INFO  12:28:28,748 - #39 ||
+INFO  12:28:28,748 - #43 i
+INFO  12:28:28,748 - #37 <=
+INFO  12:28:28,749 - #44 2
+INFO  12:28:28,749 - #22 )
+INFO  12:28:28,750 - #3 {
+INFO  12:28:28,750 - #17 print
+INFO  12:28:28,750 - #21 (
+INFO  12:28:28,750 - #44 1
+INFO  12:28:28,750 - #22 )
+INFO  12:28:28,750 - #6 ;
+INFO  12:28:28,750 - #4 }
+INFO  12:28:28,750 - #11 else
+INFO  12:28:28,751 - #3 {
+INFO  12:28:28,752 - #17 print
+INFO  12:28:28,752 - #21 (
+INFO  12:28:28,753 - #44 2
+INFO  12:28:28,753 - #22 )
+INFO  12:28:28,753 - #6 ;
+INFO  12:28:28,753 - #4 }
+INFO  12:28:28,753 - #4 }
+INFO  12:28:28,753 - #4 }
+INFO  12:28:28,754 - Program(
+  ProgramName(
+   Vlada
+  ) [ProgramName]
+  ConVarDecList_e(
+  ) [ConVarDecList_e]
+  MethodDeclList_m(
+    MethodDecl(
+      MethodInfo_void(
+       main
+      ) [MethodInfo_void]
+      FormPars_e(
+      ) [FormPars_e]
+      VarDeclList_v(
+        VarDeclList_e(
+        ) [VarDeclList_e]
+        VarDecl(
+          Type(
+           int
+          ) [Type]
+          VarDecVar_ident(
+           i
+          ) [VarDecVar_ident]
+          VarDeclMore_e(
+          ) [VarDeclMore_e]
+        ) [VarDecl]
+      ) [VarDeclList_v]
+      StatementMore_list(
+        StatementMore_list(
+          StatementMore_e(
+          ) [StatementMore_e]
+          StatementNonTerm_single(
+            Statement_designator(
+              DesignatorStatement_assign(
+                Designator_ident(
+                 i
+                ) [Designator_ident]
+                Assignop(
+                ) [Assignop]
+                Expr_term(
+                  Term_factor(
+                    Factor_plus(
+                      FactorSub_number(
+                       3
+                      ) [FactorSub_number]
+                    ) [Factor_plus]
+                  ) [Term_factor]
+                ) [Expr_term]
+              ) [DesignatorStatement_assign]
+            ) [Statement_designator]
+          ) [StatementNonTerm_single]
+        ) [StatementMore_list]
+        StatementNonTerm_single(
+          Statement_if_else(
+            Condition(
+              CondTermList_or(
+                CondTermList_term(
+                  CondTerm(
+                    CondFactList_fact(
+                      CondFact_relop(
+                        Expr_term(
+                          Term_factor(
+                            Factor_plus(
+                              FactorSub_designator(
+                                Designator_ident(
+                                 i
+                                ) [Designator_ident]
+                              ) [FactorSub_designator]
+                            ) [Factor_plus]
+                          ) [Term_factor]
+                        ) [Expr_term]
+                        Relop_eq(
+                        ) [Relop_eq]
+                        Expr_term(
+                          Term_factor(
+                            Factor_plus(
+                              FactorSub_number(
+                               2
+                              ) [FactorSub_number]
+                            ) [Factor_plus]
+                          ) [Term_factor]
+                        ) [Expr_term]
+                      ) [CondFact_relop]
+                    ) [CondFactList_fact]
+                  ) [CondTerm]
+                ) [CondTermList_term]
+                CondTerm(
+                  CondFactList_fact(
+                    CondFact_relop(
+                      Expr_term(
+                        Term_factor(
+                          Factor_plus(
+                            FactorSub_designator(
+                              Designator_ident(
+                               i
+                              ) [Designator_ident]
+                            ) [FactorSub_designator]
+                          ) [Factor_plus]
+                        ) [Term_factor]
+                      ) [Expr_term]
+                      Relop_lte(
+                      ) [Relop_lte]
+                      Expr_term(
+                        Term_factor(
+                          Factor_plus(
+                            FactorSub_number(
+                             2
+                            ) [FactorSub_number]
+                          ) [Factor_plus]
+                        ) [Term_factor]
+                      ) [Expr_term]
+                    ) [CondFact_relop]
+                  ) [CondFactList_fact]
+                ) [CondTerm]
+              ) [CondTermList_or]
+            ) [Condition]
+            StatementNonTerm_multiple(
+              Statements(
+                StatementMore_list(
+                  StatementMore_e(
+                  ) [StatementMore_e]
+                  StatementNonTerm_single(
+                    Statement_print(
+                      Expr_term(
+                        Term_factor(
+                          Factor_plus(
+                            FactorSub_number(
+                             1
+                            ) [FactorSub_number]
+                          ) [Factor_plus]
+                        ) [Term_factor]
+                      ) [Expr_term]
+                    ) [Statement_print]
+                  ) [StatementNonTerm_single]
+                ) [StatementMore_list]
+              ) [Statements]
+            ) [StatementNonTerm_multiple]
+            Else(
+            ) [Else]
+            StatementNonTerm_multiple(
+              Statements(
+                StatementMore_list(
+                  StatementMore_e(
+                  ) [StatementMore_e]
+                  StatementNonTerm_single(
+                    Statement_print(
+                      Expr_term(
+                        Term_factor(
+                          Factor_plus(
+                            FactorSub_number(
+                             2
+                            ) [FactorSub_number]
+                          ) [Factor_plus]
+                        ) [Term_factor]
+                      ) [Expr_term]
+                    ) [Statement_print]
+                  ) [StatementNonTerm_single]
+                ) [StatementMore_list]
+              ) [Statements]
+            ) [StatementNonTerm_multiple]
+          ) [Statement_if_else]
+        ) [StatementNonTerm_single]
+      ) [StatementMore_list]
+    ) [MethodDecl]
+    MethodDeclList_e(
+    ) [MethodDeclList_e]
+  ) [MethodDeclList_m]
+) [Program]
+INFO  12:28:28,755 - =====================================================================
+INFO  12:28:28,760 - Pristup lokalnoj promenljivoj i - rs.etf.pp1.symboltable.concepts.Obj@1372ed45 na liniji 7
+INFO  12:28:28,760 - Pristup lokalnoj promenljivoj i - rs.etf.pp1.symboltable.concepts.Obj@1372ed45 na liniji 9
+INFO  12:28:28,760 - Pristup lokalnoj promenljivoj i - rs.etf.pp1.symboltable.concepts.Obj@1372ed45 na liniji 9
+INFO  12:28:28,760 - =====================================================================
+INFO  12:28:28,763 - Generisanje uspesno zavrseno!

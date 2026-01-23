@@ -1,0 +1,53 @@
+<div class="modal-overlay" *ngIf="show" (click)="close()">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3 class="modal-title">Create New Project</h3>
+      <button class="modal-close" (click)="close()">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+    
+    <form class="modal-body" (ngSubmit)="submit()" #createForm="ngForm">
+      <div class="form-group">
+        <label class="form-label">Project Name *</label>
+        <input type="text" class="form-input" [(ngModel)]="createProjectForm.name" name="name" placeholder="Enter project name" required>
+      </div>
+      
+      <div class="form-group">
+        <label class="form-label">Description</label>
+        <textarea class="form-input" [(ngModel)]="createProjectForm.description" name="description" placeholder="Enter project description" rows="3"></textarea>
+      </div>
+      
+      <div class="form-group">
+        <label class="form-label">Client</label>
+        <input type="text" class="form-input" [(ngModel)]="createProjectForm.client" name="client" placeholder="Enter client name (optional)">
+      </div>
+      
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Start Date *</label>
+          <input type="date" class="form-input" [(ngModel)]="createProjectForm.start_date" name="start_date" placeholder="DD/MM/YYYY" required>
+        </div>
+        
+        <div class="form-group">
+          <label class="form-label">End Date *</label>
+          <input type="date" class="form-input" [(ngModel)]="createProjectForm.end_date" name="end_date" placeholder="DD/MM/YYYY" required>
+        </div>
+      </div>
+      
+      <div *ngIf="createProjectError" class="form-error">
+        {{ createProjectError }}
+      </div>
+      
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" (click)="close()">Cancel</button>
+        <button type="submit" class="btn btn-primary" [disabled]="!createForm.valid || createProjectLoading">
+          <span *ngIf="createProjectLoading" class="spinner"></span>
+          Create Project
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+

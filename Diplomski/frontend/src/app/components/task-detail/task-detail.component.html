@@ -1,0 +1,449 @@
+<div class="task-detail-container" *ngIf="task">
+
+  <!-- Task Header -->
+  <div class="section-header">
+    <div class="header-content">
+      <div>
+        <h1 class="task-title">{{ task.title }}</h1>
+        <p class="task-subtitle">ID: {{ task.display_number }}</p>
+      </div>
+    </div>
+
+    <div class="header-actions">
+      <button class="btn btn-secondary" (click)="goBack()">
+        <i class="fas fa-arrow-left"></i>
+        Back
+      </button>
+    </div>
+
+  </div>
+
+  <!-- Task Details Card -->
+  <div class="task-details-card">
+    <div class="task-details-header">
+      <h2 class="card-title">Task Details</h2>
+      <div class="header-actions">
+        <button *ngIf="isUserAssignedToTask() && currentUser" class="btn btn-danger" (click)="abandonTask()" [disabled]="abandoningTask">
+          <span *ngIf="abandoningTask" class="spinner"></span>
+          <i *ngIf="!abandoningTask" class="fas fa-user-times"></i>
+          {{ abandoningTask ? 'Abandoning...' : 'Abandon Task' }}
+        </button>
+        <button *ngIf="!hasAssignees() && currentUser" class="btn btn-primary" (click)="takeTask()" [disabled]="takingTask">
+          <span *ngIf="takingTask" class="spinner"></span>
+          <i *ngIf="!takingTask" class="fas fa-hand-paper"></i>
+          {{ takingTask ? 'Claiming...' : 'Claim Task' }}
+        </button>
+        <button *ngIf="canEditTask()" class="btn btn-outline" (click)="editTaskDetails()">
+          <i class="fas fa-edit"></i>
+          Edit Task
+        </button>
+      </div>
+    </div>
+    
+    <div class="task-details-body">
+      <div class="task-details-grid">
+        <div class="detail-column">
+          <div class="detail-row">
+            <label class="detail-label">Created by</label>
+            <span class="detail-value">{{ getUserDisplayName(task.created_by) }}</span>
+          </div>
+          <div class="detail-row">
+            <label class="detail-label">Created</label>
+            <span class="detail-value">{{ formatDate(task.created_at) }}</span>
+          </div>
+          <div class="detail-row">
+            <label class="detail-label">Type</label>
+            <span class="detail-value task-type" [class]="getTypeClass(task.type)">
+              {{ capitalizeFirstLetter(task.type) }}
+            </span>
+          </div>
+          <div class="detail-row">
+            <label class="detail-label">Status</label>
+            <span class="detail-value">{{ getStatusDisplayName(task.status) }}</span>
+          </div>
+        </div>
+        <div class="detail-column">
+          <div class="detail-row">
+            <label class="detail-label">Project</label>
+            <span class="detail-value" *ngIf="task.project_id">{{ getProjectName(task.project_id) }}</span>
+            <span class="detail-value" *ngIf="!task.project_id">General Tasks</span>
+          </div>
+          <div class="detail-row" *ngIf="task.due_date">
+            <label class="detail-label">Due Date</label>
+            <span class="detail-value">{{ formatDate(task.due_date) }}</span>
+          </div>
+          <div class="detail-row">
+            <label class="detail-label">Priority</label>
+            <span class="detail-value task-priority" [class]="getPriorityClass(task.priority)">
+              {{ getPriorityDisplayName(task.priority) }}
+            </span>
+          </div>
+          <div class="detail-row">
+            <label class="detail-label">Assigned to</label>
+            <div class="detail-value" *ngIf="task.assigned_to && task.assigned_to.length > 0">
+              <div class="assignees-inline">
+                <div *ngFor="let assignee of task.assigned_to" class="assignee-avatar">
+                  <img *ngIf="assignee.avatar_url" [src]="assignee.avatar_url" alt="Avatar" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;">
+                  <span *ngIf="!assignee.avatar_url">{{ getUserInitials(assignee) }}</span>
+                </div>
+              </div>
+            </div>
+            <div class="detail-value" *ngIf="!task.assigned_to || task.assigned_to.length === 0">No assignees</div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Task Description -->
+      <div class="task-description-section">
+        <h3 class="section-title">Description</h3>
+        <div class="detail-value" [innerHTML]="getFormattedDescription()" (click)="onDescriptionClick($event)"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Task Content -->
+  <div class="task-content">
+    <!-- Main Task Info -->
+    <div class="task-main">
+
+      <!-- Comments Section -->
+      <div class="task-section">
+        <div class="comments-container">
+          <!-- Add Comment -->
+           
+        <h3 class="section-title">Discussion</h3>
+
+
+        <!-- Comments List -->
+        <div class="comments-list">
+          <div *ngFor="let comment of task.comments" class="comment-item">
+            <div class="comment-avatar">
+              <img *ngIf="comment.user_id && comment.user_id.avatar_url" [src]="comment.user_id.avatar_url" alt="Avatar" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;">
+              <span *ngIf="!comment.user_id || !comment.user_id.avatar_url">{{ getUserInitials(comment.user_id) }}</span>
+            </div>
+            <div class="comment-content">
+              <div class="comment-header">
+                <div class="comment-header-left">
+                  <span class="comment-author">{{ getUserDisplayName(comment.user_id) }}</span>
+                  <span class="comment-date">{{ formatDate(comment.created_at) }}</span>
+                  <span *ngIf="comment.is_edited" class="comment-edited">(edited)</span>
+                </div>
+                <div class="comment-header-right" *ngIf="canEditComment(comment)">
+                  <div class="comment-dropdown">
+                    <button 
+                      class="comment-dropdown-toggle" 
+                      (click)="toggleCommentDropdown(comment._id); $event.stopPropagation()"
+                      type="button">
+                      <i class="fas fa-ellipsis-v"></i>
+                    </button>
+                    <div 
+                      class="comment-dropdown-menu" 
+                      *ngIf="showCommentDropdown[comment._id]"
+                      (click)="$event.stopPropagation()">
+                      <button 
+                        class="comment-dropdown-item" 
+                        (click)="editComment(comment); closeCommentDropdown(comment._id)"
+                        type="button">
+                        <i class="fas fa-edit"></i>
+                        Edit
+                      </button>
+                      <button 
+                        class="comment-dropdown-item comment-dropdown-item-danger" 
+                        (click)="deleteComment(comment); closeCommentDropdown(comment._id)"
+                        type="button">
+                        <i class="fas fa-trash"></i>
+                        Delete
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <!-- Comment Text or Edit Form -->
+              <div *ngIf="editingComment?._id !== comment._id" class="comment-text" [innerHTML]="getFormattedComment(comment.text)" (click)="onCommentClick($event)"></div>
+              
+              <!-- Edit Comment Form -->
+              <div *ngIf="editingComment?._id === comment._id" class="comment-edit-form">
+                <textarea 
+                  class="comment-edit-input" 
+                  [(ngModel)]="editingCommentText"
+                  rows="3"
+                  placeholder="Edit your comment..."></textarea>
+                <div class="comment-edit-actions">
+                  <button class="btn btn-primary btn-sm" (click)="saveCommentEdit()">
+                    Save
+                  </button>
+                  <button class="btn btn-secondary btn-sm" (click)="cancelCommentEdit()">
+                    Cancel
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+          <div class="add-comment">
+            <div class="comment-input-container">
+              <div class="comment-textarea-wrapper">
+                <textarea 
+                  class="comment-input" 
+                  [(ngModel)]="newComment"
+                  placeholder="Add a comment... (use @ to mention someone)"
+                  (keydown)="onCommentKeydown($event)"
+                  (input)="onCommentInput($event)"
+                  rows="3"></textarea>
+                
+                <!-- Mention Dropdown -->
+                <div class="mention-dropdown" *ngIf="showMentionDropdown">
+                  <div class="mention-dropdown-content">
+                    <div 
+                      *ngFor="let user of filteredMentionUsers" 
+                      class="mention-option"
+                      (click)="selectMention(user, $event)">
+                      <div class="mention-avatar">
+                        <img *ngIf="user.avatar_url" [src]="user.avatar_url" alt="Avatar" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;">
+                        <span *ngIf="!user.avatar_url">{{ getUserInitials(user) }}</span>
+                      </div>
+                      <div class="mention-info">
+                        <div class="mention-name">{{ getUserDisplayName(user) }}</div>
+                        <div class="mention-username">@{{ user.username }}</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              
+              <div class="comment-actions">
+                <button 
+                  class="btn btn-primary" 
+                  (click)="addComment()"
+                  [disabled]="!newComment.trim() || addingComment">
+                  <span *ngIf="addingComment" class="spinner"></span>
+                  {{ addingComment ? 'Adding...' : 'Comment' }}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Task Sidebar -->
+    <div class="task-sidebar">
+      <!-- Assignees -->
+      <div class="task-section">
+        <h3 class="section-title">Assign People</h3>
+        <div class="assignees-container">
+          <div class="assignees-list">
+            <div *ngFor="let assignee of task.assigned_to" class="assignee-item">
+              <div class="assignee-avatar">
+                <img *ngIf="assignee.avatar_url" [src]="assignee.avatar_url" alt="Avatar" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;">
+                <span *ngIf="!assignee.avatar_url">{{ getUserInitials(assignee) }}</span>
+              </div>
+              <span class="assignee-name">{{ getUserDisplayName(assignee) }}</span>
+              <button 
+                *ngIf="canEditTask()" 
+                class="btn btn-text btn-sm btn-danger"
+                (click)="removeAssignee(assignee)">
+                <i class="fas fa-times"></i>
+              </button>
+            </div>
+          </div>
+          
+          <!-- Add Assignee -->
+          <div class="add-assignee" *ngIf="canEditTask()">
+            <div class="assign-dropdown">
+              <div class="assign-search-container">
+                <input 
+                  type="text" 
+                  class="form-input assign-search" 
+                  [(ngModel)]="assigneeSearchTerm"
+                  placeholder="Assign people..."
+                  (click)="toggleAssigneeDropdown()"
+                  (blur)="onAssigneeSearchBlur()"
+                  (input)="filterAssigneeOptions()">
+                <i class="fas fa-chevron-down assign-dropdown-icon" (click)="toggleAssigneeDropdown()"></i>
+              </div>
+              
+              <div class="assign-dropdown-content" *ngIf="showAssigneeDropdown" (mousedown)="$event.preventDefault()" (click)="$event.stopPropagation()">
+                <div class="assign-section">
+                  <div class="assign-section-header">Users</div>
+                  <div class="assign-options">
+                    <div class="assign-option" 
+                         *ngFor="let user of filteredUsers" 
+                         (click)="addAssignee(user)"
+                         [class.disabled]="isUserAssigned(user._id)">
+                      <input 
+                        type="checkbox" 
+                        class="assign-checkbox"
+                        [checked]="isUserAssigned(user._id)"
+                        (change)="addAssignee(user)"
+                        [disabled]="isUserAssigned(user._id)">
+                      <label class="assign-label">
+                        <span class="assignee-name">{{ getUserDisplayName(user) }}</span>
+                      </label>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Loading State -->
+<div *ngIf="loading" class="loading-container">
+  <div class="spinner"></div>
+  <p>Loading task...</p>
+</div>
+
+<!-- Error State -->
+<div *ngIf="error && !loading" class="error-container">
+  <div class="alert alert-error">
+    <i class="fas fa-exclamation-triangle mr-2"></i>
+    {{ error }}
+  </div>
+  <button class="btn btn-primary" (click)="goBack()">
+    Go Back
+  </button>
+</div>
+
+<!-- Confirmation Dialog Modal -->
+<div class="modal-overlay" *ngIf="showConfirmDialog" (click)="closeConfirmDialog()">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3 class="modal-title">{{ customMessageSuccess || customMessageError ? 'Message' : 'Confirm Action' }}</h3>
+      <button class="modal-close" (click)="closeConfirmDialog()">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+    
+    <div class="modal-body">
+      <p class="confirm-message" style="white-space: pre-line;">{{ confirmMessage }}</p>
+
+
+      <div *ngIf="customMessageSuccess && !confirmMessage" class="alert alert-success">
+        {{ customMessageSuccess }}
+      </div>
+      <div *ngIf="customMessageError && !confirmMessage" class="alert alert-error">
+        {{ customMessageError }}
+      </div>
+      <div class="modal-actions" *ngIf="confirmMessage">
+        <button type="button" class="btn btn-secondary" (click)="closeConfirmDialog()">
+          Cancel
+        </button>
+        <button type="button" class="btn btn-primary" (click)="confirmAction()">
+          Confirm
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Edit Description Modal -->
+<div class="modal-overlay" *ngIf="showEditDescriptionModal" (click)="closeEditDescriptionModal()">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3 class="modal-title">Edit Description</h3>
+      <button class="modal-close" (click)="closeEditDescriptionModal()">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+    
+    <div class="modal-body">
+      <div class="form-group">
+        <textarea 
+          class="form-input" 
+          [(ngModel)]="editingDescription"
+          rows="8"
+          placeholder="Enter task description..."></textarea>
+      </div>
+      
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" (click)="closeEditDescriptionModal()">
+          Cancel
+        </button>
+        <button 
+          type="button" 
+          class="btn btn-primary" 
+          (click)="saveDescription()"
+          [disabled]="savingDescription">
+          <span *ngIf="savingDescription" class="spinner"></span>
+          Save Description
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Edit Task Details Modal -->
+<div class="modal-overlay" *ngIf="showEditTaskDetailsModal" (click)="closeEditTaskDetailsModal()">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3 class="modal-title">Edit Task Details</h3>
+      <button class="modal-close" (click)="closeEditTaskDetailsModal()">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+    
+    <div class="modal-body">
+      <!-- Description -->
+      <div class="form-group">
+        <label class="form-label">Description</label>
+        <textarea 
+          class="form-input" 
+          [(ngModel)]="editingTaskDetails.description"
+          rows="6"
+          placeholder="Enter task description..."></textarea>
+      </div>
+      
+      <!-- Status -->
+      <div class="form-group">
+        <label class="form-label">Status</label>
+        <select class="form-input" [(ngModel)]="editingTaskDetails.status">
+          <option value="todo">To Do</option>
+          <option value="in-progress">In Progress</option>
+          <option value="review">Review</option>
+          <option value="done">Done</option>
+          <option value="blocked">Blocked</option>
+        </select>
+      </div>
+      
+      <!-- Priority -->
+      <div class="form-group">
+        <label class="form-label">Priority</label>
+        <select class="form-input" [(ngModel)]="editingTaskDetails.priority">
+          <option value="low">Low</option>
+          <option value="medium">Medium</option>
+          <option value="high">High</option>
+          <option value="urgent">Urgent</option>
+        </select>
+      </div>
+      
+      <!-- Due Date -->
+      <div class="form-group">
+        <label class="form-label">Due Date</label>
+        <input 
+          type="date" 
+          class="form-input" 
+          [(ngModel)]="editingTaskDetails.due_date">
+      </div>
+      
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" (click)="closeEditTaskDetailsModal()">
+          Cancel
+        </button>
+        <button 
+          type="button" 
+          class="btn btn-primary" 
+          (click)="saveTaskDetails()"
+          [disabled]="savingTaskDetails">
+          <span *ngIf="savingTaskDetails" class="spinner"></span>
+          Save Changes
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

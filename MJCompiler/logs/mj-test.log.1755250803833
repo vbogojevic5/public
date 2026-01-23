@@ -1,0 +1,141 @@
+INFO  11:39:42,509 - Compiling source file: C:\Users\PC\eclipse-workspace\MJCompiler\test\program.mj
+INFO  11:39:42,548 - #2 program
+INFO  11:39:42,548 - #43 Vlada
+INFO  11:39:42,548 - #5 const
+INFO  11:39:42,551 - #43 int
+INFO  11:39:42,551 - #43 pi
+INFO  11:39:42,552 - #7 =
+INFO  11:39:42,552 - #44 3
+INFO  11:39:42,552 - #6 ;
+INFO  11:39:42,553 - #43 int
+INFO  11:39:42,554 - #43 x
+INFO  11:39:42,554 - #8 ,
+INFO  11:39:42,554 - #43 y
+INFO  11:39:42,554 - #23 [
+INFO  11:39:42,554 - #24 ]
+INFO  11:39:42,554 - #6 ;
+INFO  11:39:42,555 - #3 {
+INFO  11:39:42,557 - #9 void
+INFO  11:39:42,557 - #43 main
+INFO  11:39:42,557 - #21 (
+INFO  11:39:42,557 - #22 )
+INFO  11:39:42,557 - #43 int
+INFO  11:39:42,558 - #43 a
+INFO  11:39:42,559 - #8 ,
+INFO  11:39:42,559 - #43 b
+INFO  11:39:42,559 - #6 ;
+INFO  11:39:42,559 - #43 char
+INFO  11:39:42,559 - #43 c
+INFO  11:39:42,559 - #23 [
+INFO  11:39:42,559 - #24 ]
+INFO  11:39:42,559 - #6 ;
+INFO  11:39:42,559 - #3 {
+INFO  11:39:42,559 - #17 print
+INFO  11:39:42,560 - #21 (
+INFO  11:39:42,560 - #44 1
+INFO  11:39:42,560 - #22 )
+INFO  11:39:42,560 - #6 ;
+INFO  11:39:42,561 - #4 }
+INFO  11:39:42,561 - #4 }
+INFO  11:39:42,565 - Program(
+  ProgramName(
+   Vlada
+  ) [ProgramName]
+  ConVarDecList_var(
+    ConVarDecList_con(
+      ConVarDecList_e(
+      ) [ConVarDecList_e]
+      ConDecList(
+        Type(
+         int
+        ) [Type]
+        ConDecl(
+         pi
+          Constant_num(
+           3
+          ) [Constant_num]
+        ) [ConDecl]
+        ConDeclMore_e(
+        ) [ConDeclMore_e]
+      ) [ConDecList]
+    ) [ConVarDecList_con]
+    VarDecl(
+      Type(
+       int
+      ) [Type]
+      VarDecVar_ident(
+       x
+      ) [VarDecVar_ident]
+      VarDeclMore_comma(
+        VarDecVar_array(
+         y
+        ) [VarDecVar_array]
+        VarDeclMore_e(
+        ) [VarDeclMore_e]
+      ) [VarDeclMore_comma]
+    ) [VarDecl]
+  ) [ConVarDecList_var]
+  MethodDeclList_m(
+    MethodDecl(
+      MethodInfo_void(
+       main
+      ) [MethodInfo_void]
+      FormPars_e(
+      ) [FormPars_e]
+      VarDeclList_v(
+        VarDeclList_v(
+          VarDeclList_e(
+          ) [VarDeclList_e]
+          VarDecl(
+            Type(
+             int
+            ) [Type]
+            VarDecVar_ident(
+             a
+            ) [VarDecVar_ident]
+            VarDeclMore_comma(
+              VarDecVar_ident(
+               b
+              ) [VarDecVar_ident]
+              VarDeclMore_e(
+              ) [VarDeclMore_e]
+            ) [VarDeclMore_comma]
+          ) [VarDecl]
+        ) [VarDeclList_v]
+        VarDecl(
+          Type(
+           char
+          ) [Type]
+          VarDecVar_array(
+           c
+          ) [VarDecVar_array]
+          VarDeclMore_e(
+          ) [VarDeclMore_e]
+        ) [VarDecl]
+      ) [VarDeclList_v]
+      StatementMore_list(
+        StatementMore_e(
+        ) [StatementMore_e]
+        StatementNonTerm_single(
+          Statement_print(
+            Expr_term(
+              Term_factor(
+                Factor_plus(
+                  FactorSub_number(
+                   1
+                  ) [FactorSub_number]
+                ) [Factor_plus]
+              ) [Term_factor]
+            ) [Expr_term]
+          ) [Statement_print]
+        ) [StatementNonTerm_single]
+      ) [StatementMore_list]
+    ) [MethodDecl]
+    MethodDeclList_e(
+    ) [MethodDeclList_e]
+  ) [MethodDeclList_m]
+) [Program]
+INFO  11:39:42,566 - =====================================================================
+INFO  11:39:42,572 - Pristup konstanti: pi - pi na liniji 3
+INFO  11:39:42,572 - =====================================================================
+INFO  11:39:42,576 - Generisanje uspesno zavrseno!

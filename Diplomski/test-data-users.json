@@ -1,0 +1,29 @@
+[
+  {
+    "first_name": "John",
+    "last_name": "Admin",
+    "username": "admin",
+    "email": "admin@face2face.com",
+    "password": "admin123",
+    "type": "system_admin",
+    "date_of_birth": "1985-01-15T00:00:00.000Z",
+    "start_date": "2024-01-01T00:00:00.000Z",
+    "phone_number": "+0123456789",
+    "position": "System Administrator",
+    "is_active": true,
+    "registration_status": "approved",
+    "organizations": [],
+    "settings": {
+      "theme": "light",
+      "notifications": {
+        "email": true,
+        "push": true,
+        "task_assignments": true,
+        "project_updates": true,
+        "mentions": true
+      },
+      "last_accessed_organizations": []
+    },
+    "tokens": []
+  }
+]

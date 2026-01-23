@@ -1,0 +1,168 @@
+INFO  14:05:58,687 - Compiling source file: D:\Java\workspace\MJCompiler\test\program.mj
+INFO  14:05:58,708 - #2 program
+INFO  14:05:58,708 - #43 Test
+INFO  14:05:58,708 - #43 set
+INFO  14:05:58,709 - #43 s
+INFO  14:05:58,709 - #6 ;
+INFO  14:05:58,710 - #3 {
+INFO  14:05:58,710 - #9 void
+INFO  14:05:58,710 - #43 main
+INFO  14:05:58,710 - #21 (
+INFO  14:05:58,710 - #22 )
+INFO  14:05:58,711 - #3 {
+INFO  14:05:58,711 - #43 s
+INFO  14:05:58,711 - #7 =
+INFO  14:05:58,711 - #18 new
+INFO  14:05:58,712 - #43 set
+INFO  14:05:58,712 - #23 [
+INFO  14:05:58,712 - #44 5
+INFO  14:05:58,712 - #24 ]
+INFO  14:05:58,712 - #6 ;
+INFO  14:05:58,713 - #43 add
+INFO  14:05:58,713 - #21 (
+INFO  14:05:58,713 - #43 s
+INFO  14:05:58,714 - #8 ,
+INFO  14:05:58,715 - #44 5
+INFO  14:05:58,715 - #22 )
+INFO  14:05:58,715 - #6 ;
+INFO  14:05:58,715 - #17 print
+INFO  14:05:58,716 - #21 (
+INFO  14:05:58,716 - #43 s
+INFO  14:05:58,716 - #22 )
+INFO  14:05:58,716 - #6 ;
+INFO  14:05:58,716 - #4 }
+INFO  14:05:58,716 - #4 }
+INFO  14:05:58,717 - Program(
+  ProgramName(
+   Test
+  ) [ProgramName]
+  ConVarDecList_var(
+    ConVarDecList_e(
+    ) [ConVarDecList_e]
+    VarDecl(
+      Type(
+       set
+      ) [Type]
+      VarDecVar_ident(
+       s
+      ) [VarDecVar_ident]
+      VarDeclMore_e(
+      ) [VarDeclMore_e]
+    ) [VarDecl]
+  ) [ConVarDecList_var]
+  MethodDeclList_m(
+    MethodDecl(
+      MethodInfo_void(
+       main
+      ) [MethodInfo_void]
+      FormPars_e(
+      ) [FormPars_e]
+      VarDeclList_e(
+      ) [VarDeclList_e]
+      StatementMore_list(
+        StatementMore_list(
+          StatementMore_list(
+            StatementMore_e(
+            ) [StatementMore_e]
+            StatementNonTerm_single(
+              Statement_designator(
+                DesignatorStatement_assign(
+                  Designator_ident(
+                   s
+                  ) [Designator_ident]
+                  Assignop(
+                  ) [Assignop]
+                  Expr_term(
+                    Term_factor(
+                      Factor_plus(
+                        FactorSub_new_array(
+                          Type(
+                           set
+                          ) [Type]
+                          Expr_term(
+                            Term_factor(
+                              Factor_plus(
+                                FactorSub_number(
+                                 5
+                                ) [FactorSub_number]
+                              ) [Factor_plus]
+                            ) [Term_factor]
+                          ) [Expr_term]
+                        ) [FactorSub_new_array]
+                      ) [Factor_plus]
+                    ) [Term_factor]
+                  ) [Expr_term]
+                ) [DesignatorStatement_assign]
+              ) [Statement_designator]
+            ) [StatementNonTerm_single]
+          ) [StatementMore_list]
+          StatementNonTerm_single(
+            Statement_designator(
+              DesignatorStatement_call(
+                Designator_ident(
+                 add
+                ) [Designator_ident]
+                ActPars_list(
+                  ActParsBegin(
+                  ) [ActParsBegin]
+                  ActPar(
+                    Expr_term(
+                      Term_factor(
+                        Factor_plus(
+                          FactorSub_designator(
+                            Designator_ident(
+                             s
+                            ) [Designator_ident]
+                          ) [FactorSub_designator]
+                        ) [Factor_plus]
+                      ) [Term_factor]
+                    ) [Expr_term]
+                  ) [ActPar]
+                  ActParsMore_comma(
+                    ActPar(
+                      Expr_term(
+                        Term_factor(
+                          Factor_plus(
+                            FactorSub_number(
+                             5
+                            ) [FactorSub_number]
+                          ) [Factor_plus]
+                        ) [Term_factor]
+                      ) [Expr_term]
+                    ) [ActPar]
+                    ActParsMore_e(
+                    ) [ActParsMore_e]
+                  ) [ActParsMore_comma]
+                ) [ActPars_list]
+              ) [DesignatorStatement_call]
+            ) [Statement_designator]
+          ) [StatementNonTerm_single]
+        ) [StatementMore_list]
+        StatementNonTerm_single(
+          Statement_print(
+            Expr_term(
+              Term_factor(
+                Factor_plus(
+                  FactorSub_designator(
+                    Designator_ident(
+                     s
+                    ) [Designator_ident]
+                  ) [FactorSub_designator]
+                ) [Factor_plus]
+              ) [Term_factor]
+            ) [Expr_term]
+          ) [Statement_print]
+        ) [StatementNonTerm_single]
+      ) [StatementMore_list]
+    ) [MethodDecl]
+    MethodDeclList_e(
+    ) [MethodDeclList_e]
+  ) [MethodDeclList_m]
+) [Program]
+INFO  14:05:58,718 - =====================================================================
+INFO  14:05:58,723 - Pristup globalnoj promenljivoj s - rs.etf.pp1.symboltable.concepts.Obj@3e77a1ed na liniji 7
+INFO  14:05:58,723 - Pristup globalnoj promenljivoj s - rs.etf.pp1.symboltable.concepts.Obj@3e77a1ed na liniji 8
+INFO  14:05:58,723 - Poziv funkcije add - 3 na liniji 8
+INFO  14:05:58,723 - Pristup globalnoj promenljivoj s - rs.etf.pp1.symboltable.concepts.Obj@3e77a1ed na liniji 9
+INFO  14:05:58,723 - =====================================================================
+INFO  14:05:58,727 - Generisanje uspesno zavrseno!

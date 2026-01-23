@@ -1,0 +1,218 @@
+INFO  16:59:55,472 - Compiling source file: D:\Java\workspace\MJCompiler\test\program.mj
+INFO  16:59:55,491 - #2 program
+INFO  16:59:55,491 - #43 Vlada
+INFO  16:59:55,491 - #5 const
+INFO  16:59:55,492 - #43 int
+INFO  16:59:55,492 - #43 pi
+INFO  16:59:55,492 - #7 =
+INFO  16:59:55,492 - #44 4
+INFO  16:59:55,492 - #6 ;
+INFO  16:59:55,492 - #5 const
+INFO  16:59:55,493 - #43 int
+INFO  16:59:55,493 - #43 g
+INFO  16:59:55,493 - #7 =
+INFO  16:59:55,493 - #44 33
+INFO  16:59:55,493 - #6 ;
+INFO  16:59:55,493 - #43 char
+INFO  16:59:55,493 - #43 x
+INFO  16:59:55,493 - #8 ,
+INFO  16:59:55,493 - #43 y
+INFO  16:59:55,493 - #23 [
+INFO  16:59:55,493 - #24 ]
+INFO  16:59:55,493 - #6 ;
+INFO  16:59:55,494 - #3 {
+INFO  16:59:55,494 - #9 void
+INFO  16:59:55,495 - #43 main
+INFO  16:59:55,495 - #21 (
+INFO  16:59:55,495 - #22 )
+INFO  16:59:55,495 - #43 int
+INFO  16:59:55,495 - #43 i
+INFO  16:59:55,495 - #6 ;
+INFO  16:59:55,495 - #3 {
+INFO  16:59:55,496 - #43 i
+INFO  16:59:55,496 - #7 =
+INFO  16:59:55,496 - #43 i
+INFO  16:59:55,496 - #29 *
+INFO  16:59:55,496 - #43 i
+INFO  16:59:55,496 - #29 *
+INFO  16:59:55,497 - #43 i
+INFO  16:59:55,497 - #6 ;
+INFO  16:59:55,497 - #4 }
+INFO  16:59:55,497 - #43 bool
+INFO  16:59:55,497 - #43 m
+INFO  16:59:55,498 - #21 (
+INFO  16:59:55,498 - #43 char
+INFO  16:59:55,498 - #43 a
+INFO  16:59:55,498 - #8 ,
+INFO  16:59:55,498 - #43 int
+INFO  16:59:55,498 - #43 c
+INFO  16:59:55,498 - #22 )
+INFO  16:59:55,498 - #3 {
+INFO  16:59:55,498 - #4 }
+INFO  16:59:55,498 - #4 }
+INFO  16:59:55,500 - Program(
+  ProgramName(
+   Vlada
+  ) [ProgramName]
+  ConVarDecList_var(
+    ConVarDecList_con(
+      ConVarDecList_con(
+        ConVarDecList_e(
+        ) [ConVarDecList_e]
+        ConDecList(
+          Type(
+           int
+          ) [Type]
+          ConDecl(
+           pi
+            Constant_num(
+             4
+            ) [Constant_num]
+          ) [ConDecl]
+          ConDeclMore_e(
+          ) [ConDeclMore_e]
+        ) [ConDecList]
+      ) [ConVarDecList_con]
+      ConDecList(
+        Type(
+         int
+        ) [Type]
+        ConDecl(
+         g
+          Constant_num(
+           33
+          ) [Constant_num]
+        ) [ConDecl]
+        ConDeclMore_e(
+        ) [ConDeclMore_e]
+      ) [ConDecList]
+    ) [ConVarDecList_con]
+    VarDecl(
+      Type(
+       char
+      ) [Type]
+      VarDecVar_ident(
+       x
+      ) [VarDecVar_ident]
+      VarDeclMore_comma(
+        VarDecVar_array(
+         y
+        ) [VarDecVar_array]
+        VarDeclMore_e(
+        ) [VarDeclMore_e]
+      ) [VarDeclMore_comma]
+    ) [VarDecl]
+  ) [ConVarDecList_var]
+  MethodDeclList_m(
+    MethodDecl(
+      MethodSignature_void(
+       main
+        FormPars_e(
+        ) [FormPars_e]
+      ) [MethodSignature_void]
+      VarDeclList_v(
+        VarDeclList_e(
+        ) [VarDeclList_e]
+        VarDecl(
+          Type(
+           int
+          ) [Type]
+          VarDecVar_ident(
+           i
+          ) [VarDecVar_ident]
+          VarDeclMore_e(
+          ) [VarDeclMore_e]
+        ) [VarDecl]
+      ) [VarDeclList_v]
+      Statements_s(
+        Statement_designator(
+          DesignatorStatement_assign(
+            Designator_ident(
+             i
+            ) [Designator_ident]
+            Assignop(
+            ) [Assignop]
+            Expr_term(
+              Term_mulop(
+                Term_mulop(
+                  Term_factor(
+                    Factor_plus(
+                      FactorSub_designator(
+                        Designator_ident(
+                         i
+                        ) [Designator_ident]
+                      ) [FactorSub_designator]
+                    ) [Factor_plus]
+                  ) [Term_factor]
+                  Mulop_mul(
+                  ) [Mulop_mul]
+                  Factor_plus(
+                    FactorSub_designator(
+                      Designator_ident(
+                       i
+                      ) [Designator_ident]
+                    ) [FactorSub_designator]
+                  ) [Factor_plus]
+                ) [Term_mulop]
+                Mulop_mul(
+                ) [Mulop_mul]
+                Factor_plus(
+                  FactorSub_designator(
+                    Designator_ident(
+                     i
+                    ) [Designator_ident]
+                  ) [FactorSub_designator]
+                ) [Factor_plus]
+              ) [Term_mulop]
+            ) [Expr_term]
+          ) [DesignatorStatement_assign]
+        ) [Statement_designator]
+        Statements_e(
+        ) [Statements_e]
+      ) [Statements_s]
+    ) [MethodDecl]
+    MethodDeclList_m(
+      MethodDecl(
+        MethodSignature_type(
+          Type(
+           bool
+          ) [Type]
+         m
+          FormPars_list(
+            FormPar_ident(
+              Type(
+               char
+              ) [Type]
+             a
+            ) [FormPar_ident]
+            FormParsMore_comma(
+              FormPar_ident(
+                Type(
+                 int
+                ) [Type]
+               c
+              ) [FormPar_ident]
+              FormParsMore_e(
+              ) [FormParsMore_e]
+            ) [FormParsMore_comma]
+          ) [FormPars_list]
+        ) [MethodSignature_type]
+        VarDeclList_e(
+        ) [VarDeclList_e]
+        Statements_e(
+        ) [Statements_e]
+      ) [MethodDecl]
+      MethodDeclList_e(
+      ) [MethodDeclList_e]
+    ) [MethodDeclList_m]
+  ) [MethodDeclList_m]
+) [Program]
+INFO  16:59:55,500 - =====================================================================
+INFO  16:59:55,504 - report ime: main na liniji 9
+INFO  16:59:55,504 - report: 0 na liniji 9
+ERROR 16:59:55,504 - Dvostruka definicija formalnog parametra: a na liniji 15
+ERROR 16:59:55,504 - Dvostruka definicija formalnog parametra: c na liniji 15
+INFO  16:59:55,504 - report ime: m na liniji 15
+INFO  16:59:55,504 - report 2: 0 na liniji 1
+INFO  16:59:55,504 - =====================================================================
+ERROR 16:59:55,505 - Parsiranje NIJE uspesno zavrseno!

@@ -1,0 +1,82 @@
+<div class="dashboard-container">
+  <!-- Pending Requests Header -->
+  <div class="section-header">
+    <div class="header-content">
+      <h1 class="section-title">Pending Requests</h1>
+      <p class="section-subtitle">Review and approve pending organization registrations</p>
+    </div>
+  </div>
+
+  <!-- Actions -->
+  <div class="widget mb-6">
+    <div class="widget-content">
+      <div class="flex justify-between items-center">
+        <div class="widget-subtitle">
+          {{ pendingRequests.length }} pending request(s) awaiting review
+        </div>
+        <button (click)="refreshPendingRequests()" class="btn btn-secondary">
+          <i class="fas fa-sync-alt"></i>
+          Refresh
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pending Requests Grid -->
+  <div class="requests-grid">
+    <div *ngFor="let request of pendingRequests" class="request-card">
+      <div class="request-header">
+        <div>
+          <h3 class="request-title">
+            {{ request.type === 'user' ? 'User Registration' : 'Organization Registration' }}
+          </h3>
+          <p class="request-date">{{ request.created_at | date:'dd/MM/yyyy HH:mm' }}</p>
+        </div>
+        <span class="status-badge pending">
+          Pending
+        </span>
+      </div>
+
+      <div class="request-details">
+        <div class="detail-row">
+          <label class="detail-label">Name</label>
+          <span class="detail-value">{{ request.name }}</span>
+        </div>
+        <div class="detail-row">
+          <label class="detail-label">Email</label>
+          <span class="detail-value">{{ request.email }}</span>
+        </div>
+        <div *ngIf="request.organization" class="detail-row">
+          <label class="detail-label">Organization</label>
+          <span class="detail-value">{{ request.organization }}</span>
+        </div>
+        <div class="detail-row">
+          <label class="detail-label">Role</label>
+          <span class="detail-value">{{ request.role }}</span>
+        </div>
+      </div>
+
+      <div class="request-actions">
+        <button 
+          (click)="approveRequest(request._id)" 
+          class="btn btn-success">
+          <i class="fas fa-check"></i>
+          Approve
+        </button>
+        <button 
+          (click)="rejectRequest(request._id)" 
+          class="btn btn-danger">
+          <i class="fas fa-times"></i>
+          Reject
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Empty State -->
+  <div *ngIf="pendingRequests.length === 0" class="empty-state">
+    <i class="fas fa-check-circle empty-icon"></i>
+    <h3 class="widget-title">No pending requests</h3>
+    <p class="empty-state-text">All requests have been processed. Check back later for new submissions.</p>
+  </div>
+</div>

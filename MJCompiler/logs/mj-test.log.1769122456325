@@ -1,0 +1,178 @@
+INFO  23:53:45,172 - Compiling source file: D:\Java\workspace\MJCompiler\test\program.mj
+INFO  23:53:45,194 - #2 program
+INFO  23:53:45,194 - #50 test302
+INFO  23:53:45,194 - #50 int
+INFO  23:53:45,195 - #50 i
+INFO  23:53:45,196 - #6 ;
+INFO  23:53:45,196 - #50 int
+INFO  23:53:45,196 - #50 niz
+INFO  23:53:45,196 - #28 [
+INFO  23:53:45,196 - #29 ]
+INFO  23:53:45,196 - #6 ;
+INFO  23:53:45,197 - #3 {
+INFO  23:53:45,197 - #9 void
+INFO  23:53:45,197 - #50 main
+INFO  23:53:45,197 - #26 (
+INFO  23:53:45,197 - #27 )
+INFO  23:53:45,197 - #3 {
+INFO  23:53:45,198 - #45 for
+INFO  23:53:45,198 - #26 (
+INFO  23:53:45,199 - #50 i
+INFO  23:53:45,199 - #7 =
+INFO  23:53:45,199 - #51 0
+INFO  23:53:45,199 - #6 ;
+INFO  23:53:45,200 - #50 i
+INFO  23:53:45,200 - #41 <
+INFO  23:53:45,201 - #51 10
+INFO  23:53:45,201 - #6 ;
+INFO  23:53:45,202 - #50 i
+INFO  23:53:45,202 - #47 ++
+INFO  23:53:45,202 - #27 )
+INFO  23:53:45,202 - #3 {
+INFO  23:53:45,202 - #17 print
+INFO  23:53:45,202 - #26 (
+INFO  23:53:45,202 - #50 i
+INFO  23:53:45,203 - #27 )
+INFO  23:53:45,203 - #6 ;
+INFO  23:53:45,203 - #4 }
+INFO  23:53:45,203 - #4 }
+INFO  23:53:45,203 - #4 }
+INFO  23:53:45,204 - Program(
+  ProgramName(
+   test302
+  ) [ProgramName]
+  ConVarDecList_var(
+    ConVarDecList_var(
+      ConVarDecList_e(
+      ) [ConVarDecList_e]
+      VarDecl(
+        Type(
+         int
+        ) [Type]
+        VarDecVar_ident(
+         i
+        ) [VarDecVar_ident]
+        VarDeclMore_e(
+        ) [VarDeclMore_e]
+      ) [VarDecl]
+    ) [ConVarDecList_var]
+    VarDecl(
+      Type(
+       int
+      ) [Type]
+      VarDecVar_array(
+       niz
+      ) [VarDecVar_array]
+      VarDeclMore_e(
+      ) [VarDeclMore_e]
+    ) [VarDecl]
+  ) [ConVarDecList_var]
+  MethodDeclList_m(
+    MethodDecl(
+      MethodInfo_void(
+       main
+      ) [MethodInfo_void]
+      FormPars_e(
+      ) [FormPars_e]
+      VarDeclList_e(
+      ) [VarDeclList_e]
+      StatementMore_list(
+        StatementMore_e(
+        ) [StatementMore_e]
+        StatementNonTerm_single(
+          Statement_for(
+            ForSeparate(
+            ) [ForSeparate]
+            DesignatorStatement_assign(
+              Designator_ident(
+               i
+              ) [Designator_ident]
+              Assignop(
+              ) [Assignop]
+              Expr_term(
+                Term_factor(
+                  Factor_plus(
+                    FactorSub_number(
+                     0
+                    ) [FactorSub_number]
+                  ) [Factor_plus]
+                ) [Term_factor]
+              ) [Expr_term]
+            ) [DesignatorStatement_assign]
+            DesignatorEpsilon(
+            ) [DesignatorEpsilon]
+            Condition(
+              CondTermList_term(
+                CondTerm(
+                  CondFactList_fact(
+                    CondFact_relop(
+                      Expr_term(
+                        Term_factor(
+                          Factor_plus(
+                            FactorSub_designator(
+                              Designator_ident(
+                               i
+                              ) [Designator_ident]
+                            ) [FactorSub_designator]
+                          ) [Factor_plus]
+                        ) [Term_factor]
+                      ) [Expr_term]
+                      Relop_lt(
+                      ) [Relop_lt]
+                      Expr_term(
+                        Term_factor(
+                          Factor_plus(
+                            FactorSub_number(
+                             10
+                            ) [FactorSub_number]
+                          ) [Factor_plus]
+                        ) [Term_factor]
+                      ) [Expr_term]
+                    ) [CondFact_relop]
+                  ) [CondFactList_fact]
+                ) [CondTerm]
+              ) [CondTermList_term]
+            ) [Condition]
+            DesignatorStatement_inc(
+              Designator_ident(
+               i
+              ) [Designator_ident]
+            ) [DesignatorStatement_inc]
+            StatementNonTerm_multiple(
+              Statements(
+                StatementMore_list(
+                  StatementMore_e(
+                  ) [StatementMore_e]
+                  StatementNonTerm_single(
+                    Statement_print(
+                      Expr_term(
+                        Term_factor(
+                          Factor_plus(
+                            FactorSub_designator(
+                              Designator_ident(
+                               i
+                              ) [Designator_ident]
+                            ) [FactorSub_designator]
+                          ) [Factor_plus]
+                        ) [Term_factor]
+                      ) [Expr_term]
+                    ) [Statement_print]
+                  ) [StatementNonTerm_single]
+                ) [StatementMore_list]
+              ) [Statements]
+            ) [StatementNonTerm_multiple]
+          ) [Statement_for]
+        ) [StatementNonTerm_single]
+      ) [StatementMore_list]
+    ) [MethodDecl]
+    MethodDeclList_e(
+    ) [MethodDeclList_e]
+  ) [MethodDeclList_m]
+) [Program]
+INFO  23:53:45,205 - =====================================================================
+INFO  23:53:45,209 - Accessing global variable 'i' on line 13
+INFO  23:53:45,209 - Accessing global variable 'i' on line 13
+INFO  23:53:45,209 - Accessing global variable 'i' on line 13
+INFO  23:53:45,209 - Accessing global variable 'i' on line 14
+INFO  23:53:45,209 - =====================================================================
+INFO  23:53:45,213 - Successfully generated code!

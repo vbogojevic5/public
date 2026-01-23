@@ -1,0 +1,51 @@
+// test_program_1.mj
+program test_program_1
+
+    const int five = 5;
+    int global_var;
+    int numbers[];
+
+{
+    int add(int a, int b) 
+        int result;
+    {
+        result = a + b;
+        return result;
+    }
+    
+    int square(int x) {
+        return x * x;
+    }
+
+    void print_global() {
+        print(global_var);
+        print(eol);
+    }
+
+    void main()
+        int x, y, z;
+        int sum_of_squares;
+    {
+        x = 2;
+        y = 3;
+        z = add(x, y);
+        print(z); // 5
+        print(eol);
+
+        global_var = five;
+        
+        do {
+            global_var--;
+            print_global();
+        } while (global_var > 0); // 4 3 2 1 0
+        
+        numbers = new int[3];
+        numbers[0] = 2;
+        numbers[1] = 3;
+        numbers[2] = 4;
+        
+        sum_of_squares = square map numbers; // 4 + 9 + 16 = 29
+        print(sum_of_squares);
+        print(eol);
+    }
+}

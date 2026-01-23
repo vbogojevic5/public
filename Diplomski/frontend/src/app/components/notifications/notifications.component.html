@@ -1,0 +1,114 @@
+<div class="notifications-dropdown" [class.show]="showDropdown">
+  <div class="notifications-header">
+    <h3>Notifications</h3>
+    <div class="header-actions">
+      <button 
+        class="btn btn-sm btn-secondary" 
+        (click)="markAllAsRead()"
+        [disabled]="unreadCount === 0"
+        *ngIf="unreadCount > 0"
+      >
+        Mark all as read
+      </button>
+      <button 
+        class="btn btn-sm btn-icon" 
+        (click)="refreshNotifications()"
+        [disabled]="isLoading"
+      >
+        <i class="fa-solid fa-sync-alt" [class.fa-spin]="isLoading"></i>
+      </button>
+    </div>
+  </div>
+
+  <div class="notifications-content">
+    <div *ngIf="isLoading" class="loading-state">
+      <i class="fa-solid fa-spinner fa-spin"></i>
+      <span>Loading notifications...</span>
+    </div>
+
+    <div *ngIf="!isLoading && notifications.length === 0" class="empty-state">
+      <i class="fa-solid fa-bell-slash"></i>
+      <span>No notifications yet</span>
+    </div>
+
+    <div *ngIf="!isLoading && notifications.length > 0" class="notifications-list">
+      <div 
+        *ngFor="let notification of notifications; trackBy: trackByNotificationId" 
+        class="notification-item"
+        [class.unread]="!notification.is_read"
+      >
+        <div class="notification-icon">
+          <i class="fa-solid" [class]="getNotificationIcon(notification.type)"></i>
+        </div>
+        
+        <div class="notification-content">
+          <div class="notification-header">
+            <h4 class="notification-title">{{ notification.title }}</h4>
+            <div class="notification-meta">
+              <span class="notification-time">{{ formatTime(notification.created_at) }}</span>
+            </div>
+          </div>
+          
+          <p class="notification-message">{{ notification.message }}</p>
+          
+          <!-- Organization invitation actions - only show for pending invitations -->
+          <div 
+            *ngIf="notification.type === 'organization_invitation' && !isInvitationProcessed(notification)" 
+            class="notification-actions"
+          >
+            <button 
+              class="btn btn-sm btn-success" 
+              (click)="handleInvitationAction(notification._id, 'accept')"
+              [disabled]="isProcessing[notification._id]"
+            >
+              <i class="fa-solid fa-check"></i>
+              Accept
+            </button>
+            <button 
+              class="btn btn-sm btn-danger" 
+              (click)="handleInvitationAction(notification._id, 'decline')"
+              [disabled]="isProcessing[notification._id]"
+            >
+              <i class="fa-solid fa-times"></i>
+              Decline
+            </button>
+          </div>
+
+          <!-- Processed invitation status and actions -->
+          <div 
+            *ngIf="isInvitationProcessed(notification)" 
+            class="notification-status"
+          >
+            <span 
+              class="status-badge"
+              [class.status-accepted]="notification.type === 'invitation_accepted'"
+              [class.status-declined]="notification.type === 'invitation_declined'"
+            >
+              
+            </span>
+          </div>
+
+          <!-- Processed invitation actions -->
+          <div 
+            *ngIf="isInvitationProcessed(notification)" 
+            class="notification-actions"
+          >
+          </div>
+          
+          <!-- Other notification actions -->
+          <div 
+            *ngIf="notification.type !== 'organization_invitation' && !isInvitationProcessed(notification)" 
+            class="notification-actions"
+          >
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="notifications-footer" *ngIf="notifications.length > 0">
+    <button class="btn btn-link" (click)="viewAllNotifications()">
+      View all notifications
+    </button>
+  </div>
+</div>

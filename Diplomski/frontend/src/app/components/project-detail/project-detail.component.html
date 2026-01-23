@@ -1,0 +1,313 @@
+<div class="dashboard-container">
+  <!-- Project Header -->
+  <div class="section-header">
+    <div class="header-content">
+      <h2 class="section-title">Project Details</h2>
+      <p class="section-subtitle" *ngIf="project">Created by: {{ getUserDisplayName(project.created_by) }}</p>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-secondary" (click)="goBack()">
+        <i class="fas fa-arrow-left"></i>
+        Back to Projects
+      </button>
+    </div>
+  </div>
+
+  <!-- Loading State -->
+  <div *ngIf="loading && !project" class="loading-container">
+    <div class="spinner"></div>
+    <p>Loading project...</p>
+  </div>
+
+  <!-- Error State -->
+  <div *ngIf="error && !loading" class="error-container">
+    <div class="alert alert-error">
+      <i class="fas fa-exclamation-triangle mr-2"></i>
+      {{ error }}
+    </div>
+  </div>
+
+  <!-- Project Content -->
+  <div *ngIf="project && !loading" class="project-content">
+    <!-- Project Information Card -->
+    <div class="profile-card">
+      <div class="profile-card-header">
+        <h2 class="card-title">Project Information</h2>
+        <div *ngIf="canEditProject()" class="header-actions">
+          <button 
+            class="btn btn-outline" 
+            (click)="openEditProjectModal()" 
+            [disabled]="loading || deletingProject"
+          >
+            <i class="fas fa-edit"></i>
+            Edit Project
+          </button>
+          <button 
+            class="btn btn-danger" 
+            (click)="openDeleteProjectModal()" 
+            [disabled]="loading || deletingProject"
+          >
+            <i class="fas fa-trash"></i>
+            Delete Project
+          </button>
+        </div>
+      </div>
+      
+      <div class="profile-card-body">
+        <div class="profile-avatar-section">
+          <div class="profile-info">
+            <h3 class="profile-name">{{ project.name }}</h3>
+          </div>
+
+          <!-- Progress Bar -->
+          <div class="progress-container">
+            <div class="progress-bar">
+              <div 
+                class="progress-fill" 
+                [style.width.%]="progressPercentage"
+                [style.background-color]="getStatusColor('done')">
+              </div>
+            </div>
+            <span class="progress-text">{{ progressPercentage }}% Complete</span>
+          </div>
+        </div>
+        
+        <div class="profile-details">
+          <div class="task-details-grid">
+            <div class="detail-column">
+              <div class="detail-row">
+                <label class="detail-label">Created Date</label>
+                <span class="detail-value">{{ formatDate(project.created_at) }}</span>
+              </div>
+
+              <div class="detail-row" *ngIf="project.client">
+                <label class="detail-label">Client</label>
+                <span class="detail-value">{{ project.client }}</span>
+              </div>
+            </div>
+            <div class="detail-column">
+              <div class="detail-row" *ngIf="project.start_date || project.end_date">
+                <label class="detail-label">Project Timeline</label>
+                <span class="detail-value">
+                  <span *ngIf="project.start_date">{{ formatDate(project.start_date) }}</span>
+                  <span *ngIf="project.start_date && project.end_date"> - </span>
+                  <span *ngIf="project.end_date">{{ formatDate(project.end_date) }}</span>
+                </span>
+              </div>
+     
+              <!-- Assigned People -->
+              <div class="detail-row">
+                <label class="detail-label">Assignees</label>
+                <div class="assigned-people">
+                  <div 
+                    *ngFor="let member of project.assignees" 
+                    class="member-avatar"
+                    [title]="getUserDisplayName(member)"
+                    (click)="viewUserProfile(member)">
+                    <img *ngIf="member.avatar_url" [src]="member.avatar_url" alt="Avatar" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;">
+                    <span *ngIf="!member.avatar_url">{{ getUserInitials(member) }}</span>
+                  </div>
+                  <div *ngIf="project.assignees && project.assignees.length === 0" class="detail-value">No assignees</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <div class="detail-group">
+            <div class="detail-label">Description</div>
+            <div class="detail-value">{{ project.description || 'No description provided' }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tasks Section -->
+    <div class="profile-card">
+      <div class="profile-card-header">
+        <h2 class="card-title">Project Tasks</h2>
+        <div class="view-toggle">
+          <button 
+            class="btn" 
+            [class.active]="viewMode === 'table'"
+            (click)="switchView('table')">
+            <i class="fas fa-table"></i>
+            Table
+          </button>
+          <button 
+            class="btn" 
+            [class.active]="viewMode === 'timeline'"
+            (click)="switchView('timeline')">
+            <i class="fas fa-timeline"></i>
+            Timeline
+          </button>
+        </div>
+        <div class="header-actions">
+          <button class="btn btn-primary" (click)="openCreateTaskModal()">
+            <i class="fas fa-plus"></i>
+            Create Task
+          </button>
+        </div>
+      </div>
+      
+      <div class="profile-card-body">
+        <!-- Table View -->
+        <div *ngIf="viewMode === 'table'" class="table-view">
+          <app-task-table 
+            [tasks]="projectTasks"
+            [projects]="[project]"
+            [loading]="false"
+            [error]="null"
+            [showProjectFilter]="false"
+            (taskDropped)="onTaskDropped($event)"
+            (taskClicked)="viewTaskDetail($event)">
+          </app-task-table>
+        </div>
+
+        <!-- Timeline View (Gantt Chart) -->
+        <div *ngIf="viewMode === 'timeline'" class="timeline-view">
+          <app-gantt-chart-viewer
+            [tasks]="projectTasks"
+            [organization]="organization"
+            [showProjectFilter]="false"
+            (taskClick)="viewTaskDetail($event._id)">
+          </app-gantt-chart-viewer>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Edit Project Modal -->
+<div class="modal-overlay" *ngIf="showEditProjectModal" (click)="closeEditProjectModal()">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3 class="modal-title">Edit Project</h3>
+      <button class="modal-close" (click)="closeEditProjectModal()">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+    
+    <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label">Project Name *</label>
+          <input 
+            type="text" 
+            class="form-input" 
+            [(ngModel)]="editingProject.name"
+            placeholder="Enter project name"
+            required
+          >
+        </div>
+        
+        <div class="form-group">
+          <label class="form-label">Description</label>
+          <textarea 
+            class="form-textarea" 
+            [(ngModel)]="editingProject.description"
+            placeholder="Enter project description"
+            rows="3"
+          ></textarea>
+        </div>
+        
+        <div class="form-group">
+          <label class="form-label">Client</label>
+          <input 
+            type="text" 
+            class="form-input" 
+            [(ngModel)]="editingProject.client"
+            placeholder="Enter client name"
+          >
+        </div>
+        
+        <div class="form-group">
+          <label class="form-label">Start Date</label>
+          <input 
+            type="date" 
+            class="form-input" 
+            [(ngModel)]="editingProject.start_date">
+        </div>
+        
+        <div class="form-group">
+          <label class="form-label">End Date</label>
+          <input 
+            type="date" 
+            class="form-input" 
+            [(ngModel)]="editingProject.end_date">
+        </div>
+
+        <div class="modal-actions">
+          <button 
+            class="btn btn-secondary" 
+            (click)="closeEditProjectModal()"
+            [disabled]="savingProject"
+          >
+            Cancel
+          </button>
+           <button 
+             class="btn btn-primary" 
+             (click)="saveProject()"
+             [disabled]="savingProject || !editingProject.name?.trim()"
+           >
+             <i class="fa-solid fa-spinner fa-spin" *ngIf="savingProject"></i>
+             {{ savingProject ? 'Saving...' : 'Save Changes' }}
+           </button>
+        </div>
+    </div>
+  </div>
+</div>
+
+<!-- Delete Project Confirmation Modal -->
+<div class="modal-overlay" *ngIf="showDeleteProjectModal" (click)="closeDeleteProjectModal()">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3 class="modal-title">
+        <i class="fas fa-exclamation-triangle"></i>
+        Delete Project
+      </h3>
+      <button class="modal-close" (click)="closeDeleteProjectModal()">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+    
+    <div class="modal-body">
+      <div *ngIf="deleteError" class="alert alert-error" style="margin-bottom: var(--spacing-md);">
+        <i class="fas fa-exclamation-circle"></i>
+        {{ deleteError }}
+      </div>
+      
+      <div *ngIf="!deleteError" class="alert alert-warning" style="margin-bottom: var(--spacing-md);">
+        <i class="fas fa-exclamation-triangle"></i>
+        <strong>Warning:</strong> This action cannot be undone!
+      </div>
+      
+      <p *ngIf="project && !deleteError">
+        Are you sure you want to delete <strong>"{{ project.name }}"</strong>?
+      </p>
+      <p *ngIf="projectTasks.length > 0 && !deleteError" style="color: #EF4444; margin-top: var(--spacing-sm);">
+        This will also permanently delete <strong>{{ projectTasks.length }}</strong> task(s) associated with this project.
+      </p>
+
+      <div class="modal-actions">
+        <button 
+          type="button" 
+          class="btn btn-secondary" 
+          (click)="closeDeleteProjectModal()"
+          [disabled]="deletingProject"
+        >
+          Cancel
+        </button>
+        <button 
+          type="button" 
+          class="btn btn-danger" 
+          (click)="deleteProject()"
+          [disabled]="deletingProject"
+        >
+          <i class="fa-solid fa-spinner fa-spin" *ngIf="deletingProject"></i>
+          {{ deletingProject ? 'Deleting...' : 'Delete Project' }}
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<app-modal-create-task [show]="showCreateModal" (closed)="closeCreateTaskModal()" (created)="onTaskCreated($event)"></app-modal-create-task>

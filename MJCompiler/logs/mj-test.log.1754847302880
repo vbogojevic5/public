@@ -1,0 +1,15 @@
+INFO  19:34:54,899 - Compiling source file: D:\Java\workspace\MJCompiler\test\program.mj
+INFO  19:34:54,927 - #2 program
+INFO  19:34:54,927 - #43 Vlada
+INFO  19:34:54,927 - #5 const
+INFO  19:34:54,927 - #43 int
+INFO  19:34:54,927 - #43 pi
+INFO  19:34:54,928 - #7 =
+INFO  19:34:54,928 - #44 3
+INFO  19:34:54,928 - #6 ;
+INFO  19:34:54,929 - #5 const
+INFO  19:34:54,929 - #43 pi
+INFO  19:34:54,929 - #7 =
+ERROR 19:34:54,929 - 
+Sintaksna greska na liniji 4
+ERROR 19:34:54,929 - Fatalna greska, parsiranje se ne moze nastaviti na liniji 4

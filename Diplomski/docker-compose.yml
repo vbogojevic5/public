@@ -1,0 +1,67 @@
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: team-management-backend
+    ports:
+      - "5000:5000"
+    environment:
+      - NODE_ENV=development
+      - PORT=5000
+      - MONGODB_URI=mongodb+srv://vbogojevic5:NAVW4nDxRaink5lb@cluster0.oqofi4k.mongodb.net/db?retryWrites=true&w=majority&appName=Cluster0
+      - JWT_SECRET=your-jwt-secret-key-here
+      - SLACK_CLIENT_ID=your-slack-client-id
+      - SLACK_CLIENT_SECRET=your-slack-client-secret
+      - SLACK_REDIRECT_URI=http://localhost:5000/auth/slack/callback
+      - FRONTEND_URL=http://localhost:4200
+    volumes:
+      - ./backend:/app
+      - /app/node_modules
+    networks:
+      - team-management-network
+    restart: unless-stopped
+    depends_on:
+      - mongodb
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: team-management-frontend
+    ports:
+      - "4200:80"
+    environment:
+      - ANGULAR_APP_API_URL=http://localhost:5000
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    networks:
+      - team-management-network
+    restart: unless-stopped
+    depends_on:
+      - backend
+
+  # MongoDB for local development (optional - can use Atlas instead)
+  mongodb:
+    image: mongo:7.0
+    container_name: team-management-mongodb
+    ports:
+      - "27017:27017"
+    environment:
+      - MONGO_INITDB_ROOT_USERNAME=admin
+      - MONGO_INITDB_ROOT_PASSWORD=password
+      - MONGO_INITDB_DATABASE=team-management
+    volumes:
+      - mongodb_data:/data/db
+      - ./mongodb-init:/docker-entrypoint-initdb.d
+    networks:
+      - team-management-network
+    restart: unless-stopped
+
+volumes:
+  mongodb_data:
+
+networks:
+  team-management-network:
+    driver: bridge

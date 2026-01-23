@@ -1,0 +1,304 @@
+/* Register component specific styles */
+.register-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-secondary) 100%);
+  padding: var(--spacing-lg);
+  position: relative;
+}
+
+.theme-toggle-container {
+  position: absolute;
+  top: var(--spacing-lg);
+  right: var(--spacing-lg);
+  z-index: 10;
+}
+
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: none;
+  border-radius: var(--radius-md);
+  background-color: rgba(255, 255, 255, 0.1);
+  color: white;
+  cursor: pointer;
+  transition: all 0.2s ease-in-out;
+  backdrop-filter: blur(10px);
+}
+
+.theme-toggle:hover {
+  background-color: rgba(255, 255, 255, 0.2);
+  transform: scale(1.05);
+}
+
+.theme-icon {
+  font-size: 1.25rem;
+}
+
+.register-card {
+  background: var(--color-surface);
+  padding: var(--spacing-2xl);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-xl);
+  width: 100%;
+  max-width: 600px;
+  border: 1px solid var(--color-border);
+  transition: all 0.3s ease;
+}
+
+.register-card:hover {
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+}
+
+.register-title {
+  text-align: center;
+  margin-bottom: var(--spacing-lg);
+  color: var(--color-text);
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+
+.login-link {
+  text-align: center;
+  margin-top: var(--spacing-xl);
+  color: var(--color-secondary);
+}
+
+.login-link a {
+  color: var(--color-primary);
+  text-decoration: none;
+  font-weight: 500;
+  transition: color 0.2s ease;
+}
+
+.login-link a:hover {
+  color: var(--color-primary);
+  text-decoration: underline;
+}
+
+.step-indicator {
+  display: flex;
+  justify-content: center;
+  margin-bottom: var(--spacing-2xl);
+}
+
+.step {
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: var(--color-border);
+  color: var(--color-secondary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+  margin: 0 var(--spacing-sm);
+  transition: all 0.2s ease;
+}
+
+.step.active {
+  background: var(--color-primary);
+  color: white;
+  transform: scale(1.1);
+}
+
+.step.completed {
+  background: var(--color-accent);
+  color: white;
+}
+
+.auth-container {
+  max-width: 600px;
+}
+
+/* Dark theme specific adjustments */
+[data-theme="dark"] .register-container {
+  background: linear-gradient(135deg, #1E293B 0%, #334155 100%);
+}
+
+[data-theme="dark"] .register-card {
+  background: var(--color-surface);
+  border-color: var(--color-border);
+}
+
+[data-theme="dark"] .register-card:hover {
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+}
+
+[data-theme="dark"] .theme-toggle {
+  background-color: rgba(0, 0, 0, 0.2);
+  color: white;
+}
+
+[data-theme="dark"] .theme-toggle:hover {
+  background-color: rgba(0, 0, 0, 0.3);
+}
+
+[data-theme="dark"] .step {
+  background: var(--color-border);
+  color: var(--color-secondary);
+}
+
+[data-theme="dark"] .step.active {
+  background: var(--color-primary);
+  color: white;
+}
+
+[data-theme="dark"] .step.completed {
+  background: var(--color-accent);
+  color: white;
+}
+
+/* Password Validation Styles */
+.form-input.success {
+  border-color: var(--color-success);
+  box-shadow: 0 0 0 2px rgba(40, 167, 69, 0.1);
+}
+
+.password-requirements {
+  background: var(--color-background);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 15px;
+  margin-top: 0!important;
+  margin-bottom: 0.5rem!important;
+}
+
+.requirement-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  font-size: 0.875rem;
+  transition: all 0.3s;
+}
+
+.requirement-item:last-child {
+  margin-bottom: 0;
+}
+
+.requirement-item.valid {
+  color: var(--color-success);
+}
+
+.requirement-item:not(.valid) {
+  color: var(--color-error);
+}
+
+.requirement-icon {
+  font-weight: bold;
+  width: 16px;
+  text-align: center;
+}
+
+.password-status {
+  margin-top: 10px;
+}
+
+.status-message {
+  padding: 10px 15px;
+  border-radius: 5px;
+  font-weight: 600;
+  font-size: 0.9rem;
+  text-align: center;
+  transition: all 0.3s;
+}
+
+.status-message.valid {
+  background: #d4edda;
+  color: #155724;
+  border: 1px solid #c3e6cb;
+}
+
+.status-message.invalid {
+  background: #f8d7da;
+  color: #721c24;
+  border: 1px solid #f5c6cb;
+}
+
+.status-valid {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+
+.status-invalid {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+
+/* Dark theme adjustments for password requirements */
+[data-theme="dark"] .password-requirements {
+  background: var(--color-surface);
+  border-color: var(--color-border);
+}
+
+[data-theme="dark"] .status-message.valid {
+  background: rgba(40, 167, 69, 0.2);
+  color: var(--color-success);
+  border-color: var(--color-success);
+}
+
+[data-theme="dark"] .status-message.invalid {
+  background: rgba(220, 53, 69, 0.2);
+  color: var(--color-error);
+  border-color: var(--color-error);
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .register-container {
+    padding: var(--spacing-md);
+  }
+  
+  .register-card {
+    padding: var(--spacing-xl);
+    max-width: 100%;
+  }
+  
+  .register-title {
+    font-size: 1.25rem;
+  }
+  
+  .step {
+    width: 1.75rem;
+    height: 1.75rem;
+    font-size: 0.875rem;
+  }
+  
+  .step-indicator {
+    margin-bottom: var(--spacing-xl);
+  }
+  
+  .theme-toggle-container {
+    top: var(--spacing-md);
+    right: var(--spacing-md);
+  }
+}
+
+.alert {
+  padding: var(--spacing-sm);
+}
+
+.form-group {
+  margin-top: 0!important;
+  margin-bottom: var(--spacing-md)!important;
+}
+
+.form-label {
+  margin-bottom: 0!important;
+}
+
+/* Gender dropdown width fix */
+.custom-dropdown .custom-dropdown-content {
+  min-width: unset !important;
+  width: 100% !important;
+}

@@ -1,0 +1,221 @@
+INFO  16:26:36,031 - Compiling source file: D:\Java\workspace\MJCompiler\test\program.mj
+INFO  16:26:36,050 - #2 program
+INFO  16:26:36,050 - #43 Vlada
+INFO  16:26:36,050 - #5 const
+INFO  16:26:36,050 - #43 int
+INFO  16:26:36,051 - #43 pi
+INFO  16:26:36,051 - #7 =
+INFO  16:26:36,051 - #44 4
+INFO  16:26:36,051 - #6 ;
+INFO  16:26:36,051 - #5 const
+INFO  16:26:36,052 - #43 int
+INFO  16:26:36,052 - #43 g
+INFO  16:26:36,052 - #7 =
+INFO  16:26:36,052 - #44 33
+INFO  16:26:36,052 - #6 ;
+INFO  16:26:36,052 - #43 char
+INFO  16:26:36,052 - #43 x
+INFO  16:26:36,052 - #8 ,
+INFO  16:26:36,052 - #43 y
+INFO  16:26:36,052 - #23 [
+INFO  16:26:36,052 - #24 ]
+INFO  16:26:36,052 - #6 ;
+INFO  16:26:36,053 - #3 {
+INFO  16:26:36,053 - #9 void
+INFO  16:26:36,054 - #43 main
+INFO  16:26:36,054 - #21 (
+INFO  16:26:36,054 - #22 )
+INFO  16:26:36,054 - #43 int
+INFO  16:26:36,055 - #43 i
+INFO  16:26:36,055 - #6 ;
+INFO  16:26:36,055 - #3 {
+INFO  16:26:36,055 - #43 i
+INFO  16:26:36,055 - #7 =
+INFO  16:26:36,055 - #43 i
+INFO  16:26:36,056 - #29 *
+INFO  16:26:36,056 - #43 i
+INFO  16:26:36,056 - #29 *
+INFO  16:26:36,056 - #43 i
+INFO  16:26:36,057 - #6 ;
+INFO  16:26:36,057 - #4 }
+INFO  16:26:36,057 - #43 bool
+INFO  16:26:36,057 - #43 m
+INFO  16:26:36,057 - #21 (
+INFO  16:26:36,057 - #43 int
+INFO  16:26:36,058 - #43 i
+INFO  16:26:36,058 - #8 ,
+INFO  16:26:36,058 - #43 char
+INFO  16:26:36,058 - #43 a
+INFO  16:26:36,058 - #8 ,
+INFO  16:26:36,058 - #43 bool
+INFO  16:26:36,058 - #43 b
+INFO  16:26:36,058 - #23 [
+INFO  16:26:36,058 - #24 ]
+INFO  16:26:36,058 - #22 )
+INFO  16:26:36,058 - #3 {
+INFO  16:26:36,058 - #4 }
+INFO  16:26:36,059 - #4 }
+INFO  16:26:36,060 - Program(
+  ProgramName(
+   Vlada
+  ) [ProgramName]
+  ConVarDecList_var(
+    ConVarDecList_con(
+      ConVarDecList_con(
+        ConVarDecList_e(
+        ) [ConVarDecList_e]
+        ConDecList(
+          Type(
+           int
+          ) [Type]
+          ConDecl(
+           pi
+            Constant_num(
+             4
+            ) [Constant_num]
+          ) [ConDecl]
+          ConDeclMore_e(
+          ) [ConDeclMore_e]
+        ) [ConDecList]
+      ) [ConVarDecList_con]
+      ConDecList(
+        Type(
+         int
+        ) [Type]
+        ConDecl(
+         g
+          Constant_num(
+           33
+          ) [Constant_num]
+        ) [ConDecl]
+        ConDeclMore_e(
+        ) [ConDeclMore_e]
+      ) [ConDecList]
+    ) [ConVarDecList_con]
+    VarDecl(
+      Type(
+       char
+      ) [Type]
+      VarDecVar_ident(
+       x
+      ) [VarDecVar_ident]
+      VarDeclMore_comma(
+        VarDecVar_array(
+         y
+        ) [VarDecVar_array]
+        VarDeclMore_e(
+        ) [VarDeclMore_e]
+      ) [VarDeclMore_comma]
+    ) [VarDecl]
+  ) [ConVarDecList_var]
+  MethodDeclList_m(
+    MethodDecl(
+      MethodSignature_void(
+       main
+        FormPars_e(
+        ) [FormPars_e]
+      ) [MethodSignature_void]
+      VarDeclList_v(
+        VarDeclList_e(
+        ) [VarDeclList_e]
+        VarDecl(
+          Type(
+           int
+          ) [Type]
+          VarDecVar_ident(
+           i
+          ) [VarDecVar_ident]
+          VarDeclMore_e(
+          ) [VarDeclMore_e]
+        ) [VarDecl]
+      ) [VarDeclList_v]
+      Statements_s(
+        Statement_designator(
+          DesignatorStatement_assign(
+            Designator_ident(
+             i
+            ) [Designator_ident]
+            Assignop(
+            ) [Assignop]
+            Expr_term(
+              Term_mulop(
+                Term_mulop(
+                  Term_factor(
+                    Factor_designator(
+                      Designator_ident(
+                       i
+                      ) [Designator_ident]
+                    ) [Factor_designator]
+                  ) [Term_factor]
+                  Mulop_mul(
+                  ) [Mulop_mul]
+                  Factor_designator(
+                    Designator_ident(
+                     i
+                    ) [Designator_ident]
+                  ) [Factor_designator]
+                ) [Term_mulop]
+                Mulop_mul(
+                ) [Mulop_mul]
+                Factor_designator(
+                  Designator_ident(
+                   i
+                  ) [Designator_ident]
+                ) [Factor_designator]
+              ) [Term_mulop]
+            ) [Expr_term]
+          ) [DesignatorStatement_assign]
+        ) [Statement_designator]
+        Statements_e(
+        ) [Statements_e]
+      ) [Statements_s]
+    ) [MethodDecl]
+    MethodDeclList_m(
+      MethodDecl(
+        MethodSignature_type(
+          Type(
+           bool
+          ) [Type]
+         m
+          FormPars_list(
+            FormPar_ident(
+              Type(
+               int
+              ) [Type]
+             i
+            ) [FormPar_ident]
+            FormParsMore_comma(
+              FormPar_ident(
+                Type(
+                 char
+                ) [Type]
+               a
+              ) [FormPar_ident]
+              FormParsMore_comma(
+                FormPar_array(
+                  Type(
+                   bool
+                  ) [Type]
+                 b
+                ) [FormPar_array]
+                FormParsMore_e(
+                ) [FormParsMore_e]
+              ) [FormParsMore_comma]
+            ) [FormParsMore_comma]
+          ) [FormPars_list]
+        ) [MethodSignature_type]
+        VarDeclList_e(
+        ) [VarDeclList_e]
+        Statements_e(
+        ) [Statements_e]
+      ) [MethodDecl]
+      MethodDeclList_e(
+      ) [MethodDeclList_e]
+    ) [MethodDeclList_m]
+  ) [MethodDeclList_m]
+) [Program]
+INFO  16:26:36,060 - =====================================================================
+ERROR 16:26:36,063 - Dvostruka definicija formalnog parametra: i na liniji 15
+ERROR 16:26:36,064 - Program nema main metodu na liniji 1
+INFO  16:26:36,064 - =====================================================================
+ERROR 16:26:36,064 - Parsiranje NIJE uspesno zavrseno!

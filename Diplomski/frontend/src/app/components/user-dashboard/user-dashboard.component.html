@@ -1,0 +1,29 @@
+<!-- Overview Tab -->
+<div *ngIf="activeTab === 'overview'" class="dashboard-container">
+  <app-dashboard></app-dashboard>
+</div>
+
+<!-- Projects Tab -->
+<div *ngIf="activeTab === 'projects'" class="dashboard-container">
+  <app-user-projects></app-user-projects>
+</div>
+
+<!-- Tasks Table Tab -->
+<div *ngIf="activeTab === 'tasks-table'" class="dashboard-container">
+  <app-user-tasks></app-user-tasks>
+</div>
+
+<!-- Tasks Timeline Tab -->
+<div *ngIf="activeTab === 'tasks-timeline'" class="dashboard-container">
+  <app-gantt-chart [tasks]="tasks" [projects]="projects"></app-gantt-chart>
+</div>
+
+<!-- Tasks Priority Chart Tab -->
+<div *ngIf="activeTab === 'tasks-priority-chart'" class="dashboard-container">
+  <app-priority-chart-page></app-priority-chart-page>
+</div>
+
+<!-- Teams Tab -->
+<div *ngIf="activeTab === 'teams'" class="dashboard-container">
+  <app-user-teams></app-user-teams>
+</div>

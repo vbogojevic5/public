@@ -1,0 +1,302 @@
+INFO  17:07:30,259 - Compiling source file: D:\Java\workspace\MJCompiler\test\program.mj
+INFO  17:07:30,280 - #2 program
+INFO  17:07:30,280 - #43 Vlada
+INFO  17:07:30,280 - #5 const
+INFO  17:07:30,281 - #43 int
+INFO  17:07:30,281 - #43 pi
+INFO  17:07:30,281 - #7 =
+INFO  17:07:30,281 - #44 4
+INFO  17:07:30,281 - #6 ;
+INFO  17:07:30,282 - #5 const
+INFO  17:07:30,282 - #43 int
+INFO  17:07:30,283 - #43 g
+INFO  17:07:30,283 - #7 =
+INFO  17:07:30,283 - #44 33
+INFO  17:07:30,283 - #6 ;
+INFO  17:07:30,283 - #43 char
+INFO  17:07:30,283 - #43 x
+INFO  17:07:30,283 - #8 ,
+INFO  17:07:30,283 - #43 y
+INFO  17:07:30,283 - #23 [
+INFO  17:07:30,283 - #24 ]
+INFO  17:07:30,283 - #6 ;
+INFO  17:07:30,284 - #3 {
+INFO  17:07:30,284 - #9 void
+INFO  17:07:30,285 - #43 main
+INFO  17:07:30,285 - #21 (
+INFO  17:07:30,285 - #22 )
+INFO  17:07:30,285 - #43 int
+INFO  17:07:30,286 - #43 i
+INFO  17:07:30,286 - #6 ;
+INFO  17:07:30,286 - #3 {
+INFO  17:07:30,286 - #43 i
+INFO  17:07:30,286 - #7 =
+INFO  17:07:30,286 - #43 i
+INFO  17:07:30,287 - #29 *
+INFO  17:07:30,287 - #43 i
+INFO  17:07:30,287 - #29 *
+INFO  17:07:30,288 - #43 i
+INFO  17:07:30,288 - #6 ;
+INFO  17:07:30,288 - #4 }
+INFO  17:07:30,288 - #9 void
+INFO  17:07:30,288 - #43 L
+INFO  17:07:30,288 - #21 (
+INFO  17:07:30,289 - #22 )
+INFO  17:07:30,289 - #3 {
+INFO  17:07:30,289 - #4 }
+INFO  17:07:30,289 - #43 bool
+INFO  17:07:30,289 - #43 m
+INFO  17:07:30,289 - #21 (
+INFO  17:07:30,289 - #43 char
+INFO  17:07:30,289 - #43 a
+INFO  17:07:30,289 - #8 ,
+INFO  17:07:30,289 - #43 int
+INFO  17:07:30,289 - #43 c
+INFO  17:07:30,289 - #22 )
+INFO  17:07:30,290 - #3 {
+INFO  17:07:30,290 - #4 }
+INFO  17:07:30,290 - #9 void
+INFO  17:07:30,290 - #43 K
+INFO  17:07:30,290 - #21 (
+INFO  17:07:30,290 - #22 )
+INFO  17:07:30,290 - #3 {
+INFO  17:07:30,290 - #4 }
+INFO  17:07:30,290 - #9 void
+INFO  17:07:30,290 - #43 Y
+INFO  17:07:30,290 - #21 (
+INFO  17:07:30,290 - #43 int
+INFO  17:07:30,290 - #43 x
+INFO  17:07:30,290 - #22 )
+INFO  17:07:30,290 - #3 {
+INFO  17:07:30,290 - #4 }
+INFO  17:07:30,290 - #4 }
+INFO  17:07:30,292 - Program(
+  ProgramName(
+   Vlada
+  ) [ProgramName]
+  ConVarDecList_var(
+    ConVarDecList_con(
+      ConVarDecList_con(
+        ConVarDecList_e(
+        ) [ConVarDecList_e]
+        ConDecList(
+          Type(
+           int
+          ) [Type]
+          ConDecl(
+           pi
+            Constant_num(
+             4
+            ) [Constant_num]
+          ) [ConDecl]
+          ConDeclMore_e(
+          ) [ConDeclMore_e]
+        ) [ConDecList]
+      ) [ConVarDecList_con]
+      ConDecList(
+        Type(
+         int
+        ) [Type]
+        ConDecl(
+         g
+          Constant_num(
+           33
+          ) [Constant_num]
+        ) [ConDecl]
+        ConDeclMore_e(
+        ) [ConDeclMore_e]
+      ) [ConDecList]
+    ) [ConVarDecList_con]
+    VarDecl(
+      Type(
+       char
+      ) [Type]
+      VarDecVar_ident(
+       x
+      ) [VarDecVar_ident]
+      VarDeclMore_comma(
+        VarDecVar_array(
+         y
+        ) [VarDecVar_array]
+        VarDeclMore_e(
+        ) [VarDeclMore_e]
+      ) [VarDeclMore_comma]
+    ) [VarDecl]
+  ) [ConVarDecList_var]
+  MethodDeclList_m(
+    MethodDecl(
+      MethodSignature(
+        MethodInfo_void(
+         main
+        ) [MethodInfo_void]
+        FormPars_e(
+        ) [FormPars_e]
+      ) [MethodSignature]
+      VarDeclList_v(
+        VarDeclList_e(
+        ) [VarDeclList_e]
+        VarDecl(
+          Type(
+           int
+          ) [Type]
+          VarDecVar_ident(
+           i
+          ) [VarDecVar_ident]
+          VarDeclMore_e(
+          ) [VarDeclMore_e]
+        ) [VarDecl]
+      ) [VarDeclList_v]
+      Statements_s(
+        Statement_designator(
+          DesignatorStatement_assign(
+            Designator_ident(
+             i
+            ) [Designator_ident]
+            Assignop(
+            ) [Assignop]
+            Expr_term(
+              Term_mulop(
+                Term_mulop(
+                  Term_factor(
+                    Factor_plus(
+                      FactorSub_designator(
+                        Designator_ident(
+                         i
+                        ) [Designator_ident]
+                      ) [FactorSub_designator]
+                    ) [Factor_plus]
+                  ) [Term_factor]
+                  Mulop_mul(
+                  ) [Mulop_mul]
+                  Factor_plus(
+                    FactorSub_designator(
+                      Designator_ident(
+                       i
+                      ) [Designator_ident]
+                    ) [FactorSub_designator]
+                  ) [Factor_plus]
+                ) [Term_mulop]
+                Mulop_mul(
+                ) [Mulop_mul]
+                Factor_plus(
+                  FactorSub_designator(
+                    Designator_ident(
+                     i
+                    ) [Designator_ident]
+                  ) [FactorSub_designator]
+                ) [Factor_plus]
+              ) [Term_mulop]
+            ) [Expr_term]
+          ) [DesignatorStatement_assign]
+        ) [Statement_designator]
+        Statements_e(
+        ) [Statements_e]
+      ) [Statements_s]
+    ) [MethodDecl]
+    MethodDeclList_m(
+      MethodDecl(
+        MethodSignature(
+          MethodInfo_void(
+           L
+          ) [MethodInfo_void]
+          FormPars_e(
+          ) [FormPars_e]
+        ) [MethodSignature]
+        VarDeclList_e(
+        ) [VarDeclList_e]
+        Statements_e(
+        ) [Statements_e]
+      ) [MethodDecl]
+      MethodDeclList_m(
+        MethodDecl(
+          MethodSignature(
+            MethodInfo_type(
+              Type(
+               bool
+              ) [Type]
+             m
+            ) [MethodInfo_type]
+            FormPars_list(
+              FormPar_ident(
+                Type(
+                 char
+                ) [Type]
+               a
+              ) [FormPar_ident]
+              FormParsMore_comma(
+                FormPar_ident(
+                  Type(
+                   int
+                  ) [Type]
+                 c
+                ) [FormPar_ident]
+                FormParsMore_e(
+                ) [FormParsMore_e]
+              ) [FormParsMore_comma]
+            ) [FormPars_list]
+          ) [MethodSignature]
+          VarDeclList_e(
+          ) [VarDeclList_e]
+          Statements_e(
+          ) [Statements_e]
+        ) [MethodDecl]
+        MethodDeclList_m(
+          MethodDecl(
+            MethodSignature(
+              MethodInfo_void(
+               K
+              ) [MethodInfo_void]
+              FormPars_e(
+              ) [FormPars_e]
+            ) [MethodSignature]
+            VarDeclList_e(
+            ) [VarDeclList_e]
+            Statements_e(
+            ) [Statements_e]
+          ) [MethodDecl]
+          MethodDeclList_m(
+            MethodDecl(
+              MethodSignature(
+                MethodInfo_void(
+                 Y
+                ) [MethodInfo_void]
+                FormPars_list(
+                  FormPar_ident(
+                    Type(
+                     int
+                    ) [Type]
+                   x
+                  ) [FormPar_ident]
+                  FormParsMore_e(
+                  ) [FormParsMore_e]
+                ) [FormPars_list]
+              ) [MethodSignature]
+              VarDeclList_e(
+              ) [VarDeclList_e]
+              Statements_e(
+              ) [Statements_e]
+            ) [MethodDecl]
+            MethodDeclList_e(
+            ) [MethodDeclList_e]
+          ) [MethodDeclList_m]
+        ) [MethodDeclList_m]
+      ) [MethodDeclList_m]
+    ) [MethodDeclList_m]
+  ) [MethodDeclList_m]
+) [Program]
+INFO  17:07:30,292 - =====================================================================
+INFO  17:07:30,297 - report ime: main na liniji 9
+INFO  17:07:30,297 - report: 0 na liniji 9
+INFO  17:07:30,297 - report ime: L na liniji 14
+INFO  17:07:30,297 - report: 0 na liniji 14
+INFO  17:07:30,297 - report ime: m na liniji 18
+INFO  17:07:30,297 - POVECAVANJE: m na liniji 18
+INFO  17:07:30,297 - POVECAVANJE: m na liniji 18
+INFO  17:07:30,297 - report ime: K na liniji 21
+INFO  17:07:30,297 - report: 0 na liniji 21
+INFO  17:07:30,297 - report ime: Y na liniji 24
+INFO  17:07:30,297 - report: 0 na liniji 24
+INFO  17:07:30,297 - POVECAVANJE: Y na liniji 24
+INFO  17:07:30,297 - report 2: 0 na liniji 1
+INFO  17:07:30,297 - =====================================================================
+INFO  17:07:30,298 - Parsiranje uspesno zavrseno!

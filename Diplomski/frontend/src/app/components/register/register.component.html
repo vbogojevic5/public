@@ -1,0 +1,235 @@
+<div class="register-container">
+  <!-- Theme Toggle Button -->
+  <div class="theme-toggle-container">
+    <button 
+      class="theme-toggle" 
+      (click)="toggleTheme()"
+      [attr.aria-label]="(isDarkTheme$ | async) ? 'Switch to light theme' : 'Switch to dark theme'"
+    >
+      <i class="theme-icon" [class.fa-regular]="true" [class.fa-sun]="(isDarkTheme$ | async)" [class.fa-moon]="!(isDarkTheme$ | async)"></i>
+    </button>
+  </div>
+
+  <div class="register-card">
+    <div class="flex flex-col justify-center items-center text-center mb-6">
+      <div class="logo-container mb-4">
+        <img src="assets/images/logo.png" alt="Logo">
+      </div>
+      <h2 class="register-title">Create Account</h2>
+    </div>
+
+    <form [formGroup]="registrationForm" (ngSubmit)="onSubmit()" class="space-y-2">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- First Name Field -->
+        <div class="form-group">
+          <label for="first_name" class="form-label">First Name *</label>
+          <input
+            type="text"
+            id="first_name"
+            formControlName="first_name"
+            class="form-input"
+            [class.error]="registrationForm.get('first_name')?.invalid && registrationForm.get('first_name')?.touched"
+            placeholder="Enter your first name"
+          >
+        </div>
+
+        <!-- Last Name Field -->
+        <div class="form-group">
+          <label for="last_name" class="form-label">Last Name *</label>
+          <input
+            type="text"
+            id="last_name"
+            formControlName="last_name"
+            class="form-input"
+            [class.error]="registrationForm.get('last_name')?.invalid && registrationForm.get('last_name')?.touched"
+            placeholder="Enter your last name"
+          >
+        </div>
+      </div>
+
+      <!-- Username Field -->
+      <div class="form-group">
+        <label for="username" class="form-label">Username *</label>
+        <input
+          type="text"
+          id="username"
+          formControlName="username"
+          class="form-input"
+          [class.error]="registrationForm.get('username')?.invalid && registrationForm.get('username')?.touched"
+          placeholder="Choose a username"
+        >
+      </div>
+
+      <!-- Email Field -->
+      <div class="form-group">
+        <label for="email" class="form-label">Email Address *</label>
+        <input
+          type="email"
+          id="email"
+          formControlName="email"
+          class="form-input"
+          [class.error]="registrationForm.get('email')?.invalid && registrationForm.get('email')?.touched"
+          placeholder="Enter your email"
+        >
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- Password Field -->
+        <div class="form-group">
+          <label for="password" class="form-label">Password *</label>
+          <input
+            type="password"
+            id="password"
+            formControlName="password"
+            class="form-input"
+            [class.error]="!passwordValidation.isValid && registrationForm.get('password')?.value"
+            [class.success]="passwordValidation.isValid"
+            placeholder="Create a password"
+          >
+        </div>
+
+        <!-- Confirm Password Field -->
+        <div class="form-group">
+          <label for="confirmPassword" class="form-label">Confirm Password *</label>
+          <input
+            type="password"
+            id="confirmPassword"
+            formControlName="confirmPassword"
+            class="form-input"
+            [class.error]="registrationForm.get('confirmPassword')?.invalid && registrationForm.get('confirmPassword')?.touched"
+            placeholder="Confirm your password"
+          >
+        </div>
+      </div>
+
+      <!-- Password Requirements Checklist -->
+      <div class="password-requirements" *ngIf="registrationForm.get('password')?.value && !passwordValidation.isValid">
+        <div class="requirement-item" [class.valid]="passwordValidation.length">
+          <span class="requirement-icon">{{ passwordValidation.length ? '✓' : '×' }}</span>
+          <span>At least 8 characters</span>
+        </div>
+        <div class="requirement-item" [class.valid]="passwordValidation.number">
+          <span class="requirement-icon">{{ passwordValidation.number ? '✓' : '×' }}</span>
+          <span>At least 1 number</span>
+        </div>
+        <div class="requirement-item" [class.valid]="passwordValidation.special">
+          <span class="requirement-icon">{{ passwordValidation.special ? '✓' : '×' }}</span>
+          <span>At least 1 special character</span>
+        </div>
+        <div class="requirement-item" [class.valid]="passwordValidation.letters">
+          <span class="requirement-icon">{{ passwordValidation.letters ? '✓' : '×' }}</span>
+          <span>At least 3 letters</span>
+        </div>
+        <div class="requirement-item" [class.valid]="passwordValidation.capital">
+          <span class="requirement-icon">{{ passwordValidation.capital ? '✓' : '×' }}</span>
+          <span>At least 1 capital letter</span>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- Date of Birth Field -->
+        <div class="form-group">
+          <label for="date_of_birth" class="form-label">Date of Birth *</label>
+          <input
+            type="date"
+            id="date_of_birth"
+            formControlName="date_of_birth"
+            class="form-input"
+            [class.error]="registrationForm.get('date_of_birth')?.invalid && registrationForm.get('date_of_birth')?.touched"
+          >
+        </div>
+        <!-- Gender Field -->
+        <div class="form-group">
+          <label for="gender" class="form-label">Gender</label>
+          <div class="custom-dropdown">
+            <div class="custom-dropdown-container">
+              <input 
+                type="text" 
+                class="form-input custom-dropdown-input" 
+                [value]="selectedGenderName" 
+                placeholder="Select" 
+                readonly 
+                (click)="toggleGenderDropdown()" 
+                (blur)="onGenderDropdownBlur()"
+                [class.error]="registrationForm.get('gender')?.invalid && registrationForm.get('gender')?.touched"
+              >
+              <i class="fas fa-chevron-down custom-dropdown-icon" (click)="toggleGenderDropdown()"></i>
+            </div>
+            <div class="custom-dropdown-content" *ngIf="showGenderDropdown" (mousedown)="$event.preventDefault()">
+              <div class="custom-dropdown-option" (click)="selectGender('male', 'Male')">
+                <span class="custom-dropdown-label">Male</span>
+              </div>
+              <div class="custom-dropdown-option" (click)="selectGender('female', 'Female')">
+                <span class="custom-dropdown-label">Female</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- Phone Number Field -->
+        <div class="form-group">
+          <label for="phone_number" class="form-label">Phone Number</label>
+          <input
+            type="tel"
+            id="phone_number"
+            formControlName="phone_number"
+            class="form-input"
+            placeholder="Enter phone number"
+          >
+        </div>
+
+        <!-- Position Field -->
+        <div class="form-group">
+          <label for="position" class="form-label">Position</label>
+          <input
+            type="text"
+            id="position"
+            formControlName="position"
+            class="form-input"
+            placeholder="Enter position"
+          >
+        </div>
+      </div>
+
+      <!-- Form Validation Errors -->
+      <div *ngIf="getFormErrors().length > 0" class="alert alert-error">
+        <ul style="margin: 0;">
+          <li *ngFor="let error of getFormErrors()">{{ error }}</li>
+        </ul>
+      </div>
+
+      <!-- Error Message -->
+      <div *ngIf="errorMessage" class="alert alert-error">
+        {{ errorMessage }}
+      </div>
+
+      <!-- Success Message -->
+      <div *ngIf="successMessage" class="alert alert-success">
+        {{ successMessage }}
+      </div>
+
+      <!-- Submit Button -->
+      <button
+        type="submit"
+        [disabled]="isLoading"
+        class="btn btn-primary btn-full"
+      >
+        <span *ngIf="isLoading" class="spinner mr-2"></span>
+        {{ isLoading ? 'Creating Account...' : 'Create Account' }}
+      </button>
+    </form>
+
+    <!-- Login Link -->
+    <div class="login-link">
+      <p>
+        Already have an account?
+        <a routerLink="/login" class="text-primary font-medium hover:underline">
+          Sign in here
+        </a>
+      </p>
+    </div>
+  </div>
+</div>

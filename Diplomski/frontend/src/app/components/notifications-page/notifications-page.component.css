@@ -1,0 +1,67 @@
+/* Notification table styles */
+.notification-info {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-md);
+}
+
+.notification-icon {
+  width: 40px;
+  height: 40px;
+  background: var(--color-border);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-primary);
+  font-size: 16px;
+}
+
+.notification-details {
+  flex: 1;
+  min-width: 0;
+}
+
+.notification-actions {
+  display: flex;
+  gap: var(--spacing-sm);
+  flex-wrap: wrap;
+}
+
+/* Unread row highlighting */
+.unread-row {
+  background: rgba(37, 99, 235, 0.02);
+  border-left: 4px solid var(--color-primary);
+}
+
+.unread-row td:first-child {
+  border-left: none;
+}
+
+/* Type badge styling */
+.type-badge {
+  background: rgba(37, 99, 235, 0.1);
+  color: var(--color-primary);
+  font-size: 0.7rem;
+}
+
+.notification-buttons-container {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    width: 100%;
+}
+
+/* Clickable row styles */
+.clickable-row {
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.clickable-row:hover {
+    background-color: rgba(37, 99, 235, 0.05) !important;
+}
+
+.clickable-row.unread-row:hover {
+    background-color: rgba(37, 99, 235, 0.08) !important;
+}

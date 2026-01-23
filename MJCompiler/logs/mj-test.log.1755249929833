@@ -1,0 +1,102 @@
+INFO  11:24:16,943 - Compiling source file: C:\Users\PC\eclipse-workspace\MJCompiler\test\program.mj
+INFO  11:24:16,982 - #2 program
+INFO  11:24:16,982 - #43 Vlada
+INFO  11:24:16,982 - #5 const
+INFO  11:24:16,983 - #43 int
+INFO  11:24:16,983 - #43 pi
+INFO  11:24:16,984 - #7 =
+INFO  11:24:16,984 - #44 3
+INFO  11:24:16,984 - #6 ;
+INFO  11:24:16,986 - #43 int
+INFO  11:24:16,987 - #43 x
+INFO  11:24:16,987 - #8 ,
+INFO  11:24:16,988 - #43 y
+INFO  11:24:16,988 - #23 [
+INFO  11:24:16,988 - #24 ]
+INFO  11:24:16,988 - #6 ;
+INFO  11:24:16,989 - #3 {
+INFO  11:24:16,990 - #9 void
+INFO  11:24:16,990 - #43 main
+INFO  11:24:16,990 - #21 (
+INFO  11:24:16,990 - #22 )
+INFO  11:24:16,991 - #3 {
+INFO  11:24:16,992 - #17 print
+INFO  11:24:16,993 - #21 (
+INFO  11:24:16,993 - #44 1
+INFO  11:24:16,995 - #22 )
+INFO  11:24:16,995 - #6 ;
+INFO  11:24:16,995 - #4 }
+INFO  11:24:16,995 - #4 }
+INFO  11:24:17,001 - Program(
+  ProgramName(
+   Vlada
+  ) [ProgramName]
+  ConVarDecList_var(
+    ConVarDecList_con(
+      ConVarDecList_e(
+      ) [ConVarDecList_e]
+      ConDecList(
+        Type(
+         int
+        ) [Type]
+        ConDecl(
+         pi
+          Constant_num(
+           3
+          ) [Constant_num]
+        ) [ConDecl]
+        ConDeclMore_e(
+        ) [ConDeclMore_e]
+      ) [ConDecList]
+    ) [ConVarDecList_con]
+    VarDecl(
+      Type(
+       int
+      ) [Type]
+      VarDecVar_ident(
+       x
+      ) [VarDecVar_ident]
+      VarDeclMore_comma(
+        VarDecVar_array(
+         y
+        ) [VarDecVar_array]
+        VarDeclMore_e(
+        ) [VarDeclMore_e]
+      ) [VarDeclMore_comma]
+    ) [VarDecl]
+  ) [ConVarDecList_var]
+  MethodDeclList_m(
+    MethodDecl(
+      MethodInfo_void(
+       main
+      ) [MethodInfo_void]
+      FormPars_e(
+      ) [FormPars_e]
+      VarDeclList_e(
+      ) [VarDeclList_e]
+      StatementMore_list(
+        StatementMore_e(
+        ) [StatementMore_e]
+        StatementNonTerm_single(
+          Statement_print(
+            Expr_term(
+              Term_factor(
+                Factor_plus(
+                  FactorSub_number(
+                   1
+                  ) [FactorSub_number]
+                ) [Factor_plus]
+              ) [Term_factor]
+            ) [Expr_term]
+          ) [Statement_print]
+        ) [StatementNonTerm_single]
+      ) [StatementMore_list]
+    ) [MethodDecl]
+    MethodDeclList_e(
+    ) [MethodDeclList_e]
+  ) [MethodDeclList_m]
+) [Program]
+INFO  11:24:17,001 - =====================================================================
+INFO  11:24:17,010 - Pristup konstanti: pi - pi na liniji 3
+INFO  11:24:17,011 - =====================================================================
+INFO  11:24:17,013 - Generisanje uspesno zavrseno!

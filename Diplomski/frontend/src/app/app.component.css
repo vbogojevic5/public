@@ -1,0 +1,46 @@
+/* App container styles */
+.app-container {
+  min-height: 100vh;
+  background-color: var(--background-color, #f8fafc);
+}
+
+.main-content {
+  min-height: calc(100vh - 70px); /* Subtract header height */
+  height: auto; /* Allow content to expand naturally */
+  transition: margin-left 0.3s ease;
+  background-color: var(--background-color, #f8fafc);
+}
+
+.main-content.with-sidebar {
+  margin-left: 280px; /* Sidebar width */
+}
+
+/* Auth pages styling */
+.auth-page {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  padding: 2rem;
+}
+
+.auth-container {
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+  padding: 2rem;
+  width: 100%;
+  max-width: 400px;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .main-content.with-sidebar {
+    margin-left: 0;
+  }
+  
+  .auth-container {
+    padding: 1.5rem;
+  }
+}

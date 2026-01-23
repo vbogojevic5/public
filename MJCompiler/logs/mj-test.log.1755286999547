@@ -1,0 +1,229 @@
+INFO  21:43:09,977 - Compiling source file: D:\Java\workspace\MJCompiler\test\program.mj
+INFO  21:43:09,998 - #2 program
+INFO  21:43:09,998 - #43 Vlada
+INFO  21:43:09,998 - #5 const
+INFO  21:43:09,999 - #43 int
+INFO  21:43:09,999 - #43 pi
+INFO  21:43:09,999 - #7 =
+INFO  21:43:09,999 - #44 3
+INFO  21:43:10,000 - #6 ;
+INFO  21:43:10,001 - #43 int
+INFO  21:43:10,001 - #43 x
+INFO  21:43:10,001 - #8 ,
+INFO  21:43:10,001 - #43 y
+INFO  21:43:10,001 - #23 [
+INFO  21:43:10,001 - #24 ]
+INFO  21:43:10,001 - #6 ;
+INFO  21:43:10,002 - #3 {
+INFO  21:43:10,002 - #43 int
+INFO  21:43:10,002 - #43 ispis
+INFO  21:43:10,002 - #21 (
+INFO  21:43:10,003 - #22 )
+INFO  21:43:10,003 - #3 {
+INFO  21:43:10,004 - #15 return
+INFO  21:43:10,004 - #44 1
+INFO  21:43:10,004 - #6 ;
+INFO  21:43:10,005 - #4 }
+INFO  21:43:10,005 - #9 void
+INFO  21:43:10,005 - #43 main
+INFO  21:43:10,005 - #21 (
+INFO  21:43:10,006 - #22 )
+INFO  21:43:10,006 - #43 int
+INFO  21:43:10,006 - #43 a
+INFO  21:43:10,006 - #8 ,
+INFO  21:43:10,006 - #43 b
+INFO  21:43:10,006 - #8 ,
+INFO  21:43:10,006 - #43 d
+INFO  21:43:10,006 - #23 [
+INFO  21:43:10,006 - #24 ]
+INFO  21:43:10,006 - #6 ;
+INFO  21:43:10,006 - #43 char
+INFO  21:43:10,006 - #43 c
+INFO  21:43:10,006 - #23 [
+INFO  21:43:10,006 - #24 ]
+INFO  21:43:10,006 - #6 ;
+INFO  21:43:10,006 - #3 {
+INFO  21:43:10,006 - #43 a
+INFO  21:43:10,006 - #7 =
+INFO  21:43:10,007 - #43 ispis
+INFO  21:43:10,007 - #21 (
+INFO  21:43:10,007 - #22 )
+INFO  21:43:10,008 - #6 ;
+INFO  21:43:10,008 - #17 print
+INFO  21:43:10,008 - #21 (
+INFO  21:43:10,008 - #43 a
+INFO  21:43:10,008 - #22 )
+INFO  21:43:10,008 - #6 ;
+INFO  21:43:10,008 - #4 }
+INFO  21:43:10,008 - #4 }
+INFO  21:43:10,010 - Program(
+  ProgramName(
+   Vlada
+  ) [ProgramName]
+  ConVarDecList_var(
+    ConVarDecList_con(
+      ConVarDecList_e(
+      ) [ConVarDecList_e]
+      ConDecList(
+        Type(
+         int
+        ) [Type]
+        ConDecl(
+         pi
+          Constant_num(
+           3
+          ) [Constant_num]
+        ) [ConDecl]
+        ConDeclMore_e(
+        ) [ConDeclMore_e]
+      ) [ConDecList]
+    ) [ConVarDecList_con]
+    VarDecl(
+      Type(
+       int
+      ) [Type]
+      VarDecVar_ident(
+       x
+      ) [VarDecVar_ident]
+      VarDeclMore_comma(
+        VarDecVar_array(
+         y
+        ) [VarDecVar_array]
+        VarDeclMore_e(
+        ) [VarDeclMore_e]
+      ) [VarDeclMore_comma]
+    ) [VarDecl]
+  ) [ConVarDecList_var]
+  MethodDeclList_m(
+    MethodDecl(
+      MethodInfo_type(
+        Type(
+         int
+        ) [Type]
+       ispis
+      ) [MethodInfo_type]
+      FormPars_e(
+      ) [FormPars_e]
+      VarDeclList_e(
+      ) [VarDeclList_e]
+      StatementMore_list(
+        StatementMore_e(
+        ) [StatementMore_e]
+        StatementNonTerm_single(
+          Statement_return_expr(
+            Expr_term(
+              Term_factor(
+                Factor_plus(
+                  FactorSub_number(
+                   1
+                  ) [FactorSub_number]
+                ) [Factor_plus]
+              ) [Term_factor]
+            ) [Expr_term]
+          ) [Statement_return_expr]
+        ) [StatementNonTerm_single]
+      ) [StatementMore_list]
+    ) [MethodDecl]
+    MethodDeclList_m(
+      MethodDecl(
+        MethodInfo_void(
+         main
+        ) [MethodInfo_void]
+        FormPars_e(
+        ) [FormPars_e]
+        VarDeclList_v(
+          VarDeclList_v(
+            VarDeclList_e(
+            ) [VarDeclList_e]
+            VarDecl(
+              Type(
+               int
+              ) [Type]
+              VarDecVar_ident(
+               a
+              ) [VarDecVar_ident]
+              VarDeclMore_comma(
+                VarDecVar_ident(
+                 b
+                ) [VarDecVar_ident]
+                VarDeclMore_comma(
+                  VarDecVar_array(
+                   d
+                  ) [VarDecVar_array]
+                  VarDeclMore_e(
+                  ) [VarDeclMore_e]
+                ) [VarDeclMore_comma]
+              ) [VarDeclMore_comma]
+            ) [VarDecl]
+          ) [VarDeclList_v]
+          VarDecl(
+            Type(
+             char
+            ) [Type]
+            VarDecVar_array(
+             c
+            ) [VarDecVar_array]
+            VarDeclMore_e(
+            ) [VarDeclMore_e]
+          ) [VarDecl]
+        ) [VarDeclList_v]
+        StatementMore_list(
+          StatementMore_list(
+            StatementMore_e(
+            ) [StatementMore_e]
+            StatementNonTerm_single(
+              Statement_designator(
+                DesignatorStatement_assign(
+                  Designator_ident(
+                   a
+                  ) [Designator_ident]
+                  Assignop(
+                  ) [Assignop]
+                  Expr_term(
+                    Term_factor(
+                      Factor_plus(
+                        FactorSub_call(
+                          Designator_ident(
+                           ispis
+                          ) [Designator_ident]
+                          ActPars_e(
+                            ActParsBegin(
+                            ) [ActParsBegin]
+                          ) [ActPars_e]
+                        ) [FactorSub_call]
+                      ) [Factor_plus]
+                    ) [Term_factor]
+                  ) [Expr_term]
+                ) [DesignatorStatement_assign]
+              ) [Statement_designator]
+            ) [StatementNonTerm_single]
+          ) [StatementMore_list]
+          StatementNonTerm_single(
+            Statement_print(
+              Expr_term(
+                Term_factor(
+                  Factor_plus(
+                    FactorSub_designator(
+                      Designator_ident(
+                       a
+                      ) [Designator_ident]
+                    ) [FactorSub_designator]
+                  ) [Factor_plus]
+                ) [Term_factor]
+              ) [Expr_term]
+            ) [Statement_print]
+          ) [StatementNonTerm_single]
+        ) [StatementMore_list]
+      ) [MethodDecl]
+      MethodDeclList_e(
+      ) [MethodDeclList_e]
+    ) [MethodDeclList_m]
+  ) [MethodDeclList_m]
+) [Program]
+INFO  21:43:10,010 - =====================================================================
+INFO  21:43:10,014 - Pristup konstanti: pi - pi na liniji 3
+INFO  21:43:10,015 - Pristup lokalnoj promenljivoj a - rs.etf.pp1.symboltable.concepts.Obj@1372ed45 na liniji 12
+INFO  21:43:10,015 - Poziv funkcije ispis - 3 na liniji 12
+INFO  21:43:10,015 - Pristup lokalnoj promenljivoj a - rs.etf.pp1.symboltable.concepts.Obj@1372ed45 na liniji 14
+INFO  21:43:10,015 - =====================================================================
+INFO  21:43:10,017 - Generisanje uspesno zavrseno!

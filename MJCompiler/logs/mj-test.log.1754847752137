@@ -1,0 +1,80 @@
+INFO  19:35:02,882 - Compiling source file: D:\Java\workspace\MJCompiler\test\program.mj
+INFO  19:35:02,907 - #2 program
+INFO  19:35:02,907 - #43 Vlada
+INFO  19:35:02,907 - #5 const
+INFO  19:35:02,908 - #43 int
+INFO  19:35:02,908 - #43 pi
+INFO  19:35:02,909 - #7 =
+INFO  19:35:02,909 - #44 3
+INFO  19:35:02,910 - #6 ;
+INFO  19:35:02,911 - #5 const
+INFO  19:35:02,911 - #43 int
+INFO  19:35:02,911 - #43 pi
+INFO  19:35:02,911 - #7 =
+INFO  19:35:02,911 - #44 33
+INFO  19:35:02,912 - #6 ;
+INFO  19:35:02,912 - #3 {
+INFO  19:35:02,912 - #9 void
+INFO  19:35:02,912 - #43 main
+INFO  19:35:02,912 - #21 (
+INFO  19:35:02,912 - #22 )
+INFO  19:35:02,913 - #3 {
+INFO  19:35:02,913 - #4 }
+INFO  19:35:02,914 - #4 }
+INFO  19:35:02,916 - Program(
+  ProgramName(
+   Vlada
+  ) [ProgramName]
+  ConVarDecList_con(
+    ConVarDecList_con(
+      ConVarDecList_e(
+      ) [ConVarDecList_e]
+      ConDecList(
+        Type(
+         int
+        ) [Type]
+        ConDecl(
+         pi
+          Constant_num(
+           3
+          ) [Constant_num]
+        ) [ConDecl]
+        ConDeclMore_e(
+        ) [ConDeclMore_e]
+      ) [ConDecList]
+    ) [ConVarDecList_con]
+    ConDecList(
+      Type(
+       int
+      ) [Type]
+      ConDecl(
+       pi
+        Constant_num(
+         33
+        ) [Constant_num]
+      ) [ConDecl]
+      ConDeclMore_e(
+      ) [ConDeclMore_e]
+    ) [ConDecList]
+  ) [ConVarDecList_con]
+  MethodDeclList_m(
+    MethodDecl(
+      MethodSignature_void(
+       main
+        FormPars_e(
+        ) [FormPars_e]
+      ) [MethodSignature_void]
+      VarDeclList_e(
+      ) [VarDeclList_e]
+      Statements_e(
+      ) [Statements_e]
+    ) [MethodDecl]
+    MethodDeclList_e(
+    ) [MethodDeclList_e]
+  ) [MethodDeclList_m]
+) [Program]
+INFO  19:35:02,932 - =====================================================================
+ERROR 19:35:02,937 - Dvostruka definicija konstante: pi na liniji 3
+ERROR 19:35:02,937 - Dvostruka definicija konstante: pi na liniji 4
+INFO  19:35:02,937 - =====================================================================
+ERROR 19:35:02,937 - Parsiranje NIJE uspesno zavrseno!

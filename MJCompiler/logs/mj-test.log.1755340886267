@@ -1,0 +1,154 @@
+INFO  12:40:37,169 - Compiling source file: D:\Java\workspace\MJCompiler\test\program.mj
+INFO  12:40:37,190 - #2 program
+INFO  12:40:37,190 - #43 Vlada
+INFO  12:40:37,190 - #3 {
+INFO  12:40:37,191 - #9 void
+INFO  12:40:37,191 - #43 main
+INFO  12:40:37,191 - #21 (
+INFO  12:40:37,191 - #22 )
+INFO  12:40:37,191 - #43 int
+INFO  12:40:37,191 - #43 i
+INFO  12:40:37,192 - #6 ;
+INFO  12:40:37,192 - #3 {
+INFO  12:40:37,193 - #43 i
+INFO  12:40:37,194 - #7 =
+INFO  12:40:37,194 - #44 3
+INFO  12:40:37,195 - #6 ;
+INFO  12:40:37,195 - #19 do
+INFO  12:40:37,195 - #3 {
+INFO  12:40:37,196 - #17 print
+INFO  12:40:37,196 - #21 (
+INFO  12:40:37,196 - #43 i
+INFO  12:40:37,196 - #40 ++
+ERROR 12:40:37,196 - 
+Sintaksna greska na liniji 11
+INFO  12:40:37,197 - #22 )
+INFO  12:40:37,197 - #6 ;
+INFO  12:40:37,197 - #4 }
+INFO  12:40:37,197 - #12 while
+INFO  12:40:37,197 - #21 (
+ERROR 12:40:37,197 - Oporavak: designator
+INFO  12:40:37,199 - #43 i
+INFO  12:40:37,199 - #36 <
+INFO  12:40:37,199 - #44 6
+INFO  12:40:37,199 - #22 )
+INFO  12:40:37,201 - #6 ;
+INFO  12:40:37,201 - #4 }
+INFO  12:40:37,201 - #4 }
+INFO  12:40:37,203 - Program(
+  ProgramName(
+   Vlada
+  ) [ProgramName]
+  ConVarDecList_e(
+  ) [ConVarDecList_e]
+  MethodDeclList_m(
+    MethodDecl(
+      MethodInfo_void(
+       main
+      ) [MethodInfo_void]
+      FormPars_e(
+      ) [FormPars_e]
+      VarDeclList_v(
+        VarDeclList_e(
+        ) [VarDeclList_e]
+        VarDecl(
+          Type(
+           int
+          ) [Type]
+          VarDecVar_ident(
+           i
+          ) [VarDecVar_ident]
+          VarDeclMore_e(
+          ) [VarDeclMore_e]
+        ) [VarDecl]
+      ) [VarDeclList_v]
+      StatementMore_list(
+        StatementMore_list(
+          StatementMore_e(
+          ) [StatementMore_e]
+          StatementNonTerm_single(
+            Statement_designator(
+              DesignatorStatement_assign(
+                Designator_ident(
+                 i
+                ) [Designator_ident]
+                Assignop(
+                ) [Assignop]
+                Expr_term(
+                  Term_factor(
+                    Factor_plus(
+                      FactorSub_number(
+                       3
+                      ) [FactorSub_number]
+                    ) [Factor_plus]
+                  ) [Term_factor]
+                ) [Expr_term]
+              ) [DesignatorStatement_assign]
+            ) [Statement_designator]
+          ) [StatementNonTerm_single]
+        ) [StatementMore_list]
+        StatementNonTerm_single(
+          Statement_do_while(
+            DoSeparate(
+            ) [DoSeparate]
+            StatementNonTerm_multiple(
+              Statements(
+                StatementMore_list(
+                  StatementMore_e(
+                  ) [StatementMore_e]
+                  StatementNonTerm_single(
+                    Statement_designator(
+                      DesignatorStatement_assign_error(
+                      ) [DesignatorStatement_assign_error]
+                    ) [Statement_designator]
+                  ) [StatementNonTerm_single]
+                ) [StatementMore_list]
+              ) [Statements]
+            ) [StatementNonTerm_multiple]
+            Condition(
+              CondTermList_term(
+                CondTerm(
+                  CondFactList_fact(
+                    CondFact_relop(
+                      Expr_term(
+                        Term_factor(
+                          Factor_plus(
+                            FactorSub_designator(
+                              Designator_ident(
+                               i
+                              ) [Designator_ident]
+                            ) [FactorSub_designator]
+                          ) [Factor_plus]
+                        ) [Term_factor]
+                      ) [Expr_term]
+                      Relop_lt(
+                      ) [Relop_lt]
+                      Expr_term(
+                        Term_factor(
+                          Factor_plus(
+                            FactorSub_number(
+                             6
+                            ) [FactorSub_number]
+                          ) [Factor_plus]
+                        ) [Term_factor]
+                      ) [Expr_term]
+                    ) [CondFact_relop]
+                  ) [CondFactList_fact]
+                ) [CondTerm]
+              ) [CondTermList_term]
+            ) [Condition]
+            DoWhileComma_e(
+            ) [DoWhileComma_e]
+          ) [Statement_do_while]
+        ) [StatementNonTerm_single]
+      ) [StatementMore_list]
+    ) [MethodDecl]
+    MethodDeclList_e(
+    ) [MethodDeclList_e]
+  ) [MethodDeclList_m]
+) [Program]
+INFO  12:40:37,203 - =====================================================================
+INFO  12:40:37,207 - Pristup lokalnoj promenljivoj i - rs.etf.pp1.symboltable.concepts.Obj@25359ed8 na liniji 7
+INFO  12:40:37,207 - Pristup lokalnoj promenljivoj i - rs.etf.pp1.symboltable.concepts.Obj@25359ed8 na liniji 13
+INFO  12:40:37,208 - =====================================================================
+ERROR 12:40:37,208 - Parsiranje NIJE uspesno zavrseno!

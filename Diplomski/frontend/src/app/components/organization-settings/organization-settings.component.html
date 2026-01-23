@@ -1,0 +1,818 @@
+<div class="profile-container">
+
+  <!-- Organization Header -->
+  <div class="section-header">
+    <div class="header-content">
+      <div>
+        <h1 class="profile-title">Organization Settings</h1>
+        <p class="profile-subtitle">Manage your organization settings and preferences</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-secondary" (click)="goBack()">
+        <i class="fas fa-arrow-left"></i>
+        Back
+      </button>
+    </div>
+  </div>
+
+  <!-- Loading State -->
+  <div *ngIf="loading && !organization" class="loading-state">
+    <i class="fa-solid fa-spinner fa-spin"></i>
+    <span>Loading organization...</span>
+  </div>
+
+  <!-- Organization Content -->
+  <div *ngIf="organization" class="profile-content">
+    <!-- Organization Information Card -->
+    <div class="profile-card">
+      <div class="profile-card-header">
+        <h2 class="card-title">Organization Information</h2>
+        
+        <div class="action-buttons">
+          <button 
+            class="btn btn-outline" 
+            (click)="openViewMembersModal()"
+            [disabled]="loading">
+            <i class="fas fa-users"></i>
+            View Members
+          </button>
+          <button 
+            *ngIf="isOwner"
+            class="btn btn-outline" 
+            (click)="openEditOrganizationModal()" 
+            [disabled]="loading"
+          >
+            <i class="fas fa-edit"></i>
+            Edit Organization
+          </button>
+        </div>
+      </div>
+      
+      <div class="profile-card-body">
+        <div class="profile-avatar-section">
+          <div class="profile-avatar">
+            <img *ngIf="organization && organization.avatar_url" [src]="organization.avatar_url" alt="Organization Avatar" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;">
+            <span *ngIf="!organization || !organization.avatar_url" class="avatar-text">{{ getInitials() }}</span>
+          </div>
+          <div class="profile-info">
+            <h3 class="profile-name">{{ organization.name }}</h3>
+            <p class="profile-email" *ngIf="organization.industry">{{ organization.industry }}</p>
+          </div>
+        </div>
+        
+        <!-- Organization Details -->
+        <div class="profile-details">
+          <div class="task-details-grid">
+            <div class="detail-column">
+              <div class="detail-row">
+                <label class="detail-label">Industry</label>
+                <span class="detail-value">{{ organization.industry || 'Not specified' }}</span>
+              </div>
+              <div class="detail-row" *ngIf="organization.owner">
+                <label class="detail-label">Owner</label>
+                <span class="detail-value">{{ organization.owner.first_name }} {{ organization.owner.last_name }}</span>
+              </div>
+            </div>
+            <div class="detail-column">
+              <div class="detail-row">
+                <label class="detail-label">Number of Employees</label>
+                <span class="detail-value">{{ getOrganizationSize() }} employees</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+
+        <div class="detail-group">
+          <div class="detail-label">Description</div>
+          <div class="detail-value">{{ organization.description || 'No description provided' }}</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Task Types Management Card -->
+    <div class="profile-card" *ngIf="isOwner">
+      <div class="profile-card-header">
+        <h2 class="card-title">Task Types</h2>
+        <p class="card-subtitle">Create and manage custom task types for your organization</p>
+      </div>
+      
+      <div class="profile-card-body">
+        <!-- Add New Task Type -->
+        <div class="task-type-form">
+          <form [formGroup]="taskTypeForm" (ngSubmit)="addTaskType()" class="add-task-type-form">
+            <div class="form-group">
+              <label class="form-label">Add New Task Type</label>
+              <div class="input-group">
+                <input 
+                  type="text" 
+                  class="form-input" 
+                  formControlName="newTaskType"
+                  placeholder="Enter task type name (e.g., Bug Fix, Feature Request)"
+                >
+                <button 
+                  type="submit" 
+                  class="btn btn-primary"
+                  [disabled]="!taskTypeForm.valid || !taskTypeForm.get('newTaskType')?.value?.trim()"
+                >
+                  <i class="fas fa-plus"></i>
+                  Add
+                </button>
+              </div>
+              <div *ngIf="taskTypeForm.get('newTaskType')?.invalid && taskTypeForm.get('newTaskType')?.touched" class="form-error">
+                Task type name is required and must be at least 2 characters long.
+              </div>
+            </div>
+          </form>
+        </div>
+        
+        <!-- Current Task Types -->
+        <div class="task-types-list" *ngIf="organization.task_types && organization.task_types.length > 0">
+          <div class="task-types-grid">
+            <div 
+              *ngFor="let taskType of organization.task_types" 
+              class="task-type-item"
+            >
+              <span class="task-type-name">{{ taskType }}</span>
+              <button 
+                class="btn btn-sm btn-danger" 
+                (click)="removeTaskType(taskType)"
+                title="Remove task type"
+              >
+                <i class="fas fa-times"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Empty State -->
+        <div *ngIf="!organization.task_types || organization.task_types.length === 0" class="empty-state">
+          <i class="fas fa-tasks"></i>
+          <p>No custom task types created yet.</p>
+          <p class="text-muted">Add your first task type above to get started.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Integrations Section -->
+    <div class="profile-card" *ngIf="isOwner">
+      <div class="profile-card-header">
+        <h2 class="card-title">
+          <i class="fas fa-plug"></i>
+          Integrations
+        </h2>
+        <p class="card-subtitle">Connect your organization with external services</p>
+      </div>
+      
+      <div class="profile-card-body">
+        <!-- Slack Integration Subsection -->
+        <div class="integration-subsection">
+          <div class="integration-header">
+            <div class="integration-header-content">
+              <div class="integration-title">
+                <i class="fab fa-slack"></i>
+                <h3>Slack Integration</h3>
+              </div>
+              <p class="integration-description text-secondary">Connect your organization with Slack platform and receive notifications in your workspace.</p>
+            </div>
+            
+            <div class="integration-status" [ngClass]="getSlackStatusClass()">
+              <span class="status-indicator"></span>
+              <span class="status-text">{{ getSlackStatusText() }}</span>
+            </div>
+          </div>
+          
+          
+          <!-- Slack Integration Content -->
+          <div class="slack-content" *ngIf="!slackLoading">
+            <!-- Connected State -->
+            <div class="slack-connected" *ngIf="slackIntegration">
+              <div class="slack-info-card">
+                <div class="slack-team-info">
+                  <i class="fab fa-slack"></i>
+                  <div class="team-details">
+                    <h4>{{ slackIntegration.team_name }}</h4>
+                    <p class="team-id">Team ID: {{ slackIntegration.team_id }}</p>
+                  </div>
+                </div>
+                
+                <button 
+                  class="btn btn-secondary" 
+                  (click)="testSlackIntegration()"
+                  [disabled]="slackLoading"
+                >
+                  Test Integration
+                </button>
+              </div>
+              
+              <!-- Channel Configuration -->
+              <div class="slack-channels-section" *ngIf="slackIntegration.channels && slackIntegration.channels.length > 0">
+                <h5>Notification Channels</h5>
+                <div class="channels-grid">
+                  <div *ngFor="let channel of slackIntegration.channels" class="channel-card">
+                    <div class="channel-info">
+                      <i class="fas fa-hashtag"></i>
+                      <span class="channel-name">{{ channel.channel_name }}</span>
+                    </div>
+                    <span class="channel-badge" *ngIf="channel.is_default">Default</span>
+                  </div>
+                </div>
+              </div>
+              
+              <!-- Action Buttons -->
+              <div class="integration-actions">
+                <button 
+                  class="btn btn-primary" 
+                  (click)="configureSlackChannels()"
+                  [disabled]="slackLoading"
+                >
+                  <i class="fas fa-cog"></i>
+                  Configure Channels
+                </button>
+                <button 
+                  class="btn btn-outline" 
+                  (click)="openCustomSlackMessage()"
+                  [disabled]="slackLoading"
+                >
+                  <i class="fas fa-paper-plane"></i>
+                  Send Message
+                </button>
+                <button 
+                  class="btn btn-danger" 
+                  (click)="disconnectSlack()"
+                  [disabled]="slackLoading"
+                >
+                  <i class="fas fa-unlink"></i>
+                  Disconnect
+                </button>
+              </div>
+            </div>
+            
+            <!-- Not Connected State -->
+            <div class="slack-disconnected" *ngIf="!slackIntegration">
+              <div class="slack-disconnected-content">
+                <div class="slack-icon-large">
+                  <i class="fab fa-slack"></i>
+                </div>
+                <h4>Connect to Slack</h4>
+                <p>Integrate your organization with Slack to receive task notifications directly in your workspace.</p>
+                <ul class="slack-benefits">
+                  <li><i class="fas fa-check"></i> Real-time task notifications</li>
+                  <li><i class="fas fa-check"></i> Task updates and status changes</li>
+                  <li><i class="fas fa-check"></i> Custom channel selection</li>
+                  <li><i class="fas fa-check"></i> Rich message formatting</li>
+                </ul>
+                <button 
+                  class="btn btn-primary btn-lg" 
+                  (click)="connectSlack()"
+                  [disabled]="slackLoading"
+                >
+                  <i class="fab fa-slack"></i>
+                  Connect to Slack
+                </button>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Loading State -->
+          <div class="slack-loading" *ngIf="slackLoading">
+            <div class="loading-spinner"></div>
+            <span>{{ slackLoadingMessage }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- View Members Modal -->
+<div class="modal-overlay" *ngIf="showViewMembersModal" (click)="closeViewMembersModal()">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3 class="modal-title">Organization Members</h3>
+      <button class="modal-close" (click)="closeViewMembersModal()">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+    
+    <div class="modal-body">
+      <div class="team-members-list">
+        <div *ngFor="let member of organizationMembers" class="team-member-item">
+          <div class="member-content" (click)="viewUserProfile(member)">
+            <div class="member-avatar">
+              <img *ngIf="member.avatar_url" [src]="member.avatar_url" alt="Avatar" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;">
+              <span *ngIf="!member.avatar_url">{{ getMemberInitials(member.first_name, member.last_name) }}</span>
+            </div>
+            <div class="member-info">
+              <div class="member-name">
+                {{ member.first_name }} {{ member.last_name }}
+              </div>
+              <div class="member-email text-secondary">
+                {{ member.email }}
+              </div>
+            </div>
+            <div class="member-role" [ngClass]="member.role.toLowerCase()">
+              {{ member.role }}
+            </div>
+          </div>
+          <div class="member-actions" *ngIf="isOwner && member._id && member.role !== 'owner'" (click)="$event.stopPropagation()">
+            <button 
+              class="btn btn-sm btn-outline" 
+              (click)="promoteMember(member)"
+              [disabled]="membersLoading || member.role === 'manager'"
+              title="Promote to Manager">
+              <i class="fas fa-arrow-up"></i>
+              Promote
+            </button>
+            <button 
+              class="btn btn-sm btn-danger" 
+              (click)="kickMember(member)"
+              [disabled]="membersLoading">
+              <i class="fas fa-user-times"></i>
+              Kick
+            </button>
+          </div>
+        </div>
+        
+        <div *ngIf="organizationMembers.length === 0" class="empty-team-members">
+          <i class="fas fa-users"></i>
+          <p>No members found</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Slack Channel Configuration Modal -->
+<div class="modal-overlay" *ngIf="showSlackChannelModal" (click)="closeSlackChannelModal()">
+  <div class="modal-content slack-modal" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3 class="modal-title">
+        <i class="fab fa-slack"></i>
+        Configure Slack Channels
+      </h3>
+      <button class="modal-close" (click)="closeSlackChannelModal()">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+    
+    <div class="modal-body">
+      <div class="slack-channels-config">
+        
+        <!-- Available Channels -->
+        <div class="channels-section" *ngIf="availableChannels.length > 0">
+          <h4>Available Channels</h4>
+          <div class="channels-grid-2">
+            <div 
+              *ngFor="let channel of availableChannels" 
+              class="channel-option"
+              [class.selected]="isChannelSelected(channel.id)"
+              (click)="toggleChannelSelection(channel)"
+            >
+              <div class="channel-info">
+                <i class="fas fa-hashtag"></i>
+                <span class="channel-name">{{ channel.name }}</span>
+              </div>
+              <div class="channel-actions">
+                <input 
+                  type="checkbox" 
+                  [checked]="isChannelSelected(channel.id)"
+                  (change)="toggleChannelSelection(channel)"
+                >
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Selected Channels -->
+        <div class="selected-channels" *ngIf="selectedChannels.length > 0">
+          <h4>Selected Channels</h4>
+          <div class="selected-channels-list">
+            <div 
+              *ngFor="let channel of selectedChannels" 
+              class="selected-channel-item"
+            >
+              <i class="fas fa-hashtag"></i>
+              <span>{{ channel.name }}</span>
+              <span class="default-badge" *ngIf="channel.is_default">Default</span>
+              <button 
+                class="btn btn-sm btn-danger" 
+                (click)="removeChannel(channel.id)"
+              >
+                <i class="fas fa-times"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+        
+        <!-- No Channels Available -->
+        <div class="no-channels" *ngIf="availableChannels.length === 0 && !channelsLoading">
+          <i class="fas fa-exclamation-triangle"></i>
+          <p>No channels available. Make sure your Slack app has the necessary permissions.</p>
+        </div>
+        
+        <!-- Loading Channels -->
+        <div class="channels-loading" *ngIf="channelsLoading">
+          <i class="fa-solid fa-spinner fa-spin"></i>
+          <span>Loading channels...</span>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button 
+          class="btn btn-secondary" 
+          (click)="closeSlackChannelModal()"
+          [disabled]="savingChannels"
+        >
+          Cancel
+        </button>
+        <button 
+          class="btn btn-primary" 
+          (click)="saveSlackChannels()"
+          [disabled]="savingChannels || selectedChannels.length === 0"
+        >
+          <i class="fa-solid fa-spinner fa-spin" *ngIf="savingChannels"></i>
+          {{ savingChannels ? 'Saving...' : 'Save Configuration' }}
+        </button>
+      </div>
+    </div>
+    
+  </div>
+</div>
+
+<!-- Custom Slack Message Modal -->
+<div class="modal-overlay" *ngIf="showCustomSlackMessageModal" (click)="closeCustomSlackMessageModal()">
+  <div class="modal-content slack-message-modal" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3 class="modal-title">
+        <i class="fab fa-slack"></i>
+        Send to Slack
+      </h3>
+      <button class="modal-close" (click)="closeCustomSlackMessageModal()">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+    
+    <div class="modal-body">
+      <!-- Option Selection (shown first) -->
+      <div *ngIf="!slackMessageType" class="slack-option-selection">
+        <h4>What would you like to send?</h4>
+        <div class="option-buttons">
+          <button 
+            class="btn btn-outline option-btn" 
+            (click)="selectSlackMessageType('message')"
+          >
+            <i class="fas fa-paper-plane"></i>
+            <span>Custom Message</span>
+            <small>Send a text message to Slack channels</small>
+          </button>
+          <button 
+            class="btn btn-outline option-btn" 
+            (click)="selectSlackMessageType('poll')"
+          >
+            <i class="fas fa-poll"></i>
+            <span>Create Poll</span>
+            <small>Create an interactive poll for team voting</small>
+          </button>
+        </div>
+      </div>
+
+      <!-- Custom Message Form -->
+      <div *ngIf="slackMessageType === 'message'" class="slack-message-form">
+        <div class="form-group">
+          <label class="form-label">Message</label>
+          <div class="message-input-wrapper">
+            <textarea 
+              class="form-input message-textarea" 
+              [(ngModel)]="customSlackMessage" 
+              name="customSlackMessage"
+              placeholder="Enter your message..."
+              rows="6"
+              maxlength="4000"
+            ></textarea>
+            <div class="message-preview">
+              <div class="preview-header">
+                <i class="fab fa-slack"></i>
+                <span>Preview</span>
+              </div>
+              <div class="preview-content" [innerHTML]="getMessagePreview()"></div>
+            </div>
+          </div>
+          <div class="message-info">
+            <span class="character-count">{{ customSlackMessage.length }}/4000 characters</span>
+            <span class="everyone-tag">@everyone will be automatically added</span>
+          </div>
+        </div>
+        
+        <div class="form-group" *ngIf="slackIntegration?.channels && slackIntegration.channels.length > 0">
+          <label class="form-label">Send to Channel</label>
+          <div class="custom-dropdown">
+            <div class="custom-dropdown-container">
+              <input 
+                type="text" 
+                class="form-input custom-dropdown-input" 
+                [value]="getSelectedChannelName()" 
+                placeholder="Select a channel..." 
+                readonly 
+                (click)="onChannelDropdownClick()" 
+                (blur)="onChannelDropdownBlur()"
+              >
+              <i class="fas fa-chevron-down custom-dropdown-icon" (click)="onChannelDropdownClick()"></i>
+            </div>
+            <div class="custom-dropdown-content" *ngIf="showChannelDropdown" (mousedown)="$event.preventDefault()">
+              <div class="custom-dropdown-option" (click)="onChannelChange('')">
+                <span class="custom-dropdown-label">Select a channel...</span>
+              </div>
+              <div *ngFor="let channel of slackIntegration.channels" class="custom-dropdown-option" (click)="onChannelChange(channel.channel_id)">
+                <span class="custom-dropdown-label">#{{ channel.channel_name }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Poll Creation Form -->
+      <div *ngIf="slackMessageType === 'poll'" class="slack-poll-form">
+        <div class="form-group">
+          <label class="form-label">Poll Question *</label>
+          <input 
+            type="text" 
+            class="form-input" 
+            [(ngModel)]="pollQuestion" 
+            name="pollQuestion"
+            placeholder="What would you like to ask?"
+            maxlength="200"
+          >
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Poll Options *</label>
+          <div class="poll-options">
+            <div *ngFor="let option of pollOptions; let i = index; trackBy: trackByIndex" class="poll-option-item">
+              <input 
+                type="text" 
+                class="form-input poll-option-input" 
+                [value]="option"
+                (input)="updatePollOption(i, $event)"
+                [name]="'pollOption' + i"
+                [placeholder]="'Option ' + (i + 1)"
+                maxlength="100"
+              >
+              <button 
+                *ngIf="pollOptions.length > 2"
+                class="btn btn-sm btn-danger remove-option" 
+                (click)="removePollOption(i)"
+                type="button"
+              >
+                <i class="fas fa-times"></i>
+              </button>
+            </div>
+          </div>
+          <button 
+            *ngIf="pollOptions.length < 10"
+            class="btn btn-sm btn-outline add-option" 
+            (click)="addPollOption()"
+            type="button"
+          >
+            <i class="fas fa-plus"></i>
+            Add Option
+          </button>
+          <div class="form-help">Minimum 2 options, maximum 10 options</div>
+        </div>
+
+        <div class="form-group" *ngIf="slackIntegration?.channels && slackIntegration.channels.length > 0">
+          <label class="form-label">Send to Channel</label>
+          <div class="custom-dropdown">
+            <div class="custom-dropdown-container">
+              <input 
+                type="text" 
+                class="form-input custom-dropdown-input" 
+                [value]="getSelectedChannelName()" 
+                placeholder="Select a channel..." 
+                readonly 
+                (click)="onChannelDropdownClick()" 
+                (blur)="onChannelDropdownBlur()"
+              >
+              <i class="fas fa-chevron-down custom-dropdown-icon" (click)="onChannelDropdownClick()"></i>
+            </div>
+            <div class="custom-dropdown-content" *ngIf="showChannelDropdown" (mousedown)="$event.preventDefault()">
+              <div class="custom-dropdown-option" (click)="onChannelChange('')">
+                <span class="custom-dropdown-label">Select a channel...</span>
+              </div>
+              <div *ngFor="let channel of slackIntegration.channels" class="custom-dropdown-option" (click)="onChannelChange(channel.channel_id)">
+                <span class="custom-dropdown-label">#{{ channel.channel_name }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <div *ngIf="customMessageError" class="alert alert-error">
+        {{ customMessageError }}
+      </div>
+
+      <div *ngIf="customMessageSuccess" class="alert alert-success">
+        {{ customMessageSuccess }}
+      </div>
+
+      <div class="modal-actions">
+        <button 
+          class="btn btn-secondary" 
+          (click)="goBackToOptions()"
+          *ngIf="slackMessageType"
+        >
+          <i class="fas fa-arrow-left"></i>
+          Back
+        </button>
+        <button 
+          class="btn btn-secondary" 
+          (click)="closeCustomSlackMessageModal()"
+          [disabled]="sendingCustomMessage || creatingPoll"
+        >
+          Cancel
+        </button>
+        <button 
+          *ngIf="slackMessageType === 'message'"
+          class="btn btn-primary" 
+          (click)="sendCustomSlackMessage()"
+          [disabled]="sendingCustomMessage || !customSlackMessage.trim() || (slackIntegration?.channels && slackIntegration.channels.length > 0 && !selectedSlackChannel)"
+        >
+          <i class="fa-solid fa-spinner fa-spin" *ngIf="sendingCustomMessage"></i>
+          {{ sendingCustomMessage ? 'Sending...' : 'Send Message' }}
+        </button>
+        <button 
+          *ngIf="slackMessageType === 'poll'"
+          class="btn btn-primary" 
+          (click)="createSlackPoll()"
+          [disabled]="creatingPoll || !isPollFormValid()"
+        >
+          <i class="fa-solid fa-spinner fa-spin" *ngIf="creatingPoll"></i>
+          {{ creatingPoll ? 'Creating...' : 'Create Poll' }}
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Edit Organization Modal -->
+<div class="modal-overlay" *ngIf="showEditOrganizationModal" (click)="closeEditOrganizationModal()">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3 class="modal-title">Edit Organization</h3>
+      <button class="modal-close" (click)="closeEditOrganizationModal()">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+    
+    <div class="modal-body">
+        <!-- Avatar Upload Section -->
+        <div class="form-group flex-row items-center gap-5">
+          <div class="profile-avatar">
+            <img *ngIf="organization && organization.avatar_url" [src]="organization.avatar_url" alt="Organization Avatar" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;">
+            <span *ngIf="!organization || !organization.avatar_url" class="avatar-text">{{ getInitials() }}</span>
+          </div>
+          <div class="avatar-upload-controls">
+            <input 
+              type="file" 
+              #avatarInput
+              accept="image/*"
+              (change)="onAvatarSelected($event)"
+              style="display: none;"
+            >
+            <button type="button" class="btn btn-outline btn-sm" (click)="avatarInput.click()">
+              <i class="fas fa-upload"></i> Upload Image
+            </button>
+          </div>
+        </div>
+        
+        <div [formGroup]="organizationForm">
+          <div class="form-group">
+            <label class="form-label">Organization Name *</label>
+            <input 
+              type="text" 
+              class="form-input" 
+              formControlName="name"
+            placeholder="Enter organization name"
+          >
+            <div *ngIf="organizationForm.get('name')?.invalid && organizationForm.get('name')?.touched" class="form-error">
+              Organization name is required and must be at least 2 characters long.
+            </div>
+          </div>
+          
+          <div class="form-group">
+            <label class="form-label">Description</label>
+            <textarea 
+              class="form-textarea" 
+              formControlName="description"
+              placeholder="Enter organization description"
+              rows="3"
+            ></textarea>
+          </div>
+          
+          <div class="form-group">
+            <label class="form-label">Industry</label>
+            <input 
+              type="text" 
+              class="form-input" 
+              formControlName="industry"
+              placeholder="Enter industry (e.g., Technology, Healthcare)"
+            >
+          </div>
+          
+          <div class="form-group">
+            <label class="form-label">Organization Size</label>
+            <div class="custom-dropdown">
+              <div class="custom-dropdown-container">
+                <input 
+                  type="text" 
+                  class="form-input custom-dropdown-input" 
+                  [value]="getSelectedSizeName()" 
+                  placeholder="Select size" 
+                  readonly 
+                  (click)="onSizeDropdownClick()" 
+                  (blur)="onSizeDropdownBlur()"
+                >
+                <i class="fas fa-chevron-down custom-dropdown-icon" (click)="onSizeDropdownClick()"></i>
+              </div>
+              <div class="custom-dropdown-content" *ngIf="showSizeDropdown" (mousedown)="$event.preventDefault()">
+                <div class="custom-dropdown-option" (click)="onSizeChange('')">
+                  <span class="custom-dropdown-label">Select size</span>
+                </div>
+                <div class="custom-dropdown-option" (click)="onSizeChange('1-10')">
+                  <span class="custom-dropdown-label">1-10 employees</span>
+                </div>
+                <div class="custom-dropdown-option" (click)="onSizeChange('11-50')">
+                  <span class="custom-dropdown-label">11-50 employees</span>
+                </div>
+                <div class="custom-dropdown-option" (click)="onSizeChange('51-200')">
+                  <span class="custom-dropdown-label">51-200 employees</span>
+                </div>
+                <div class="custom-dropdown-option" (click)="onSizeChange('201-500')">
+                  <span class="custom-dropdown-label">201-500 employees</span>
+                </div>
+                <div class="custom-dropdown-option" (click)="onSizeChange('500+')">
+                  <span class="custom-dropdown-label">500+ employees</span>
+                </div>
+              </div>
+            </div>
+            <!-- Hidden input for form control -->
+            <input type="hidden" formControlName="size">
+          </div>
+        </div>
+
+      <div class="modal-actions">
+        <button 
+          class="btn btn-secondary" 
+          (click)="closeEditOrganizationModal()"
+          [disabled]="savingOrganization"
+        >
+          Cancel
+        </button>
+        <button 
+          class="btn btn-primary" 
+          (click)="saveOrganization()"
+          [disabled]="savingOrganization || !organizationForm.valid"
+        >
+          <i class="fa-solid fa-spinner fa-spin" *ngIf="savingOrganization"></i>
+          {{ savingOrganization ? 'Saving...' : 'Save Changes' }}
+        </button>
+      </div>
+    </div>
+  </div>
+
+<!-- Confirmation Dialog Modal -->
+<div class="modal-overlay" *ngIf="showConfirmDialog" (click)="closeConfirmDialog()">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3 class="modal-title">{{ customMessageSuccess || customMessageError ? 'Message' : 'Confirm Action' }}</h3>
+      <button class="modal-close" (click)="closeConfirmDialog()">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+    
+    <div class="modal-body">
+      <div *ngIf="customMessageSuccess" class="alert alert-success">
+        {{ customMessageSuccess }}
+      </div>
+      <div *ngIf="customMessageError" class="alert alert-error">
+        {{ customMessageError }}
+      </div>
+      <p *ngIf="confirmMessage" class="confirm-message" style="white-space: pre-line;">{{ confirmMessage }}</p>
+      
+      <div class="modal-actions" *ngIf="confirmMessage">
+        <button type="button" class="btn btn-secondary" (click)="closeConfirmDialog()">
+          Cancel
+        </button>
+        <button type="button" class="btn btn-primary" (click)="confirmAction()">
+          Confirm
+        </button>
+      </div>
+      <div class="modal-actions" *ngIf="!confirmMessage">
+        <button type="button" class="btn btn-primary" (click)="closeConfirmDialog()">
+          OK
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

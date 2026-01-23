@@ -1,0 +1,201 @@
+INFO  13:36:34,038 - Compiling source file: C:\Users\PC\eclipse-workspace\MJCompiler\test\program.mj
+INFO  13:36:34,100 - #2 program
+INFO  13:36:34,100 - #43 Vlada
+INFO  13:36:34,100 - #5 const
+INFO  13:36:34,101 - #43 int
+INFO  13:36:34,101 - #43 pi
+INFO  13:36:34,102 - #7 =
+INFO  13:36:34,102 - #44 3
+INFO  13:36:34,102 - #6 ;
+INFO  13:36:34,104 - #43 int
+INFO  13:36:34,105 - #43 x
+INFO  13:36:34,105 - #8 ,
+INFO  13:36:34,106 - #43 y
+INFO  13:36:34,106 - #23 [
+INFO  13:36:34,106 - #24 ]
+INFO  13:36:34,106 - #6 ;
+INFO  13:36:34,107 - #3 {
+INFO  13:36:34,108 - #9 void
+INFO  13:36:34,108 - #43 main
+INFO  13:36:34,108 - #21 (
+INFO  13:36:34,108 - #22 )
+INFO  13:36:34,109 - #43 int
+INFO  13:36:34,109 - #43 a
+INFO  13:36:34,111 - #8 ,
+INFO  13:36:34,111 - #43 b
+INFO  13:36:34,111 - #6 ;
+INFO  13:36:34,111 - #43 char
+INFO  13:36:34,111 - #43 c
+INFO  13:36:34,111 - #23 [
+INFO  13:36:34,111 - #24 ]
+INFO  13:36:34,111 - #6 ;
+INFO  13:36:34,111 - #3 {
+INFO  13:36:34,112 - #43 c
+INFO  13:36:34,112 - #7 =
+INFO  13:36:34,112 - #18 new
+INFO  13:36:34,113 - #43 int
+INFO  13:36:34,113 - #23 [
+INFO  13:36:34,113 - #44 2
+INFO  13:36:34,113 - #24 ]
+INFO  13:36:34,113 - #6 ;
+INFO  13:36:34,113 - #17 print
+INFO  13:36:34,114 - #21 (
+INFO  13:36:34,114 - #43 c
+INFO  13:36:34,114 - #23 [
+INFO  13:36:34,115 - #44 1
+INFO  13:36:34,115 - #24 ]
+INFO  13:36:34,115 - #22 )
+INFO  13:36:34,115 - #6 ;
+INFO  13:36:34,115 - #4 }
+INFO  13:36:34,115 - #4 }
+INFO  13:36:34,121 - Program(
+  ProgramName(
+   Vlada
+  ) [ProgramName]
+  ConVarDecList_var(
+    ConVarDecList_con(
+      ConVarDecList_e(
+      ) [ConVarDecList_e]
+      ConDecList(
+        Type(
+         int
+        ) [Type]
+        ConDecl(
+         pi
+          Constant_num(
+           3
+          ) [Constant_num]
+        ) [ConDecl]
+        ConDeclMore_e(
+        ) [ConDeclMore_e]
+      ) [ConDecList]
+    ) [ConVarDecList_con]
+    VarDecl(
+      Type(
+       int
+      ) [Type]
+      VarDecVar_ident(
+       x
+      ) [VarDecVar_ident]
+      VarDeclMore_comma(
+        VarDecVar_array(
+         y
+        ) [VarDecVar_array]
+        VarDeclMore_e(
+        ) [VarDeclMore_e]
+      ) [VarDeclMore_comma]
+    ) [VarDecl]
+  ) [ConVarDecList_var]
+  MethodDeclList_m(
+    MethodDecl(
+      MethodInfo_void(
+       main
+      ) [MethodInfo_void]
+      FormPars_e(
+      ) [FormPars_e]
+      VarDeclList_v(
+        VarDeclList_v(
+          VarDeclList_e(
+          ) [VarDeclList_e]
+          VarDecl(
+            Type(
+             int
+            ) [Type]
+            VarDecVar_ident(
+             a
+            ) [VarDecVar_ident]
+            VarDeclMore_comma(
+              VarDecVar_ident(
+               b
+              ) [VarDecVar_ident]
+              VarDeclMore_e(
+              ) [VarDeclMore_e]
+            ) [VarDeclMore_comma]
+          ) [VarDecl]
+        ) [VarDeclList_v]
+        VarDecl(
+          Type(
+           char
+          ) [Type]
+          VarDecVar_array(
+           c
+          ) [VarDecVar_array]
+          VarDeclMore_e(
+          ) [VarDeclMore_e]
+        ) [VarDecl]
+      ) [VarDeclList_v]
+      StatementMore_list(
+        StatementMore_list(
+          StatementMore_e(
+          ) [StatementMore_e]
+          StatementNonTerm_single(
+            Statement_designator(
+              DesignatorStatement_assign(
+                Designator_ident(
+                 c
+                ) [Designator_ident]
+                Assignop(
+                ) [Assignop]
+                Expr_term(
+                  Term_factor(
+                    Factor_plus(
+                      FactorSub_new_array(
+                        Type(
+                         int
+                        ) [Type]
+                        Expr_term(
+                          Term_factor(
+                            Factor_plus(
+                              FactorSub_number(
+                               2
+                              ) [FactorSub_number]
+                            ) [Factor_plus]
+                          ) [Term_factor]
+                        ) [Expr_term]
+                      ) [FactorSub_new_array]
+                    ) [Factor_plus]
+                  ) [Term_factor]
+                ) [Expr_term]
+              ) [DesignatorStatement_assign]
+            ) [Statement_designator]
+          ) [StatementNonTerm_single]
+        ) [StatementMore_list]
+        StatementNonTerm_single(
+          Statement_print(
+            Expr_term(
+              Term_factor(
+                Factor_plus(
+                  FactorSub_designator(
+                    Designator_array(
+                      DesignatorArrayName(
+                       c
+                      ) [DesignatorArrayName]
+                      Expr_term(
+                        Term_factor(
+                          Factor_plus(
+                            FactorSub_number(
+                             1
+                            ) [FactorSub_number]
+                          ) [Factor_plus]
+                        ) [Term_factor]
+                      ) [Expr_term]
+                    ) [Designator_array]
+                  ) [FactorSub_designator]
+                ) [Factor_plus]
+              ) [Term_factor]
+            ) [Expr_term]
+          ) [Statement_print]
+        ) [StatementNonTerm_single]
+      ) [StatementMore_list]
+    ) [MethodDecl]
+    MethodDeclList_e(
+    ) [MethodDeclList_e]
+  ) [MethodDeclList_m]
+) [Program]
+INFO  13:36:34,121 - =====================================================================
+INFO  13:36:34,129 - Pristup konstanti: pi - pi na liniji 3
+INFO  13:36:34,130 - Pristup lokalnoj promenljivoj c - rs.etf.pp1.symboltable.concepts.Obj@7f9a81e8 na liniji 10
+ERROR 13:36:34,130 - Nadekvatna dodela vrednosti u promenljivu: c na liniji 10
+INFO  13:36:34,134 - Pristup elementu niza: c - 5 na liniji 12
+INFO  13:36:34,135 - =====================================================================
+ERROR 13:36:34,135 - Parsiranje NIJE uspesno zavrseno!

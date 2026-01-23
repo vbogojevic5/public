@@ -1,0 +1,58 @@
+<aside class="sidebar">
+  <nav class="sidebar-nav">
+    <ul class="nav-list">
+      <ng-container *ngFor="let item of navItems">
+        <li 
+          *ngIf="canAccessItem(item, currentUser$ | async)"
+          class="nav-item"
+          [class.has-submenu]="item.subItems && item.subItems.length > 0"
+        >
+          <a 
+            [routerLink]="item.route" 
+            routerLinkActive="active"
+            [routerLinkActiveOptions]="{ exact: item.route === '/dashboard' || item.route === '/admin/dashboard' }"
+            class="nav-link"
+          >
+            <i class="{{ item.icon }} nav-icon"></i>
+            <span class="nav-label">{{ item.label }}</span>
+          </a>
+          
+          <!-- Submenu - Always visible -->
+          <ul 
+            *ngIf="item.subItems && item.subItems.length > 0"
+            class="submenu"
+          >
+            <li 
+              *ngFor="let subItem of item.subItems"
+              class="submenu-item"
+            >
+              <a 
+                [routerLink]="subItem.route" 
+                routerLinkActive="active"
+                class="submenu-link"
+              >
+                <i class="{{ subItem.icon }} submenu-icon"></i>
+                <span class="submenu-label">{{ subItem.label }}</span>
+              </a>
+            </li>
+          </ul>
+        </li>
+      </ng-container>
+    </ul>
+  </nav>
+
+  <!-- Settings Section at Bottom -->
+  <div class="sidebar-settings" *ngIf="canAccessSettings(currentUser$ | async)">
+    <div class="settings-divider"></div>
+    <div class="nav-item">
+      <a 
+        [routerLink]="getSettingsItem(currentUser$ | async).route" 
+        routerLinkActive="active"
+        class="nav-link"
+      >
+        <i class="{{ getSettingsItem(currentUser$ | async).icon }} nav-icon"></i>
+        <span class="nav-label">{{ getSettingsItem(currentUser$ | async).label }}</span>
+      </a>
+    </div>
+  </div>
+</aside>

@@ -1,0 +1,79 @@
+INFO  19:43:28,638 - Compiling source file: D:\Java\workspace\MJCompiler\test\program.mj
+INFO  19:43:28,661 - #2 program
+INFO  19:43:28,662 - #43 Vlada
+INFO  19:43:28,662 - #5 const
+INFO  19:43:28,663 - #43 int
+INFO  19:43:28,663 - #43 pi
+INFO  19:43:28,664 - #7 =
+INFO  19:43:28,664 - #45 0
+INFO  19:43:28,664 - #6 ;
+INFO  19:43:28,664 - #5 const
+INFO  19:43:28,665 - #43 int
+INFO  19:43:28,665 - #43 g
+INFO  19:43:28,665 - #7 =
+INFO  19:43:28,665 - #44 33
+INFO  19:43:28,665 - #6 ;
+INFO  19:43:28,665 - #3 {
+INFO  19:43:28,665 - #9 void
+INFO  19:43:28,665 - #43 main
+INFO  19:43:28,665 - #21 (
+INFO  19:43:28,665 - #22 )
+INFO  19:43:28,666 - #3 {
+INFO  19:43:28,666 - #4 }
+INFO  19:43:28,667 - #4 }
+INFO  19:43:28,668 - Program(
+  ProgramName(
+   Vlada
+  ) [ProgramName]
+  ConVarDecList_con(
+    ConVarDecList_con(
+      ConVarDecList_e(
+      ) [ConVarDecList_e]
+      ConDecList(
+        Type(
+         int
+        ) [Type]
+        ConDecl(
+         pi
+          Constant_bool(
+           0
+          ) [Constant_bool]
+        ) [ConDecl]
+        ConDeclMore_e(
+        ) [ConDeclMore_e]
+      ) [ConDecList]
+    ) [ConVarDecList_con]
+    ConDecList(
+      Type(
+       int
+      ) [Type]
+      ConDecl(
+       g
+        Constant_num(
+         33
+        ) [Constant_num]
+      ) [ConDecl]
+      ConDeclMore_e(
+      ) [ConDeclMore_e]
+    ) [ConDecList]
+  ) [ConVarDecList_con]
+  MethodDeclList_m(
+    MethodDecl(
+      MethodSignature_void(
+       main
+        FormPars_e(
+        ) [FormPars_e]
+      ) [MethodSignature_void]
+      VarDeclList_e(
+      ) [VarDeclList_e]
+      Statements_e(
+      ) [Statements_e]
+    ) [MethodDecl]
+    MethodDeclList_e(
+    ) [MethodDeclList_e]
+  ) [MethodDeclList_m]
+) [Program]
+INFO  19:43:28,668 - =====================================================================
+ERROR 19:43:28,672 - Neadekvatna dodela konstanti: pi na liniji 3
+INFO  19:43:28,672 - =====================================================================
+ERROR 19:43:28,673 - Parsiranje NIJE uspesno zavrseno!

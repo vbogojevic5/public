@@ -1,0 +1,97 @@
+<div class="modal-overlay" *ngIf="show" (click)="close()">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3 class="modal-title">Create New Organization</h3>
+      <button class="modal-close" (click)="close()">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+    
+    <form class="modal-body" [formGroup]="organizationForm" (ngSubmit)="submit()">
+      <div class="form-group">
+        <label class="form-label">Organization Name *</label>
+        <input 
+          type="text" 
+          class="form-input" 
+          formControlName="name"
+          placeholder="Enter organization name">
+        <div *ngIf="getFieldError('name')" class="form-error">
+          {{ getFieldError('name') }}
+        </div>
+      </div>
+      
+      <div class="form-group">
+        <label class="form-label">Description</label>
+        <textarea 
+          class="form-input" 
+          formControlName="description"
+          placeholder="Enter organization description"
+          rows="3"></textarea>
+      </div>
+      
+      <div class="form-group">
+        <label class="form-label">Industry</label>
+        <input 
+          type="text" 
+          class="form-input" 
+          formControlName="industry"
+          placeholder="Enter industry (optional)">
+      </div>
+      
+      <div class="form-group">
+        <label class="form-label">Organization Size *</label>
+        <div class="custom-dropdown">
+          <div class="custom-dropdown-container">
+            <input 
+              type="text" 
+              class="form-input custom-dropdown-input" 
+              [value]="selectedSizeName"
+              placeholder="Select organization size..."
+              readonly
+              (click)="toggleSizeDropdown()"
+              (blur)="onSizeDropdownBlur()">
+            <i class="fas fa-chevron-down custom-dropdown-icon" (click)="toggleSizeDropdown()"></i>
+          </div>
+          
+          <div class="custom-dropdown-content" *ngIf="showSizeDropdown" (mousedown)="$event.preventDefault()">
+            <div class="custom-dropdown-option" (click)="selectSize('1-10', '1-10 employees')">
+              <span class="custom-dropdown-label">1-10 employees</span>
+            </div>
+            <div class="custom-dropdown-option" (click)="selectSize('11-50', '11-50 employees')">
+              <span class="custom-dropdown-label">11-50 employees</span>
+            </div>
+            <div class="custom-dropdown-option" (click)="selectSize('51-200', '51-200 employees')">
+              <span class="custom-dropdown-label">51-200 employees</span>
+            </div>
+            <div class="custom-dropdown-option" (click)="selectSize('201-500', '201-500 employees')">
+              <span class="custom-dropdown-label">201-500 employees</span>
+            </div>
+            <div class="custom-dropdown-option" (click)="selectSize('501-1000', '501-1000 employees')">
+              <span class="custom-dropdown-label">501-1000 employees</span>
+            </div>
+            <div class="custom-dropdown-option" (click)="selectSize('1000+', '1000+ employees')">
+              <span class="custom-dropdown-label">1000+ employees</span>
+            </div>
+          </div>
+        </div>
+        <div *ngIf="getFieldError('size')" class="form-error">
+          {{ getFieldError('size') }}
+        </div>
+      </div>
+      
+      <div *ngIf="organizationError" class="form-error">
+        {{ organizationError }}
+      </div>
+      
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" (click)="close()">
+          Cancel
+        </button>
+        <button type="submit" class="btn btn-primary" [disabled]="organizationForm.invalid || organizationLoading">
+          <span *ngIf="organizationLoading" class="spinner"></span>
+          Create Organization
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

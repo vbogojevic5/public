@@ -1,0 +1,40 @@
+INFO  14:28:34,376 - Compiling source file: C:\Users\PC\eclipse-workspace\MJCompiler\test\program.mj
+INFO  14:28:34,410 - #2 program
+INFO  14:28:34,410 - #43 test301
+INFO  14:28:34,411 - #5 const
+INFO  14:28:34,412 - #43 int
+INFO  14:28:34,412 - #43 nula
+INFO  14:28:34,412 - #7 =
+INFO  14:28:34,413 - #44 0
+INFO  14:28:34,413 - #6 ;
+INFO  14:28:34,415 - #5 const
+INFO  14:28:34,416 - #43 int
+INFO  14:28:34,416 - #43 jedan
+INFO  14:28:34,416 - #7 =
+INFO  14:28:34,416 - #44 1
+INFO  14:28:34,416 - #6 ;
+INFO  14:28:34,416 - #5 const
+INFO  14:28:34,416 - #43 int
+INFO  14:28:34,416 - #43 pet
+INFO  14:28:34,416 - #7 =
+INFO  14:28:34,416 - #44 5
+INFO  14:28:34,416 - #6 ;
+INFO  14:28:34,416 - #43 int
+INFO  14:28:34,417 - #43 niz
+INFO  14:28:34,422 - #23 [
+INFO  14:28:34,422 - #24 ]
+INFO  14:28:34,422 - #6 ;
+INFO  14:28:34,422 - #43 char
+INFO  14:28:34,422 - #43 nizch
+INFO  14:28:34,422 - #23 [
+INFO  14:28:34,422 - #24 ]
+INFO  14:28:34,422 - #6 ;
+INFO  14:28:34,422 - #43 int
+INFO  14:28:34,422 - #43 a
+INFO  14:28:34,422 - #6 ;
+INFO  14:28:34,422 - #43 set
+INFO  14:28:34,423 - #43 s1
+INFO  14:28:34,423 - #8 ,
+ERROR 14:28:34,423 - 
+Sintaksna greska na liniji 14
+ERROR 14:28:34,423 - Fatalna greska, parsiranje se ne moze nastaviti na liniji 14
