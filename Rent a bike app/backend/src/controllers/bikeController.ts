@@ -1,0 +1,135 @@
+import { Request, Response, NextFunction } from 'express';
+import * as bikeService from '../services/bikeService';
+import { AppError } from '../utils/errors';
+import { BikeType, BikeStatus } from '@prisma/client';
+
+export const getAllBikes = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+) => {
+  try {
+    const { type, status, latitude, longitude, radius } = req.query;
+
+    const filters: any = {};
+    if (type) filters.type = type as BikeType;
+    if (status) filters.status = status as BikeStatus;
+    if (latitude) filters.latitude = parseFloat(latitude as string);
+    if (longitude) filters.longitude = parseFloat(longitude as string);
+    if (radius) filters.radius = parseFloat(radius as string);
+
+    const bikes = await bikeService.getAllBikes(filters);
+    res.json({
+      success: true,
+      data: bikes,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const getBikeById = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+) => {
+  try {
+    const { id } = req.params;
+    const bike = await bikeService.getBikeById(id);
+    res.json({
+      success: true,
+      data: bike,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const createBike = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+) => {
+  try {
+    const bike = await bikeService.createBike(req.body);
+    res.status(201).json({
+      success: true,
+      message: 'Bike created successfully',
+      data: bike,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const updateBike = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+) => {
+  try {
+    const { id } = req.params;
+    const bike = await bikeService.updateBike(id, req.body);
+    res.json({
+      success: true,
+      message: 'Bike updated successfully',
+      data: bike,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const updateBikeStatus = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+) => {
+  try {
+    const { id } = req.params;
+    const { status } = req.body;
+
+    if (!status || !Object.values(BikeStatus).includes(status)) {
+      throw new AppError('Valid status is required', 400);
+    }
+
+    const bike = await bikeService.updateBikeStatus(id, status as BikeStatus);
+    res.json({
+      success: true,
+      message: 'Bike status updated successfully',
+      data: bike,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const getNearbyBikes = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+) => {
+  try {
+    const { latitude, longitude, radius } = req.query;
+
+    if (!latitude || !longitude) {
+      throw new AppError('Latitude and longitude are required', 400);
+    }
+
+    const lat = parseFloat(latitude as string);
+    const lng = parseFloat(longitude as string);
+    const rad = radius ? parseFloat(radius as string) : 5000;
+
+    if (isNaN(lat) || isNaN(lng)) {
+      throw new AppError('Invalid latitude or longitude', 400);
+    }
+
+    const bikes = await bikeService.getNearbyBikes(lat, lng, rad);
+    res.json({
+      success: true,
+      data: bikes,
+    });
+  } catch (error) {
+    next(error);
+  }
+};

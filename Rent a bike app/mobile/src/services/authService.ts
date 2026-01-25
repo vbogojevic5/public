@@ -1,0 +1,80 @@
+import api from './api';
+import * as SecureStore from 'expo-secure-store';
+
+export interface User {
+  id: string;
+  email: string;
+  firstName: string;
+  lastName: string;
+  role: string;
+}
+
+export interface LoginResponse {
+  user: User;
+  accessToken: string;
+  refreshToken: string;
+}
+
+export const login = async (email: string, password: string): Promise<LoginResponse> => {
+  const response = await api.post<{ success: boolean; data: LoginResponse }>('/auth/login', {
+    email,
+    password,
+  });
+
+  const { accessToken, refreshToken, user } = response.data.data;
+  await SecureStore.setItemAsync('accessToken', accessToken);
+  await SecureStore.setItemAsync('refreshToken', refreshToken);
+
+  return response.data.data;
+};
+
+export const register = async (data: {
+  email: string;
+  password: string;
+  firstName: string;
+  lastName: string;
+  phone?: string;
+}): Promise<User> => {
+  try {
+    console.log('[authService] Sending registration request to:', '/auth/register');
+    console.log('[authService] Request data:', {
+      email: data.email,
+      firstName: data.firstName,
+      lastName: data.lastName,
+      hasPhone: !!data.phone,
+    });
+    
+    const response = await api.post<{ success: boolean; data: User }>('/auth/register', data);
+    
+    console.log('[authService] Registration response received:', {
+      success: response.data.success,
+      userId: response.data.data?.id,
+    });
+    
+    return response.data.data;
+  } catch (error: any) {
+    console.error('[authService] Registration API error:', {
+      message: error.message,
+      response: error.response?.data,
+      status: error.response?.status,
+      statusText: error.response?.statusText,
+      url: error.config?.url,
+      method: error.config?.method,
+    });
+    throw error;
+  }
+};
+
+export const logout = async () => {
+  await SecureStore.deleteItemAsync('accessToken');
+  await SecureStore.deleteItemAsync('refreshToken');
+};
+
+export const getCurrentUser = async (): Promise<User | null> => {
+  try {
+    const response = await api.get<{ success: boolean; data: User }>('/auth/me');
+    return response.data.data;
+  } catch {
+    return null;
+  }
+};

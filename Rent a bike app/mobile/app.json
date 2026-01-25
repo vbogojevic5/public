@@ -1,0 +1,52 @@
+{
+  "expo": {
+    "name": "Rent a Bike",
+    "slug": "rent-a-bike",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "platforms": ["ios", "android", "web"],
+    "userInterfaceStyle": "light",
+    "splash": {
+      "resizeMode": "contain",
+      "backgroundColor": "#ffffff"
+    },
+    "assetBundlePatterns": [
+      "**/*"
+    ],
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.rentabike.app"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#ffffff"
+      },
+      "package": "com.rentabike.app",
+      "permissions": [
+        "CAMERA",
+        "LOCATION",
+        "ACCESS_FINE_LOCATION",
+        "ACCESS_COARSE_LOCATION"
+      ]
+    },
+    "plugins": [
+      [
+        "expo-location",
+        {
+          "locationAlwaysAndWhenInUsePermission": "Allow Rent a Bike to use your location."
+        }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Allow Rent a Bike to access your camera to scan QR codes."
+        }
+      ]
+    ],
+    "scheme": "rentabike",
+    "web": {
+      "bundler": "metro",
+      "output": "single"
+    }
+  }
+}

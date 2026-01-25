@@ -1,0 +1,26 @@
+import rateLimit from 'express-rate-limit';
+import env from '../config/env';
+
+export const authRateLimiter = rateLimit({
+  windowMs: parseInt(env.RATE_LIMIT_WINDOW_MS),
+  max: 5, // 5 requests per window for auth endpoints
+  message: 'Too many login attempts, please try again later',
+  standardHeaders: true,
+  legacyHeaders: false,
+});
+
+export const apiRateLimiter = rateLimit({
+  windowMs: parseInt(env.RATE_LIMIT_WINDOW_MS),
+  max: parseInt(env.RATE_LIMIT_MAX_REQUESTS),
+  message: 'Too many requests, please try again later',
+  standardHeaders: true,
+  legacyHeaders: false,
+});
+
+export const uploadRateLimiter = rateLimit({
+  windowMs: 3600000, // 1 hour
+  max: 10, // 10 uploads per hour
+  message: 'Too many file uploads, please try again later',
+  standardHeaders: true,
+  legacyHeaders: false,
+});
