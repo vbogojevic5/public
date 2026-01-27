@@ -1,0 +1,41 @@
+/* Page-specific styles for Parking Zones page */
+
+.zone-name {
+  font-weight: 600;
+  color: #667eea;
+}
+
+.location-coords {
+  font-family: monospace;
+  font-size: 0.9rem;
+  color: #666;
+}
+
+.zone-form textarea {
+  width: 100%;
+  padding: 0.75rem;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  font-size: 1rem;
+  font-family: inherit;
+  resize: vertical;
+  box-sizing: border-box;
+}
+
+.zone-form textarea:focus {
+  outline: none;
+  border-color: #667eea;
+  box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+}
+
+.btn-delete {
+  color: #e74c3c;
+}
+
+.btn-delete:hover {
+  background: #ffebee;
+}
+
+.zone-details {
+  padding: 1.5rem;
+}

@@ -1,5 +1,5 @@
 import api from './api';
-import * as SecureStore from 'expo-secure-store';
+import * as storage from './storage';
 
 export interface User {
   id: string;
@@ -22,8 +22,8 @@ export const login = async (email: string, password: string): Promise<LoginRespo
   });
 
   const { accessToken, refreshToken, user } = response.data.data;
-  await SecureStore.setItemAsync('accessToken', accessToken);
-  await SecureStore.setItemAsync('refreshToken', refreshToken);
+  await storage.setItem('accessToken', accessToken);
+  await storage.setItem('refreshToken', refreshToken);
 
   return response.data.data;
 };
@@ -66,15 +66,19 @@ export const register = async (data: {
 };
 
 export const logout = async () => {
-  await SecureStore.deleteItemAsync('accessToken');
-  await SecureStore.deleteItemAsync('refreshToken');
+  await storage.deleteItem('accessToken');
+  await storage.deleteItem('refreshToken');
 };
 
 export const getCurrentUser = async (): Promise<User | null> => {
+  console.log('[authService] getCurrentUser called');
   try {
+    console.log('[authService] making API call to /auth/me...');
     const response = await api.get<{ success: boolean; data: User }>('/auth/me');
+    console.log('[authService] /auth/me response received');
     return response.data.data;
-  } catch {
+  } catch (error: any) {
+    console.log('[authService] getCurrentUser error:', error?.message || 'unknown');
     return null;
   }
 };

@@ -1,42 +1,289 @@
-import { useQuery } from '@tanstack/react-query';
+import { useState } from 'react';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import api from '../services/api';
+import { formatDate } from '../utils';
+import './Users.css';
+
+interface User {
+  id: string;
+  email: string;
+  firstName: string;
+  lastName: string;
+  phone?: string;
+  role: string;
+  isActive: boolean;
+  emailVerified: boolean;
+  createdAt: string;
+}
 
 function Users() {
-  const { data: users, isLoading } = useQuery({
-    queryKey: ['users'],
+  const queryClient = useQueryClient();
+  const [filters, setFilters] = useState({
+    search: '',
+    role: '',
+    status: '',
+  });
+  const [selectedUser, setSelectedUser] = useState<User | null>(null);
+
+  const { data: users, isLoading, error } = useQuery({
+    queryKey: ['users', filters],
     queryFn: async () => {
       const response = await api.get('/admin/users');
-      return response.data.data;
+      let data = response.data.data || [];
+      
+      // Client-side filtering
+      if (filters.search) {
+        const searchLower = filters.search.toLowerCase();
+        data = data.filter((user: User) =>
+          user.email.toLowerCase().includes(searchLower) ||
+          user.firstName.toLowerCase().includes(searchLower) ||
+          user.lastName.toLowerCase().includes(searchLower) ||
+          (user.phone && user.phone.includes(searchLower))
+        );
+      }
+      
+      if (filters.role) {
+        data = data.filter((user: User) => user.role === filters.role);
+      }
+      
+      if (filters.status) {
+        const isActive = filters.status === 'active';
+        data = data.filter((user: User) => user.isActive === isActive);
+      }
+      
+      return data;
     },
   });
 
+  const statusMutation = useMutation({
+    mutationFn: async ({ id, isActive }: { id: string; isActive: boolean }) => {
+      const response = await api.patch(`/admin/users/${id}/status`, { isActive });
+      return response.data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['users'] });
+      alert('User status updated successfully!');
+    },
+    onError: (error: any) => {
+      alert(error.response?.data?.message || 'Failed to update user status');
+    },
+  });
+
+  const handleStatusToggle = (user: User) => {
+    const action = user.isActive ? 'deactivate' : 'activate';
+    if (confirm(`Are you sure you want to ${action} this user?`)) {
+      statusMutation.mutate({ id: user.id, isActive: !user.isActive });
+    }
+  };
+
   if (isLoading) {
-    return <div>Loading...</div>;
+    return (
+      <div className="page-loading">
+        <div className="spinner"></div>
+        <p>Loading users...</p>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="page-error">
+        <p>Failed to load users. Please try again.</p>
+      </div>
+    );
   }
 
   return (
-    <div>
-      <h1>Users</h1>
-      <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-        <thead>
-          <tr>
-            <th>Email</th>
-            <th>Name</th>
-            <th>Role</th>
-            <th>Status</th>
-          </tr>
-        </thead>
-        <tbody>
-          {users?.map((user: any) => (
-            <tr key={user.id}>
-              <td>{user.email}</td>
-              <td>{user.firstName} {user.lastName}</td>
-              <td>{user.role}</td>
-              <td>{user.isActive ? 'Active' : 'Inactive'}</td>
+    <div className="page-container">
+      <div className="page-header">
+        <div>
+          <h1>User Management</h1>
+          <p className="page-subtitle">Manage system users</p>
+        </div>
+      </div>
+
+      <div className="filters-section">
+        <div className="filter-group">
+          <label>Search</label>
+          <input
+            type="text"
+            placeholder="Search by email, name, or phone..."
+            value={filters.search}
+            onChange={(e) => setFilters({ ...filters, search: e.target.value })}
+            className="filter-input"
+          />
+        </div>
+        <div className="filter-group">
+          <label>Role</label>
+          <select
+            value={filters.role}
+            onChange={(e) => setFilters({ ...filters, role: e.target.value })}
+            className="filter-select"
+          >
+            <option value="">All Roles</option>
+            <option value="USER">User</option>
+            <option value="ADMIN">Admin</option>
+          </select>
+        </div>
+        <div className="filter-group">
+          <label>Status</label>
+          <select
+            value={filters.status}
+            onChange={(e) => setFilters({ ...filters, status: e.target.value })}
+            className="filter-select"
+          >
+            <option value="">All Statuses</option>
+            <option value="active">Active</option>
+            <option value="inactive">Inactive</option>
+          </select>
+        </div>
+        <button
+          className="btn-secondary"
+          onClick={() => setFilters({ search: '', role: '', status: '' })}
+        >
+          Clear Filters
+        </button>
+      </div>
+
+      <div className="users-table-container">
+        <table className="data-table">
+          <thead>
+            <tr>
+              <th>Email</th>
+              <th>Name</th>
+              <th>Phone</th>
+              <th>Role</th>
+              <th>Status</th>
+              <th>Email Verified</th>
+              <th>Joined</th>
+              <th>Actions</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {users && users.length > 0 ? (
+              users.map((user: User) => (
+                <tr key={user.id}>
+                  <td className="user-email">{user.email}</td>
+                  <td>{user.firstName} {user.lastName}</td>
+                  <td>{user.phone || '-'}</td>
+                  <td>
+                    <span className={`role-badge role-${user.role.toLowerCase()}`}>
+                      {user.role}
+                    </span>
+                  </td>
+                  <td>
+                    <span className={`status-badge ${user.isActive ? 'status-active' : 'status-inactive'}`}>
+                      {user.isActive ? 'Active' : 'Inactive'}
+                    </span>
+                  </td>
+                  <td>
+                    {user.emailVerified ? (
+                      <span className="verified-badge">✓ Verified</span>
+                    ) : (
+                      <span className="unverified-badge">✗ Unverified</span>
+                    )}
+                  </td>
+                  <td>{formatDate(user.createdAt)}</td>
+                  <td>
+                    <div className="action-buttons">
+                      <button
+                        className="btn-icon"
+                        onClick={() => setSelectedUser(user)}
+                        title="View Details"
+                      >
+                        👁️
+                      </button>
+                      <button
+                        className={`btn-icon ${user.isActive ? 'btn-deactivate' : 'btn-activate'}`}
+                        onClick={() => handleStatusToggle(user)}
+                        title={user.isActive ? 'Deactivate' : 'Activate'}
+                      >
+                        {user.isActive ? '🔒' : '🔓'}
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              ))
+            ) : (
+              <tr>
+                <td colSpan={8} className="empty-state">
+                  No users found
+                </td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+      </div>
+
+      {/* User Details Modal */}
+      {selectedUser && (
+        <div className="modal-overlay" onClick={() => setSelectedUser(null)}>
+          <div className="modal-content" onClick={(e) => e.stopPropagation()}>
+            <div className="modal-header">
+              <h2>User Details</h2>
+              <button className="modal-close" onClick={() => setSelectedUser(null)}>
+                ✕
+              </button>
+            </div>
+            <div className="user-details">
+              <div className="detail-row">
+                <span className="detail-label">Email:</span>
+                <span className="detail-value">{selectedUser.email}</span>
+              </div>
+              <div className="detail-row">
+                <span className="detail-label">Name:</span>
+                <span className="detail-value">
+                  {selectedUser.firstName} {selectedUser.lastName}
+                </span>
+              </div>
+              <div className="detail-row">
+                <span className="detail-label">Phone:</span>
+                <span className="detail-value">{selectedUser.phone || 'Not provided'}</span>
+              </div>
+              <div className="detail-row">
+                <span className="detail-label">Role:</span>
+                <span className={`detail-value role-badge role-${selectedUser.role.toLowerCase()}`}>
+                  {selectedUser.role}
+                </span>
+              </div>
+              <div className="detail-row">
+                <span className="detail-label">Status:</span>
+                <span className={`detail-value status-badge ${selectedUser.isActive ? 'status-active' : 'status-inactive'}`}>
+                  {selectedUser.isActive ? 'Active' : 'Inactive'}
+                </span>
+              </div>
+              <div className="detail-row">
+                <span className="detail-label">Email Verified:</span>
+                <span className="detail-value">
+                  {selectedUser.emailVerified ? (
+                    <span className="verified-badge">✓ Verified</span>
+                  ) : (
+                    <span className="unverified-badge">✗ Unverified</span>
+                  )}
+                </span>
+              </div>
+              <div className="detail-row">
+                <span className="detail-label">Joined:</span>
+                <span className="detail-value">{formatDate(selectedUser.createdAt)}</span>
+              </div>
+            </div>
+            <div className="modal-actions">
+              <button
+                className={`btn-primary ${selectedUser.isActive ? 'btn-danger' : ''}`}
+                onClick={() => {
+                  handleStatusToggle(selectedUser);
+                  setSelectedUser(null);
+                }}
+              >
+                {selectedUser.isActive ? 'Deactivate User' : 'Activate User'}
+              </button>
+              <button className="btn-secondary" onClick={() => setSelectedUser(null)}>
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

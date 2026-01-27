@@ -5,6 +5,10 @@ import Bikes from './pages/Bikes';
 import Users from './pages/Users';
 import Rentals from './pages/Rentals';
 import ProblemReports from './pages/ProblemReports';
+import ParkingZones from './pages/ParkingZones';
+import Messages from './pages/Messages';
+import Settings from './pages/Settings';
+import NotFound from './pages/NotFound';
 import Layout from './components/Layout';
 import { useAuth } from './services/authService';
 
@@ -36,7 +40,11 @@ function App() {
           <Route path="users" element={<Users />} />
           <Route path="rentals" element={<Rentals />} />
           <Route path="problems" element={<ProblemReports />} />
+          <Route path="parking-zones" element={<ParkingZones />} />
+          <Route path="messages" element={<Messages />} />
+          <Route path="settings" element={<Settings />} />
         </Route>
+        <Route path="*" element={<NotFound />} />
       </Routes>
     </BrowserRouter>
   );

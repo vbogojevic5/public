@@ -3,6 +3,7 @@ import prisma from '../config/database';
 import { AppError } from '../utils/errors';
 import { RentalStatus, BikeStatus } from '@prisma/client';
 import * as qrService from './qrService';
+import * as locationHistoryService from './locationHistoryService';
 // @ts-ignore - decimal.js types not available
 import Decimal from 'decimal.js';
 
@@ -89,6 +90,14 @@ export const startRental = async (
       currentLongitude: new Decimal(validatedData.longitude),
     },
   });
+
+  // Record start location in history
+  await locationHistoryService.recordLocation(
+    bike.id,
+    validatedData.latitude,
+    validatedData.longitude,
+    rental.id
+  );
 
   return rental;
 };
@@ -183,6 +192,14 @@ export const endRental = async (
       currentLongitude: new Decimal(validatedData.longitude),
     },
   });
+
+  // Record end location in history
+  await locationHistoryService.recordLocation(
+    rental.bikeId,
+    validatedData.latitude,
+    validatedData.longitude,
+    rental.id
+  );
 
   return updatedRental;
 };

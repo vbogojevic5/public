@@ -39,9 +39,14 @@ app.use('/api', apiRateLimiter);
 
 // Serve uploaded files
 app.use('/uploads', express.static(path.join(__dirname, '../uploads')));
+// QR codes are served through API route with admin authentication
 
-// Health check
+// Health check (before API routes to avoid 404)
 app.get('/health', (req, res) => {
+  res.json({ status: 'ok', timestamp: new Date().toISOString() });
+});
+
+app.get('/api/health', (req, res) => {
   res.json({ status: 'ok', timestamp: new Date().toISOString() });
 });
 

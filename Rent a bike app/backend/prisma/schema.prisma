@@ -93,6 +93,7 @@ model Bike {
   bikeCode        String     @unique @map("bike_code")
   type            BikeType
   pricePerHour    Decimal    @map("price_per_hour") @db.Decimal(10, 2)
+  startingPrice   Decimal    @default(0) @map("starting_price") @db.Decimal(10, 2)
   status          BikeStatus @default(AVAILABLE)
   currentLatitude Decimal?   @map("current_latitude") @db.Decimal(10, 8)
   currentLongitude Decimal?  @map("current_longitude") @db.Decimal(11, 8)
@@ -101,9 +102,10 @@ model Bike {
   updatedAt       DateTime   @updatedAt @map("updated_at")
 
   // Relations
-  rentals       Rental[]
-  reservations  Reservation[]
-  problemReports ProblemReport[]
+  rentals         Rental[]
+  reservations    Reservation[]
+  problemReports  ProblemReport[]
+  locationHistory BikeLocationHistory[]
 
   @@map("bikes")
 }
@@ -127,10 +129,11 @@ model Rental {
   updatedAt         DateTime     @updatedAt @map("updated_at")
 
   // Relations
-  user            User           @relation(fields: [userId], references: [id])
-  bike            Bike           @relation(fields: [bikeId], references: [id])
-  problemReports  ProblemReport[]
+  user               User           @relation(fields: [userId], references: [id])
+  bike               Bike           @relation(fields: [bikeId], references: [id])
+  problemReports     ProblemReport[]
   creditTransactions CreditTransaction[]
+  locationHistory    BikeLocationHistory[]
 
   @@map("rentals")
 }
@@ -252,4 +255,20 @@ model CreditTransaction {
   rental Rental? @relation(fields: [rentalId], references: [id])
 
   @@map("credit_transactions")
+}
+
+model BikeLocationHistory {
+  id        String   @id @default(uuid())
+  bikeId    String   @map("bike_id")
+  latitude  Decimal  @db.Decimal(10, 8)
+  longitude Decimal  @db.Decimal(11, 8)
+  rentalId  String?  @map("rental_id")
+  recordedAt DateTime @default(now()) @map("recorded_at")
+
+  // Relations
+  bike   Bike    @relation(fields: [bikeId], references: [id])
+  rental Rental? @relation(fields: [rentalId], references: [id])
+
+  @@index([bikeId, recordedAt])
+  @@map("bike_location_history")
 }

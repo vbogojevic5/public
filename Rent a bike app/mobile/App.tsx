@@ -3,7 +3,9 @@ import { StatusBar } from 'expo-status-bar';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import { View, ActivityIndicator, StyleSheet } from 'react-native';
+import { View, ActivityIndicator, StyleSheet, Text, Platform } from 'react-native';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAuthStore } from './src/store/authStore';
 import LoginScreen from './src/screens/LoginScreen';
 import RegisterScreen from './src/screens/RegisterScreen';
@@ -11,68 +13,154 @@ import MapScreen from './src/screens/MapScreen';
 import ActiveRentalScreen from './src/screens/ActiveRentalScreen';
 import RentalHistoryScreen from './src/screens/RentalHistoryScreen';
 import ProfileScreen from './src/screens/ProfileScreen';
+import QRScannerScreen from './src/screens/QRScannerScreen';
+import { colors } from './src/theme';
+import { MapPinIcon, HistoryIcon, UserIcon } from './src/components/Icons';
+
+console.log('[App] MODULE LOADED - Platform:', Platform.OS);
 
 const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
 
 function MainTabs() {
+  console.log('[App] MainTabs rendering');
+  const insets = useSafeAreaInsets();
+  
   return (
-    <Tab.Navigator>
-      <Tab.Screen 
-        name="Map" 
+    <Tab.Navigator
+      screenOptions={{
+        headerStyle: {
+          backgroundColor: colors.surface,
+          elevation: 0,
+          shadowOpacity: 0,
+          borderBottomWidth: 1,
+          borderBottomColor: colors.border,
+        },
+        headerTitleStyle: {
+          color: colors.textDark,
+          fontWeight: '600',
+          fontSize: 18,
+        },
+        tabBarStyle: {
+          backgroundColor: colors.surface,
+          borderTopColor: colors.border,
+          borderTopWidth: 1,
+          paddingTop: 8,
+          paddingBottom: Math.max(insets.bottom, 8),
+          height: 60 + Math.max(insets.bottom - 8, 0),
+        },
+        tabBarActiveTintColor: colors.primary,
+        tabBarInactiveTintColor: colors.textLight,
+        tabBarLabelStyle: {
+          fontSize: 12,
+          fontWeight: '500',
+          marginTop: 4,
+        },
+      }}
+    >
+      <Tab.Screen
+        name="Map"
         component={MapScreen}
-        options={{ title: 'Find Bikes' }}
+        options={{
+          title: 'Find Bikes',
+          headerShown: false,
+          tabBarIcon: ({ color, size }) => (
+            <MapPinIcon size={size} color={color} />
+          ),
+        }}
       />
-      <Tab.Screen 
-        name="History" 
+      <Tab.Screen
+        name="History"
         component={RentalHistoryScreen}
-        options={{ title: 'History' }}
+        options={{
+          title: 'History',
+          tabBarIcon: ({ color, size }) => (
+            <HistoryIcon size={size} color={color} />
+          ),
+        }}
       />
-      <Tab.Screen 
-        name="Profile" 
+      <Tab.Screen
+        name="Profile"
         component={ProfileScreen}
-        options={{ title: 'Profile' }}
+        options={{
+          title: 'Profile',
+          tabBarIcon: ({ color, size }) => (
+            <UserIcon size={size} color={color} />
+          ),
+        }}
       />
     </Tab.Navigator>
   );
 }
 
 export default function App() {
+  console.log('[App] App component rendering');
+  
   const { isAuthenticated, isLoading, checkAuth } = useAuthStore();
+  console.log('[App] Auth state:', { isAuthenticated, isLoading });
 
   useEffect(() => {
-    checkAuth();
-  }, []);
+    console.log('[App] useEffect running, calling checkAuth');
+    checkAuth().catch((error) => {
+      console.error('[App] checkAuth error:', error);
+    });
+  }, [checkAuth]);
+
+  console.log('[App] Render - isLoading:', isLoading, 'isAuthenticated:', isAuthenticated);
 
   if (isLoading) {
+    console.log('[App] Showing loading screen');
     return (
       <View style={styles.loadingContainer}>
-        <ActivityIndicator size="large" color="#007bff" />
+        <ActivityIndicator size="large" color={colors.primary} />
+        <Text style={{ marginTop: 20, color: colors.textLight }}>Loading...</Text>
+        <Text style={{ marginTop: 10, color: colors.textLight, fontSize: 12 }}>
+          Platform: {Platform.OS}
+        </Text>
       </View>
     );
   }
 
+  console.log('[App] Rendering NavigationContainer');
   return (
-    <NavigationContainer>
-      <StatusBar style="auto" />
-      <Stack.Navigator screenOptions={{ headerShown: false }}>
-        {!isAuthenticated ? (
-          <>
-            <Stack.Screen name="Login" component={LoginScreen} />
-            <Stack.Screen name="Register" component={RegisterScreen} />
-          </>
-        ) : (
-          <>
-            <Stack.Screen name="Main" component={MainTabs} />
-            <Stack.Screen 
-              name="ActiveRental" 
-              component={ActiveRentalScreen}
-              options={{ presentation: 'modal' }}
-            />
-          </>
-        )}
-      </Stack.Navigator>
-    </NavigationContainer>
+    <SafeAreaProvider>
+      <NavigationContainer>
+        <StatusBar style="dark" />
+        <Stack.Navigator
+          screenOptions={{
+            headerShown: false,
+            contentStyle: { backgroundColor: colors.background },
+          }}
+        >
+          {!isAuthenticated ? (
+            <>
+              <Stack.Screen name="Login" component={LoginScreen} />
+              <Stack.Screen name="Register" component={RegisterScreen} />
+            </>
+          ) : (
+            <>
+              <Stack.Screen name="Main" component={MainTabs} />
+              <Stack.Screen
+                name="ActiveRental"
+                component={ActiveRentalScreen}
+                options={{
+                  presentation: 'modal',
+                  animation: 'slide_from_bottom',
+                }}
+              />
+              <Stack.Screen
+                name="QRScanner"
+                component={QRScannerScreen}
+                options={{
+                  presentation: 'modal',
+                  animation: 'slide_from_bottom',
+                }}
+              />
+            </>
+          )}
+        </Stack.Navigator>
+      </NavigationContainer>
+    </SafeAreaProvider>
   );
 }
 
@@ -81,6 +169,6 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: '#f5f5f5',
+    backgroundColor: colors.background,
   },
 });

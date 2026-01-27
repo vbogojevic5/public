@@ -20,16 +20,13 @@ export const generateQRCode = async (bikeId: string) => {
     bikeCode: bike.bikeCode,
   });
 
-  // Ensure uploads directory exists
-  const uploadsDir = path.resolve(env.UPLOAD_DIR);
-  await fs.mkdir(uploadsDir, { recursive: true });
+  // Use dedicated qrcodes directory at project root
+  const qrcodesDir = path.resolve(__dirname, '../../qrcodes');
+  await fs.mkdir(qrcodesDir, { recursive: true });
 
   // Generate QR code file path
-  const qrFileName = `qr-${bike.bikeCode}-${Date.now()}.png`;
-  const qrFilePath = path.join(uploadsDir, 'qrcodes', qrFileName);
-  
-  // Ensure qrcodes subdirectory exists
-  await fs.mkdir(path.dirname(qrFilePath), { recursive: true });
+  const qrFileName = `qr-${bike.bikeCode}-${bike.id}.png`;
+  const qrFilePath = path.join(qrcodesDir, qrFileName);
 
   // Generate QR code
   await QRCode.toFile(qrFilePath, qrData, {
@@ -40,7 +37,7 @@ export const generateQRCode = async (bikeId: string) => {
   });
 
   // Store relative URL in database
-  const qrCodeUrl = `/uploads/qrcodes/${qrFileName}`;
+  const qrCodeUrl = `/qrcodes/${qrFileName}`;
 
   await prisma.bike.update({
     where: { id: bikeId },

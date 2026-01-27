@@ -2,11 +2,13 @@ import { z } from 'zod';
 import prisma from '../config/database';
 import { AppError } from '../utils/errors';
 import { BikeType, BikeStatus } from '@prisma/client';
+import * as qrService from './qrService';
 
 const createBikeSchema = z.object({
   bikeCode: z.string().min(1, 'Bike code is required'),
   type: z.nativeEnum(BikeType),
   pricePerHour: z.number().positive('Price must be positive'),
+  startingPrice: z.number().min(0, 'Starting price must be non-negative').optional().default(0),
   status: z.nativeEnum(BikeStatus).default(BikeStatus.AVAILABLE),
   currentLatitude: z.number().optional(),
   currentLongitude: z.number().optional(),
@@ -15,6 +17,7 @@ const createBikeSchema = z.object({
 const updateBikeSchema = z.object({
   type: z.nativeEnum(BikeType).optional(),
   pricePerHour: z.number().positive().optional(),
+  startingPrice: z.number().min(0, 'Starting price must be non-negative').optional(),
   status: z.nativeEnum(BikeStatus).optional(),
   currentLatitude: z.number().optional(),
   currentLongitude: z.number().optional(),
@@ -86,7 +89,20 @@ export const createBike = async (data: z.infer<typeof createBikeSchema>) => {
     data: validatedData,
   });
 
-  return bike;
+  // Auto-generate QR code for the new bike
+  try {
+    await qrService.generateQRCode(bike.id);
+  } catch (error) {
+    // Log error but don't fail bike creation if QR generation fails
+    console.error(`Failed to generate QR code for bike ${bike.id}:`, error);
+  }
+
+  // Fetch bike with QR code URL
+  const bikeWithQR = await prisma.bike.findUnique({
+    where: { id: bike.id },
+  });
+
+  return bikeWithQR || bike;
 };
 
 export const updateBike = async (

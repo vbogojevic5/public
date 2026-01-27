@@ -1,5 +1,6 @@
 import { Request, Response, NextFunction } from 'express';
 import * as rentalService from '../services/rentalService';
+import * as locationHistoryService from '../services/locationHistoryService';
 import { AppError } from '../utils/errors';
 import { AuthRequest } from '../middleware/auth';
 
@@ -155,6 +156,116 @@ export const resumeRental = async (
       success: true,
       message: 'Rental resumed successfully',
       data: rental,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+/**
+ * Update location during active rental (for tracking)
+ */
+export const updateLocation = async (
+  req: AuthRequest,
+  res: Response,
+  next: NextFunction
+) => {
+  try {
+    if (!req.user) {
+      throw new AppError('Unauthorized', 401);
+    }
+
+    const { rentalId } = req.params;
+    const { latitude, longitude } = req.body;
+
+    if (latitude === undefined || longitude === undefined) {
+      throw new AppError('Latitude and longitude are required', 400);
+    }
+
+    // Verify the rental belongs to this user and is active
+    const rental = await rentalService.getActiveRental(req.user.id);
+
+    if (!rental || rental.id !== rentalId) {
+      throw new AppError('Active rental not found or unauthorized', 404);
+    }
+
+    // Record location
+    const location = await locationHistoryService.recordLocation(
+      rental.bikeId,
+      parseFloat(latitude),
+      parseFloat(longitude),
+      rentalId
+    );
+
+    res.json({
+      success: true,
+      message: 'Location updated',
+      data: location,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+/**
+ * Get location history for a specific rental (user can only see their own)
+ */
+export const getRentalLocationHistory = async (
+  req: AuthRequest,
+  res: Response,
+  next: NextFunction
+) => {
+  try {
+    if (!req.user) {
+      throw new AppError('Unauthorized', 401);
+    }
+
+    const { rentalId } = req.params;
+
+    // Get rental and verify ownership
+    const result = await locationHistoryService.getRentalLocationHistory(rentalId);
+
+    if (result.rental.userId !== req.user.id) {
+      throw new AppError('Unauthorized', 403);
+    }
+
+    res.json({
+      success: true,
+      data: result,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+/**
+ * Get user's own location history across all rentals
+ */
+export const getUserLocationHistory = async (
+  req: AuthRequest,
+  res: Response,
+  next: NextFunction
+) => {
+  try {
+    if (!req.user) {
+      throw new AppError('Unauthorized', 401);
+    }
+
+    const { startDate, endDate, limit } = req.query;
+
+    const options: any = {};
+    if (startDate) options.startDate = new Date(startDate as string);
+    if (endDate) options.endDate = new Date(endDate as string);
+    if (limit) options.limit = parseInt(limit as string);
+
+    const history = await locationHistoryService.getUserLocationHistory(
+      req.user.id,
+      options
+    );
+
+    res.json({
+      success: true,
+      data: history,
     });
   } catch (error) {
     next(error);

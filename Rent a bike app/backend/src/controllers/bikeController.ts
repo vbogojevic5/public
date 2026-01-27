@@ -2,6 +2,8 @@ import { Request, Response, NextFunction } from 'express';
 import * as bikeService from '../services/bikeService';
 import { AppError } from '../utils/errors';
 import { BikeType, BikeStatus } from '@prisma/client';
+import path from 'path';
+import fs from 'fs/promises';
 
 export const getAllBikes = async (
   req: Request,
@@ -13,7 +15,21 @@ export const getAllBikes = async (
 
     const filters: any = {};
     if (type) filters.type = type as BikeType;
-    if (status) filters.status = status as BikeStatus;
+    
+    // Regular users can only see AVAILABLE bikes
+    // Admins can see all bikes (unless they specify a status filter)
+    const user = (req as any).user;
+    if (user && user.role === 'ADMIN') {
+      // Admin can see all bikes or filter by status
+      if (status) {
+        filters.status = status as BikeStatus;
+      }
+      // If no status filter, don't filter by status (show all)
+    } else {
+      // Regular users or unauthenticated requests only see available bikes
+      filters.status = BikeStatus.AVAILABLE;
+    }
+    
     if (latitude) filters.latitude = parseFloat(latitude as string);
     if (longitude) filters.longitude = parseFloat(longitude as string);
     if (radius) filters.radius = parseFloat(radius as string);
@@ -99,6 +115,43 @@ export const updateBikeStatus = async (
       message: 'Bike status updated successfully',
       data: bike,
     });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const getBikeQRCode = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+) => {
+  try {
+    const { id } = req.params;
+    const bike = await bikeService.getBikeById(id);
+    
+    if (!bike.qrCodeUrl) {
+      return res.status(404).json({
+        success: false,
+        message: 'QR code not found for this bike',
+      });
+    }
+
+    // Extract filename from URL (e.g., /qrcodes/qr-BIKE001-xxx.png)
+    const fileName = bike.qrCodeUrl.split('/').pop();
+    const filePath = path.join(__dirname, '../../qrcodes', fileName || '');
+
+    // Check if file exists
+    try {
+      await fs.access(filePath);
+    } catch {
+      return res.status(404).json({
+        success: false,
+        message: 'QR code file not found',
+      });
+    }
+
+    // Serve the file
+    res.sendFile(filePath);
   } catch (error) {
     next(error);
   }

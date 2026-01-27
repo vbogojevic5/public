@@ -1,50 +1,72 @@
-import { Outlet, Link, useNavigate } from 'react-router-dom';
-import { logout, getCurrentUser } from '../services/authService';
+import { Outlet, Link, useLocation } from 'react-router-dom';
+import Header from './Header';
 import './Layout.css';
 
 function Layout() {
-  const navigate = useNavigate();
-  const user = getCurrentUser();
+  const location = useLocation();
 
-  const handleLogout = () => {
-    logout();
-    navigate('/login');
+  const isActive = (path: string) => {
+    if (path === '/') {
+      return location.pathname === '/';
+    }
+    return location.pathname.startsWith(path);
   };
 
   return (
     <div className="layout">
       <nav className="sidebar">
         <div className="sidebar-header">
-          <h2>Rent a Bike</h2>
-          <p>Admin Panel</p>
+          <h2>Admin</h2>
         </div>
         <ul className="nav-menu">
           <li>
-            <Link to="/">Dashboard</Link>
+            <Link to="/" className={isActive('/') && location.pathname === '/' ? 'active' : ''}>
+              📊 Dashboard
+            </Link>
           </li>
           <li>
-            <Link to="/bikes">Bikes</Link>
+            <Link to="/bikes" className={isActive('/bikes') ? 'active' : ''}>
+              🚲 Bikes
+            </Link>
           </li>
           <li>
-            <Link to="/users">Users</Link>
+            <Link to="/users" className={isActive('/users') ? 'active' : ''}>
+              👥 Users
+            </Link>
           </li>
           <li>
-            <Link to="/rentals">Rentals</Link>
+            <Link to="/rentals" className={isActive('/rentals') ? 'active' : ''}>
+              📝 Rentals
+            </Link>
           </li>
           <li>
-            <Link to="/problems">Problem Reports</Link>
+            <Link to="/problems" className={isActive('/problems') ? 'active' : ''}>
+              ⚠️ Problem Reports
+            </Link>
+          </li>
+          <li>
+            <Link to="/parking-zones" className={isActive('/parking-zones') ? 'active' : ''}>
+              🅿️ Parking Zones
+            </Link>
+          </li>
+          <li>
+            <Link to="/messages" className={isActive('/messages') ? 'active' : ''}>
+              💬 Messages
+            </Link>
+          </li>
+          <li>
+            <Link to="/settings" className={isActive('/settings') ? 'active' : ''}>
+              ⚙️ Settings
+            </Link>
           </li>
         </ul>
-        <div className="sidebar-footer">
-          <div className="user-info">
-            <p>{user?.email}</p>
-          </div>
-          <button onClick={handleLogout}>Logout</button>
-        </div>
       </nav>
-      <main className="content">
-        <Outlet />
-      </main>
+      <div className="main-content">
+        <Header />
+        <main className="content">
+          <Outlet />
+        </main>
+      </div>
     </div>
   );
 }

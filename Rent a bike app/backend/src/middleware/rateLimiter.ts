@@ -15,12 +15,30 @@ export const apiRateLimiter = rateLimit({
   message: 'Too many requests, please try again later',
   standardHeaders: true,
   legacyHeaders: false,
+  skip: (req) => {
+    // Skip rate limiting for notification/polling endpoints (they have their own limiter)
+    const path = req.path || '';
+    if (path.includes('/messages/unread-count') || 
+        path.includes('/notifications') && req.method === 'GET') {
+      return true;
+    }
+    return false;
+  },
 });
 
 export const uploadRateLimiter = rateLimit({
   windowMs: 3600000, // 1 hour
   max: 10, // 10 uploads per hour
   message: 'Too many file uploads, please try again later',
+  standardHeaders: true,
+  legacyHeaders: false,
+});
+
+// More lenient rate limiter for notification/polling endpoints
+export const notificationRateLimiter = rateLimit({
+  windowMs: 60000, // 1 minute
+  max: 20, // 20 requests per minute (allows polling every 3 seconds if needed)
+  message: 'Too many requests, please slow down',
   standardHeaders: true,
   legacyHeaders: false,
 });
