@@ -2,6 +2,7 @@ import { z } from 'zod';
 import prisma from '../config/database';
 import { AppError } from '../utils/errors';
 import { PaymentType } from '@prisma/client';
+import * as notificationService from './notificationService';
 // @ts-ignore - decimal.js types not available
 import Decimal from 'decimal.js';
 
@@ -10,7 +11,12 @@ import Decimal from 'decimal.js';
 
 const addPaymentMethodSchema = z.object({
   paymentType: z.nativeEnum(PaymentType),
-  token: z.string().min(1, 'Token is required'), // Encrypted token from payment provider
+  token: z.string().optional(),
+  // Card fields (for dev; cards not used until production)
+  cardNumber: z.string().optional(),
+  expiryMonth: z.number().min(1).max(12).optional(),
+  expiryYear: z.number().min(2020).max(2100).optional(),
+  cvc: z.string().min(3).max(4).optional(),
 });
 
 export const addPaymentMethod = async (
@@ -19,23 +25,56 @@ export const addPaymentMethod = async (
 ) => {
   const validatedData = addPaymentMethodSchema.parse(data);
 
-  // Check if this is the first payment method (set as default)
+  let token: string;
+  let cardLast4: string | null = null;
+  let expiryMonth: number | null = null;
+  let expiryYear: number | null = null;
+
+  if (validatedData.paymentType === PaymentType.CARD && validatedData.cardNumber) {
+    const num = validatedData.cardNumber.replace(/\D/g, '');
+    if (num.length < 13) {
+      throw new AppError('Invalid card number', 400);
+    }
+    cardLast4 = num.slice(-4);
+    expiryMonth = validatedData.expiryMonth ?? null;
+    expiryYear = validatedData.expiryYear ?? null;
+    // Dev only: store number + cvc in token (never use in production)
+    token = JSON.stringify({
+      number: num,
+      cvc: validatedData.cvc ?? '',
+    });
+  } else if (validatedData.token) {
+    token = validatedData.token;
+  } else {
+    throw new AppError('Either token or card details are required', 400);
+  }
+
   const existingMethods = await prisma.userPaymentMethod.findMany({
     where: { userId },
   });
-
   const isDefault = existingMethods.length === 0;
 
   const paymentMethod = await prisma.userPaymentMethod.create({
     data: {
       userId,
       paymentType: validatedData.paymentType,
-      token: validatedData.token, // In production, encrypt this
+      token,
+      cardLast4,
+      expiryMonth,
+      expiryYear,
       isDefault,
     },
   });
 
-  return paymentMethod;
+  return {
+    id: paymentMethod.id,
+    paymentType: paymentMethod.paymentType,
+    cardLast4: paymentMethod.cardLast4,
+    expiryMonth: paymentMethod.expiryMonth,
+    expiryYear: paymentMethod.expiryYear,
+    isDefault: paymentMethod.isDefault,
+    createdAt: paymentMethod.createdAt,
+  };
 };
 
 export const getUserPaymentMethods = async (userId: string) => {
@@ -44,13 +83,28 @@ export const getUserPaymentMethods = async (userId: string) => {
     orderBy: { createdAt: 'desc' },
   });
 
-  // Don't return the actual token for security
   return methods.map((method) => ({
     id: method.id,
     paymentType: method.paymentType,
+    cardLast4: method.cardLast4,
+    expiryMonth: method.expiryMonth,
+    expiryYear: method.expiryYear,
     isDefault: method.isDefault,
     createdAt: method.createdAt,
   }));
+};
+
+export const deletePaymentMethod = async (userId: string, methodId: string) => {
+  const method = await prisma.userPaymentMethod.findUnique({
+    where: { id: methodId },
+  });
+  if (!method || method.userId !== userId) {
+    throw new AppError('Payment method not found', 404);
+  }
+  await prisma.userPaymentMethod.delete({
+    where: { id: methodId },
+  });
+  return { message: 'Payment method removed' };
 };
 
 export const processPayment = async (
@@ -146,6 +200,16 @@ export const depositCredits = async (
       type: 'deposit',
     },
   });
+
+  // Notify user that credits were added
+  await notificationService
+    .createNotification(
+      userId,
+      'CREDITS_ADDED',
+      'Credits added',
+      `$${amount.toFixed(2)} added to your account. New balance: $${newBalance.toFixed(2)}.`
+    )
+    .catch((err) => console.error('Failed to create credits-added notification:', err));
 
   return {
     success: true,

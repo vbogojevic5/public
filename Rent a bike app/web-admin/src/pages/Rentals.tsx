@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import api from '../services/api';
 import { formatDateTime, formatPrice } from '../utils';
+import Icon from '../components/Icon';
 import './Rentals.css';
 
 interface Rental {
@@ -124,7 +125,6 @@ function Rentals() {
       <div className="page-header">
         <div>
           <h1>Rental Management</h1>
-          <p className="page-subtitle">View and manage all bike rentals</p>
         </div>
         <div className="export-buttons">
           <button className="btn-secondary" onClick={() => handleExport('csv')}>
@@ -141,7 +141,7 @@ function Rentals() {
           <label>Search</label>
           <input
             type="text"
-            placeholder="Search by user email or bike code..."
+            placeholder="Search by user or bike..."
             value={filters.search}
             onChange={(e) => setFilters({ ...filters, search: e.target.value })}
             className="filter-input"
@@ -223,7 +223,7 @@ function Rentals() {
                       onClick={() => setSelectedRental(rental)}
                       title="View Details"
                     >
-                      👁️
+                      <Icon name="eye" size={18} />
                     </button>
                   </td>
                 </tr>
@@ -246,7 +246,7 @@ function Rentals() {
             <div className="modal-header">
               <h2>Rental Details</h2>
               <button className="modal-close" onClick={() => setSelectedRental(null)}>
-                ✕
+                <Icon name="close" size={20} />
               </button>
             </div>
             <div className="rental-details">

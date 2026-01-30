@@ -28,7 +28,8 @@
     "@react-native-async-storage/async-storage": "2.2.0",
     "expo-secure-store": "~15.0.8",
     "zustand": "^4.4.7",
-    "socket.io-client": "^4.6.1"
+    "socket.io-client": "^4.6.1",
+    "@react-native-community/datetimepicker": "8.2.0"
   },
   "devDependencies": {
     "@babel/core": "^7.20.0",

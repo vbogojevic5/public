@@ -1,7 +1,9 @@
-import { useState } from 'react';
+import { useState, useEffect, useRef } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import api from '../services/api';
 import { formatPrice } from '../utils';
+import Icon from '../components/Icon';
 import './Bikes.css';
 
 interface Bike {
@@ -18,6 +20,7 @@ interface Bike {
 
 function Bikes() {
   const queryClient = useQueryClient();
+  const navigate = useNavigate();
   const [filters, setFilters] = useState({
     type: '',
     status: '',
@@ -25,7 +28,8 @@ function Bikes() {
   });
   const [showAddModal, setShowAddModal] = useState(false);
   const [editingBike, setEditingBike] = useState<Bike | null>(null);
-  const [selectedBike, setSelectedBike] = useState<Bike | null>(null);
+  const [qrBike, setQrBike] = useState<Bike | null>(null);
+  const [qrImageUrl, setQrImageUrl] = useState<string | null>(null);
 
   const { data: bikes, isLoading, error } = useQuery({
     queryKey: ['bikes', filters],
@@ -93,11 +97,67 @@ function Bikes() {
     },
   });
 
+  const deleteMutation = useMutation({
+    mutationFn: async (id: string) => {
+      await api.delete(`/bikes/${id}`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['bikes'] });
+      queryClient.invalidateQueries({ queryKey: ['bikesMap'] });
+    },
+    onError: (error: any) => {
+      alert(error.response?.data?.message || 'Failed to delete bike');
+    },
+  });
+
   const handleStatusChange = (bikeId: string, newStatus: string) => {
     if (confirm('Are you sure you want to change the bike status?')) {
       statusMutation.mutate({ id: bikeId, status: newStatus });
     }
   };
+
+  const handleDelete = (bike: Bike) => {
+    if (confirm(`Are you sure you want to delete bike "${bike.bikeCode}"? This cannot be undone.`)) {
+      deleteMutation.mutate(bike.id);
+    }
+  };
+
+  const handleViewOnMap = (bike: Bike) => {
+    if (bike.currentLatitude != null && bike.currentLongitude != null) {
+      navigate(`/map?bikeId=${bike.id}`);
+    } else {
+      alert('This bike has no location set.');
+    }
+  };
+
+  // Load QR image when modal opens; revoke object URL on close
+  const qrObjectUrlRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (!qrBike?.id) {
+      if (qrObjectUrlRef.current) {
+        URL.revokeObjectURL(qrObjectUrlRef.current);
+        qrObjectUrlRef.current = null;
+      }
+      setQrImageUrl(null);
+      return;
+    }
+    setQrImageUrl(null);
+    api
+      .get(`/bikes/${qrBike.id}/qrcode`, { responseType: 'blob' })
+      .then((res) => {
+        if (qrObjectUrlRef.current) URL.revokeObjectURL(qrObjectUrlRef.current);
+        const url = URL.createObjectURL(res.data);
+        qrObjectUrlRef.current = url;
+        setQrImageUrl(url);
+      })
+      .catch(() => setQrImageUrl(null));
+    return () => {
+      if (qrObjectUrlRef.current) {
+        URL.revokeObjectURL(qrObjectUrlRef.current);
+        qrObjectUrlRef.current = null;
+      }
+    };
+  }, [qrBike?.id]);
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -186,7 +246,6 @@ function Bikes() {
       <div className="page-header">
         <div>
           <h1>Bike Management</h1>
-          <p className="page-subtitle">Manage your bike fleet</p>
         </div>
         <button
           className="btn-primary"
@@ -253,7 +312,8 @@ function Bikes() {
               <th>Type</th>
               <th>Price/Hour</th>
               <th>Status</th>
-              <th>Location</th>
+              <th>Latitude</th>
+              <th>Longitude</th>
               <th>Actions</th>
             </tr>
           </thead>
@@ -276,12 +336,15 @@ function Bikes() {
                       <option value="OUT_OF_SERVICE">Out of Service</option>
                     </select>
                   </td>
-                  <td>
-                    {bike.currentLatitude && bike.currentLongitude ? (
-                      <span className="location-badge">📍 Has Location</span>
-                    ) : (
-                      <span className="location-badge no-location">No Location</span>
-                    )}
+                  <td className="coord-cell">
+                    {bike.currentLatitude != null
+                      ? Number(bike.currentLatitude).toFixed(6)
+                      : '-'}
+                  </td>
+                  <td className="coord-cell">
+                    {bike.currentLongitude != null
+                      ? Number(bike.currentLongitude).toFixed(6)
+                      : '-'}
                   </td>
                   <td>
                     <div className="action-buttons">
@@ -290,33 +353,40 @@ function Bikes() {
                         onClick={() => setEditingBike(bike)}
                         title="Edit"
                       >
-                        ✏️
+                        <Icon name="edit" size={18} />
                       </button>
                       <button
                         className="btn-icon"
-                        onClick={() => setSelectedBike(bike)}
-                        title="View Details"
+                        onClick={() => handleViewOnMap(bike)}
+                        title="View on map"
                       >
-                        👁️
+                        <Icon name="eye" size={18} />
                       </button>
                       {bike.qrCodeUrl && (
-                        <a
-                          href={bike.qrCodeUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
+                        <button
+                          type="button"
                           className="btn-icon"
-                          title="View QR Code"
+                          onClick={() => setQrBike(bike)}
+                          title="See QR code"
                         >
-                          📱
-                        </a>
+                          <Icon name="code" size={18} />
+                        </button>
                       )}
+                      <button
+                        type="button"
+                        className="btn-icon btn-delete"
+                        onClick={() => handleDelete(bike)}
+                        title="Delete"
+                      >
+                        <Icon name="delete" size={18} />
+                      </button>
                     </div>
                   </td>
                 </tr>
               ))
             ) : (
               <tr>
-                <td colSpan={6} className="empty-state">
+                <td colSpan={7} className="empty-state">
                   No bikes found
                 </td>
               </tr>
@@ -341,7 +411,7 @@ function Bikes() {
                   setEditingBike(null);
                 }}
               >
-                ✕
+                <Icon name="close" size={20} />
               </button>
             </div>
             <form onSubmit={handleSubmit} className="bike-form">
@@ -454,68 +524,25 @@ function Bikes() {
         </div>
       )}
 
-      {/* Details Modal */}
-      {selectedBike && (
-        <div className="modal-overlay" onClick={() => setSelectedBike(null)}>
-          <div className="modal-content" onClick={(e) => e.stopPropagation()}>
+      {/* QR Code Modal */}
+      {qrBike && (
+        <div className="modal-overlay" onClick={() => setQrBike(null)}>
+          <div className="modal-content modal-qr" onClick={(e) => e.stopPropagation()}>
             <div className="modal-header">
-              <h2>Bike Details</h2>
-              <button className="modal-close" onClick={() => setSelectedBike(null)}>
-                ✕
+              <h2>QR Code – {qrBike.bikeCode}</h2>
+              <button className="modal-close" onClick={() => setQrBike(null)}>
+                <Icon name="close" size={20} />
               </button>
             </div>
-            <div className="bike-details">
-              <div className="detail-row">
-                <span className="detail-label">Code:</span>
-                <span className="detail-value">{selectedBike.bikeCode}</span>
-              </div>
-              <div className="detail-row">
-                <span className="detail-label">Type:</span>
-                <span className="detail-value">{getTypeLabel(selectedBike.type)}</span>
-              </div>
-              <div className="detail-row">
-                <span className="detail-label">Price per Hour:</span>
-                <span className="detail-value">{formatPrice(selectedBike.pricePerHour)}</span>
-              </div>
-              <div className="detail-row">
-                <span className="detail-label">Status:</span>
-                <span className={`detail-value status-badge ${getStatusColor(selectedBike.status)}`}>
-                  {selectedBike.status}
-                </span>
-              </div>
-              <div className="detail-row">
-                <span className="detail-label">Location:</span>
-                <span className="detail-value">
-                  {selectedBike.currentLatitude && selectedBike.currentLongitude
-                    ? `${selectedBike.currentLatitude.toFixed(6)}, ${selectedBike.currentLongitude.toFixed(6)}`
-                    : 'No location data'}
-                </span>
-              </div>
-              {selectedBike.qrCodeUrl && (
-                <div className="detail-row">
-                  <span className="detail-label">QR Code:</span>
-                  <a
-                    href={selectedBike.qrCodeUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="qr-code-link"
-                  >
-                    View QR Code
-                  </a>
-                </div>
+            <div className="qr-modal-body">
+              {qrImageUrl ? (
+                <img src={qrImageUrl} alt={`QR code for ${qrBike.bikeCode}`} className="qr-modal-image" />
+              ) : (
+                <p className="qr-loading">Loading QR code…</p>
               )}
             </div>
             <div className="modal-actions">
-              <button
-                className="btn-primary"
-                onClick={() => {
-                  setEditingBike(selectedBike);
-                  setSelectedBike(null);
-                }}
-              >
-                Edit Bike
-              </button>
-              <button className="btn-secondary" onClick={() => setSelectedBike(null)}>
+              <button className="btn-secondary" onClick={() => setQrBike(null)}>
                 Close
               </button>
             </div>

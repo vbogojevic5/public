@@ -126,6 +126,7 @@ export const getMe = async (
         firstName: true,
         lastName: true,
         phone: true,
+        dateOfBirth: true,
         role: true,
         emailVerified: true,
         createdAt: true,
@@ -155,21 +156,27 @@ export const updateProfile = async (
       throw new AppError('Unauthorized', 401);
     }
 
-    const { firstName, lastName, phone } = req.body;
+    const { firstName, lastName, phone, dateOfBirth } = req.body;
+    const isStandardUser = req.user.role === 'USER';
+    const data: Record<string, unknown> = {
+      ...(firstName !== undefined && { firstName }),
+      ...(lastName !== undefined && { lastName }),
+      ...(phone !== undefined && { phone }),
+    };
+    if (isStandardUser && dateOfBirth !== undefined) {
+      data.dateOfBirth = dateOfBirth ? new Date(dateOfBirth) : null;
+    }
 
     const user = await prisma.user.update({
       where: { id: req.user.id },
-      data: {
-        ...(firstName && { firstName }),
-        ...(lastName && { lastName }),
-        ...(phone !== undefined && { phone }),
-      },
+      data,
       select: {
         id: true,
         email: true,
         firstName: true,
         lastName: true,
         phone: true,
+        dateOfBirth: true,
         role: true,
         updatedAt: true,
       },

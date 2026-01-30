@@ -1,18 +1,20 @@
 import { useState, useEffect, useRef } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import api from '../services/api';
+import api, { BACKEND_BASE_URL } from '../services/api';
 import { formatDateTime } from '../utils';
 import './Messages.css';
 
 interface Message {
   id: string;
   userId: string;
-  adminId?: string;
-  content: string;
-  photoUrl?: string;
+  adminId?: string | null;
+  messageText: string;
+  photoUrl?: string | null;
   isFromAdmin: boolean;
   createdAt: string;
   user?: {
+    id: string;
     email: string;
     firstName: string;
     lastName: string;
@@ -24,14 +26,27 @@ interface UserConversation {
   email: string;
   firstName: string;
   lastName: string;
-  messages?: Message[];
+  latestMessage?: {
+    messageText: string;
+    createdAt: string;
+    isFromAdmin: boolean;
+  };
 }
 
 function Messages() {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const userIdFromUrl = searchParams.get('userId');
   const queryClient = useQueryClient();
-  const [selectedUserId, setSelectedUserId] = useState<string | null>(null);
+  const [selectedUserId, setSelectedUserId] = useState<string | null>(userIdFromUrl || null);
   const [messageText, setMessageText] = useState('');
   const messagesEndRef = useRef<HTMLDivElement>(null);
+
+  // Sync URL param to selected conversation (e.g. from notification click)
+  useEffect(() => {
+    if (userIdFromUrl && userIdFromUrl !== selectedUserId) {
+      setSelectedUserId(userIdFromUrl);
+    }
+  }, [userIdFromUrl]);
 
   const { data: conversations } = useQuery({
     queryKey: ['messageConversations'],
@@ -39,38 +54,25 @@ function Messages() {
       const response = await api.get('/messages/all');
       return response.data.data || [];
     },
+    refetchInterval: 30000, // Poll conversations every 30 seconds
+    refetchIntervalInBackground: false,
   });
 
   const { data: messages, refetch: refetchMessages } = useQuery({
     queryKey: ['messages', selectedUserId],
     queryFn: async () => {
       if (!selectedUserId) return [];
-      // Get all messages - we'll filter client-side
-      // Note: This is a workaround since there's no admin endpoint to get messages for a specific user
-      // In production, you'd want a dedicated admin endpoint
-      try {
-        const response = await api.get('/messages/all');
-        const allUsers = response.data.data || [];
-        const selectedUser = allUsers.find((u: UserConversation) => u.id === selectedUserId);
-        if (selectedUser && selectedUser.messages) {
-          // Get all messages for this user
-          // We need to fetch from the user's perspective or create an admin endpoint
-          // For now, return empty array and show a message
-          return [];
-        }
-        return [];
-      } catch (error) {
-        console.error('Failed to fetch messages:', error);
-        return [];
-      }
+      const response = await api.get(`/messages/user/${selectedUserId}`);
+      return response.data.data || [];
     },
     enabled: !!selectedUserId,
-    refetchInterval: 5000, // Poll every 5 seconds
+    refetchInterval: 10000, // Poll every 10 seconds instead of 5
+    refetchIntervalInBackground: false, // Don't poll when tab is in background
   });
 
   const sendMutation = useMutation({
-    mutationFn: async ({ userId, content }: { userId: string; content: string }) => {
-      const response = await api.post(`/messages/${userId}`, { content });
+    mutationFn: async ({ userId, messageText }: { userId: string; messageText: string }) => {
+      const response = await api.post(`/messages/${userId}`, { messageText });
       return response.data;
     },
     onSuccess: () => {
@@ -91,8 +93,7 @@ function Messages() {
   const handleSend = (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedUserId || !messageText.trim()) return;
-    
-    sendMutation.mutate({ userId: selectedUserId, content: messageText.trim() });
+    sendMutation.mutate({ userId: selectedUserId, messageText: messageText.trim() });
   };
 
   const selectedConversation = conversations?.find(
@@ -104,7 +105,6 @@ function Messages() {
       <div className="page-header">
         <div>
           <h1>Messages</h1>
-          <p className="page-subtitle">Communicate with users</p>
         </div>
       </div>
 
@@ -125,10 +125,10 @@ function Messages() {
                     </div>
                     <div className="conversation-email">{conv.email}</div>
                   </div>
-                  {conv.messages && conv.messages.length > 0 && (
+                  {conv.latestMessage && (
                     <div className="conversation-preview">
-                      {conv.messages[0].content.substring(0, 50)}
-                      {conv.messages[0].content.length > 50 ? '...' : ''}
+                      {conv.latestMessage.messageText.substring(0, 50)}
+                      {conv.latestMessage.messageText.length > 50 ? '...' : ''}
                     </div>
                   )}
                 </div>
@@ -159,9 +159,19 @@ function Messages() {
                       className={`message-item ${message.isFromAdmin ? 'message-admin' : 'message-user'}`}
                     >
                       <div className="message-content">
-                        <p>{message.content}</p>
+                        <p>{message.messageText}</p>
                         {message.photoUrl && (
-                          <img src={message.photoUrl} alt="Message attachment" className="message-photo" />
+                          <img 
+                            src={message.photoUrl.startsWith('http') 
+                              ? message.photoUrl 
+                              : `${BACKEND_BASE_URL}${message.photoUrl}`}
+                            alt="Message attachment" 
+                            className="message-photo"
+                            onError={(e) => {
+                              console.error('Failed to load image:', message.photoUrl);
+                              (e.target as HTMLImageElement).style.display = 'none';
+                            }}
+                          />
                         )}
                         <span className="message-time">{formatDateTime(message.createdAt)}</span>
                       </div>
@@ -169,8 +179,7 @@ function Messages() {
                   ))
                 ) : (
                   <div className="empty-messages">
-                    <p>No messages yet. Start the conversation by sending a message below!</p>
-                    <p className="note-text">Note: Message history will be displayed here once messages are sent.</p>
+                    <p>No messages yet. User can contact support from the app; replies will appear here.</p>
                   </div>
                 )}
                 <div ref={messagesEndRef} />

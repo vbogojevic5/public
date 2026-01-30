@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import Icon from './Icon';
 import './Toast.css';
 
 interface ToastProps {
@@ -20,13 +21,13 @@ function Toast({ message, type = 'info', duration = 3000, onClose }: ToastProps)
   const getIcon = () => {
     switch (type) {
       case 'success':
-        return '✓';
+        return <Icon name="check" size={18} />;
       case 'error':
-        return '✕';
+        return <Icon name="cross" size={18} />;
       case 'warning':
-        return '⚠';
+        return <Icon name="warning" size={18} />;
       default:
-        return 'ℹ';
+        return <Icon name="info" size={18} />;
     }
   };
 
@@ -35,7 +36,7 @@ function Toast({ message, type = 'info', duration = 3000, onClose }: ToastProps)
       <span className="toast-icon">{getIcon()}</span>
       <span className="toast-message">{message}</span>
       <button className="toast-close" onClick={onClose}>
-        ✕
+        <Icon name="close" size={16} />
       </button>
     </div>
   );

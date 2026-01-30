@@ -45,7 +45,12 @@ export const getActiveRental = async (
       });
     }
 
-    // Calculate current price (accounting for pauses)
+    // Server-authoritative elapsed seconds and price (avoids client/server clock skew)
+    const elapsedSeconds = rentalService.getActiveRentalElapsedSeconds({
+      startTime: rental.startTime,
+      pausedAt: rental.pausedAt,
+      totalPausedSeconds: rental.totalPausedSeconds,
+    });
     const currentPrice = rentalService.calculateRentalPrice({
       startTime: rental.startTime,
       endTime: rental.endTime,
@@ -58,6 +63,7 @@ export const getActiveRental = async (
       success: true,
       data: {
         ...rental,
+        elapsedSeconds,
         currentPrice: currentPrice.toString(),
       },
     });

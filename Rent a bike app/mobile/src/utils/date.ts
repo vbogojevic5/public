@@ -23,6 +23,39 @@ export const formatDate = (date: Date | string): string => {
 };
 
 /**
+ * Convert a Date to YYYY-MM-DD for API (e.g. date of birth)
+ */
+export const dateToApiFormat = (date: Date): string => {
+  const y = date.getFullYear();
+  const m = (date.getMonth() + 1).toString().padStart(2, '0');
+  const d = date.getDate().toString().padStart(2, '0');
+  return `${y}-${m}-${d}`;
+};
+
+/**
+ * Parse DD/MM/YYYY or YYYY-MM-DD string to Date (returns null if invalid)
+ */
+export const parseDateString = (str: string): Date | null => {
+  if (!str || !str.trim()) return null;
+  const trimmed = str.trim();
+  // YYYY-MM-DD (API format)
+  const isoMatch = trimmed.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (isoMatch) {
+    const [, y, m, d] = isoMatch;
+    const date = new Date(parseInt(y!, 10), parseInt(m!, 10) - 1, parseInt(d!, 10));
+    return isNaN(date.getTime()) ? null : date;
+  }
+  // DD/MM/YYYY
+  const dmyMatch = trimmed.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+  if (dmyMatch) {
+    const [, d, m, y] = dmyMatch;
+    const date = new Date(parseInt(y!, 10), parseInt(m!, 10) - 1, parseInt(d!, 10));
+    return isNaN(date.getTime()) ? null : date;
+  }
+  return null;
+};
+
+/**
  * Format a date with time to DD/MM/YYYY HH:MM format
  * @param date - Date object or ISO string
  * @returns Formatted date string (DD/MM/YYYY HH:MM)

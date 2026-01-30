@@ -60,6 +60,8 @@ enum NotificationType {
   PROBLEM_RESOLVED
   PAYMENT_SUCCESS
   PAYMENT_FAILED
+  CREDITS_ADDED
+  SYSTEM
 }
 
 model User {
@@ -69,6 +71,7 @@ model User {
   firstName     String    @map("first_name")
   lastName      String    @map("last_name")
   phone         String?
+  dateOfBirth   DateTime? @map("date_of_birth")
   role          UserRole  @default(USER)
   isActive      Boolean   @default(true) @map("is_active")
   emailVerified Boolean   @default(false) @map("email_verified")
@@ -76,14 +79,15 @@ model User {
   updatedAt     DateTime  @updatedAt @map("updated_at")
 
   // Relations
-  rentals            Rental[]
-  reservations      Reservation[]
-  problemReports    ProblemReport[]
-  messages          Message[]
-  notifications     Notification[]
-  paymentMethods    UserPaymentMethod[]
-  credits           UserCredits?
-  creditTransactions CreditTransaction[]
+  rentals                 Rental[]
+  reservations            Reservation[]
+  problemReports          ProblemReport[]
+  messages                Message[]
+  notifications           Notification[]
+  paymentMethods          UserPaymentMethod[]
+  credits                 UserCredits?
+  creditTransactions      CreditTransaction[]
+  readAdminNotifications  AdminNotification[] @relation("AdminNotificationReadBy")
 
   @@map("users")
 }
@@ -217,12 +221,15 @@ model Notification {
 }
 
 model UserPaymentMethod {
-  id          String      @id @default(uuid())
-  userId      String      @map("user_id")
-  paymentType PaymentType @map("payment_type")
-  token       String      // Encrypted token from payment provider
-  isDefault   Boolean     @default(false) @map("is_default")
-  createdAt   DateTime    @default(now()) @map("created_at")
+  id            String      @id @default(uuid())
+  userId        String      @map("user_id")
+  paymentType   PaymentType @map("payment_type")
+  token         String      // In production: encrypted; for dev: store card data
+  cardLast4     String?     @map("card_last4")
+  expiryMonth   Int?        @map("expiry_month")
+  expiryYear    Int?        @map("expiry_year")
+  isDefault     Boolean     @default(false) @map("is_default")
+  createdAt     DateTime    @default(now()) @map("created_at")
 
   // Relations
   user User @relation(fields: [userId], references: [id])
@@ -271,4 +278,26 @@ model BikeLocationHistory {
 
   @@index([bikeId, recordedAt])
   @@map("bike_location_history")
+}
+
+enum AdminNotificationType {
+  NEW_PROBLEM_REPORT
+  NEW_MESSAGE
+}
+
+model AdminNotification {
+  id            String                 @id @default(uuid())
+  type          AdminNotificationType
+  title         String
+  message       String
+  referenceType String                 @map("reference_type") // 'problem_report' | 'message'
+  referenceId   String                 @map("reference_id")   // problemReportId or userId (for message chat)
+  createdAt     DateTime               @default(now()) @map("created_at")
+  readAt        DateTime?              @map("read_at")        // null until read by any admin
+  readByAdminId String?                @map("read_by_admin_id")
+
+  // Relations
+  readByAdmin User? @relation("AdminNotificationReadBy", fields: [readByAdminId], references: [id], onDelete: SetNull)
+
+  @@map("admin_notifications")
 }

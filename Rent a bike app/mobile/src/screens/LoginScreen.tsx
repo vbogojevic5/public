@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import {
   View,
   Text,
@@ -12,7 +12,8 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 import { useAuthStore } from '../store/authStore';
-import { colors, spacing, typography, borderRadius } from '../theme';
+import { useTheme } from '../context/ThemeContext';
+import { spacing, typography, borderRadius, type ColorPalette } from '../theme';
 import { Button, Input } from '../components';
 import { BikeIcon } from '../components/Icons';
 
@@ -22,7 +23,14 @@ export default function LoginScreen() {
   const [loading, setLoading] = useState(false);
   const [errors, setErrors] = useState<{ email?: string; password?: string }>({});
   const navigation = useNavigation();
+  const { colors, setForceLight } = useTheme();
+  const styles = useMemo(() => StyleSheet.create(createLoginStyles(colors)), [colors]);
   const login = useAuthStore((state) => state.login);
+
+  useEffect(() => {
+    setForceLight(true);
+    return () => setForceLight(false);
+  }, [setForceLight]);
 
   const validate = () => {
     const newErrors: { email?: string; password?: string } = {};
@@ -135,71 +143,73 @@ export default function LoginScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: colors.background,
-  },
-  keyboardView: {
-    flex: 1,
-  },
-  scrollContent: {
-    flexGrow: 1,
-    justifyContent: 'center',
-    padding: spacing.lg,
-  },
-  logoSection: {
-    alignItems: 'center',
-    marginBottom: spacing.xxl,
-  },
-  logoContainer: {
-    width: 80,
-    height: 80,
-    borderRadius: borderRadius.xl,
-    backgroundColor: colors.primaryLight,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: spacing.md,
-  },
-  title: {
-    fontSize: typography.sizes.xxxl,
-    fontWeight: 'bold',
-    color: colors.textDark,
-    marginBottom: spacing.xs,
-  },
-  subtitle: {
-    fontSize: typography.sizes.md,
-    color: colors.textLight,
-  },
-  formSection: {
-    marginBottom: spacing.xl,
-  },
-  forgotPassword: {
-    alignSelf: 'flex-end',
-    marginBottom: spacing.lg,
-    marginTop: -spacing.sm,
-  },
-  forgotPasswordText: {
-    color: colors.primary,
-    fontSize: typography.sizes.sm,
-    fontWeight: '500',
-  },
-  loginButton: {
-    marginTop: spacing.sm,
-  },
-  footer: {
-    flexDirection: 'row',
-    justifyContent: 'center',
-    alignItems: 'center',
-    gap: spacing.xs,
-  },
-  footerText: {
-    color: colors.textLight,
-    fontSize: typography.sizes.md,
-  },
-  signUpText: {
-    color: colors.primary,
-    fontSize: typography.sizes.md,
-    fontWeight: '600',
-  },
-});
+function createLoginStyles(colors: ColorPalette) {
+  return {
+    container: {
+      flex: 1,
+      backgroundColor: colors.background,
+    },
+    keyboardView: {
+      flex: 1,
+    },
+    scrollContent: {
+      flexGrow: 1,
+      justifyContent: 'center' as const,
+      padding: spacing.lg,
+    },
+    logoSection: {
+      alignItems: 'center' as const,
+      marginBottom: spacing.xxl,
+    },
+    logoContainer: {
+      width: 80,
+      height: 80,
+      borderRadius: borderRadius.xl,
+      backgroundColor: colors.primaryLight,
+      alignItems: 'center' as const,
+      justifyContent: 'center' as const,
+      marginBottom: spacing.md,
+    },
+    title: {
+      fontSize: typography.sizes.xxxl,
+      fontWeight: 'bold' as const,
+      color: colors.textDark,
+      marginBottom: spacing.xs,
+    },
+    subtitle: {
+      fontSize: typography.sizes.md,
+      color: colors.textLight,
+    },
+    formSection: {
+      marginBottom: spacing.xl,
+    },
+    forgotPassword: {
+      alignSelf: 'flex-end' as const,
+      marginBottom: spacing.lg,
+      marginTop: -spacing.sm,
+    },
+    forgotPasswordText: {
+      color: colors.primary,
+      fontSize: typography.sizes.sm,
+      fontWeight: '500' as const,
+    },
+    loginButton: {
+      marginTop: spacing.sm,
+    },
+    footer: {
+      flexDirection: 'row' as const,
+      justifyContent: 'center' as const,
+      alignItems: 'center' as const,
+      gap: spacing.xs,
+    },
+    footerText: {
+      color: colors.textLight,
+      fontSize: typography.sizes.md,
+    },
+    signUpText: {
+      color: colors.primary,
+      fontSize: typography.sizes.md,
+      fontWeight: '600' as const,
+    },
+  };
+}

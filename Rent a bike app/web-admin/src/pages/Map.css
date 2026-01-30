@@ -1,0 +1,111 @@
+.map-container {
+  width: 100%;
+  height: calc(100vh - 300px);
+  min-height: 600px;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  box-shadow: var(--shadow-md);
+  margin-bottom: var(--spacing-lg);
+  position: relative;
+}
+
+/* Bike pins – same style as mobile (colored circle with bike icon) */
+.bike-marker-icon {
+  background: none !important;
+  border: none !important;
+}
+
+.bike-marker-pin {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid white;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+}
+
+.bike-marker-pin svg {
+  flex-shrink: 0;
+}
+
+.map-popup {
+  min-width: 200px;
+}
+
+.map-popup h3 {
+  margin: 0 0 var(--spacing-sm) 0;
+  font-size: var(--typography-md);
+  color: var(--color-text-dark);
+  font-weight: 600;
+}
+
+.map-popup p {
+  margin: var(--spacing-xs) 0;
+  font-size: var(--typography-sm);
+  color: var(--color-text);
+}
+
+.map-popup-coords {
+  font-size: var(--typography-xs) !important;
+  color: var(--color-text-light) !important;
+  font-family: monospace;
+  margin-top: var(--spacing-sm) !important;
+}
+
+.map-legend {
+  display: flex;
+  gap: var(--spacing-xl);
+  padding: var(--spacing-lg);
+  background: var(--color-surface);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+  flex-wrap: wrap;
+}
+
+.legend-section {
+  flex: 1;
+  min-width: 200px;
+}
+
+.legend-section h4 {
+  margin: 0 0 var(--spacing-md) 0;
+  font-size: var(--typography-lg);
+  color: var(--color-text-dark);
+  font-weight: 600;
+}
+
+.legend-items {
+  display: flex;
+  flex-direction: column;
+  gap: var(--typography-md);
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  font-size: var(--typography-sm);
+  color: var(--color-text);
+}
+
+.legend-color {
+  width: 24px;
+  height: 24px;
+  border-radius: 4px;
+  border: 2px solid var(--color-border);
+  flex-shrink: 0;
+}
+
+@media (max-width: 768px) {
+  .map-container {
+    height: calc(100vh - 250px);
+    min-height: 400px;
+  }
+
+  .map-legend {
+    flex-direction: column;
+    gap: var(--spacing-md);
+  }
+}

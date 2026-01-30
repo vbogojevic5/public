@@ -12,5 +12,6 @@ router.get('/methods', paymentController.getPaymentMethods);
 router.post('/process', paymentController.processPayment);
 router.post('/credits/deposit', paymentController.depositCredits);
 router.get('/credits/balance', paymentController.getCreditBalance);
+router.delete('/methods/:id', paymentController.deletePaymentMethod);
 
 export default router;

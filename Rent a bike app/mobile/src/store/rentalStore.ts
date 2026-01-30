@@ -14,7 +14,11 @@ interface Rental {
     bikeCode: string;
     type: string;
     pricePerHour: string;
+    startingPrice?: string;
   };
+  /** Server-authoritative elapsed seconds (avoids clock skew) */
+  elapsedSeconds?: number;
+  /** Server-authoritative current price */
   currentPrice?: string;
 }
 

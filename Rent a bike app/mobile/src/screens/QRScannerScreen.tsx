@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import {
   View,
   Text,
@@ -12,14 +12,20 @@ import { useNavigation, useRoute } from '@react-navigation/native';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import * as Location from 'expo-location';
 import api from '../services/api';
-import { colors, spacing, typography, borderRadius } from '../theme';
+import { spacing, typography, borderRadius, type ColorPalette } from '../theme';
+import { useTheme } from '../context/ThemeContext';
 import { XIcon } from '../components/Icons';
 import { useRentalStore } from '../store/rentalStore';
+import { useCreditsStore } from '../store/creditsStore';
+import { MIN_CREDITS_TO_START_RENTAL } from '../utils/constants';
 
 export default function QRScannerScreen() {
   const navigation = useNavigation();
   const route = useRoute();
+  const { colors } = useTheme();
+  const styles = useMemo(() => StyleSheet.create(createQRScannerStyles(colors)), [colors]);
   const { checkActiveRental } = useRentalStore();
+  const { fetchBalance } = useCreditsStore();
   const [permission, requestPermission] = useCameraPermissions();
   const [scanned, setScanned] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -60,6 +66,14 @@ export default function QRScannerScreen() {
         return;
       }
 
+      // Check credits before starting
+      const balance = await fetchBalance();
+      if (balance < MIN_CREDITS_TO_START_RENTAL) {
+        throw new Error(
+          `You need at least $${MIN_CREDITS_TO_START_RENTAL} in credits to start a rental. Please add credits first.`
+        );
+      }
+
       // Get user's current location
       const { status: locationStatus } = await Location.requestForegroundPermissionsAsync();
       if (locationStatus !== 'granted') {
@@ -86,7 +100,7 @@ export default function QRScannerScreen() {
           {
             text: 'OK',
             onPress: () => {
-              navigation.goBack();
+              (navigation as any).navigate('Main');
             },
           },
         ]
@@ -140,15 +154,14 @@ export default function QRScannerScreen() {
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
       <View style={styles.header}>
+        <Text style={styles.headerTitle}>Scan QR Code</Text>
         <TouchableOpacity
           style={styles.closeButton}
-          onPress={() => navigation.goBack()}
+          onPress={() => (navigation as any).navigate('Main')}
           disabled={loading}
         >
           <XIcon size={24} color={colors.surface} />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>Scan QR Code</Text>
-        <View style={styles.closeButton} />
       </View>
 
       <View style={styles.scannerContainer}>
@@ -204,151 +217,117 @@ export default function QRScannerScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: colors.background,
-  },
-  centerContent: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    padding: spacing.xl,
-  },
-  message: {
-    marginTop: spacing.md,
-    fontSize: typography.sizes.md,
-    color: colors.textLight,
-    textAlign: 'center',
-  },
-  button: {
-    marginTop: spacing.lg,
-    backgroundColor: colors.primary,
-    paddingHorizontal: spacing.xl,
-    paddingVertical: spacing.md,
-    borderRadius: borderRadius.md,
-  },
-  buttonText: {
-    color: colors.surface,
-    fontSize: typography.sizes.md,
-    fontWeight: '600',
-  },
-  header: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    padding: spacing.lg,
-    backgroundColor: colors.surface,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
-  },
-  headerTitle: {
-    fontSize: typography.sizes.xl,
-    fontWeight: '600',
-    color: colors.textDark,
-  },
-  closeButton: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: colors.primary,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  scannerContainer: {
-    flex: 1,
-    position: 'relative',
-  },
-  overlay: {
-    ...StyleSheet.absoluteFillObject,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  overlayTop: {
-    flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.5)',
-    width: '100%',
-  },
-  overlayMiddle: {
-    flexDirection: 'row',
-    width: '100%',
-  },
-  overlaySide: {
-    flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.5)',
-  },
-  scanArea: {
-    width: 250,
-    height: 250,
-    position: 'relative',
-  },
-  corner: {
-    position: 'absolute',
-    width: 30,
-    height: 30,
-    borderColor: colors.primary,
-  },
-  topLeft: {
-    top: 0,
-    left: 0,
-    borderTopWidth: 4,
-    borderLeftWidth: 4,
-  },
-  topRight: {
-    top: 0,
-    right: 0,
-    borderTopWidth: 4,
-    borderRightWidth: 4,
-  },
-  bottomLeft: {
-    bottom: 0,
-    left: 0,
-    borderBottomWidth: 4,
-    borderLeftWidth: 4,
-  },
-  bottomRight: {
-    bottom: 0,
-    right: 0,
-    borderBottomWidth: 4,
-    borderRightWidth: 4,
-  },
-  overlayBottom: {
-    flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.5)',
-    width: '100%',
-  },
-  loadingOverlay: {
-    ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'rgba(0, 0, 0, 0.7)',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  loadingText: {
-    marginTop: spacing.md,
-    color: colors.surface,
-    fontSize: typography.sizes.md,
-  },
-  footer: {
-    padding: spacing.xl,
-    backgroundColor: colors.surface,
-    borderTopWidth: 1,
-    borderTopColor: colors.border,
-    alignItems: 'center',
-  },
-  instructionText: {
-    fontSize: typography.sizes.md,
-    color: colors.textLight,
-    textAlign: 'center',
-    marginBottom: spacing.md,
-  },
-  rescanButton: {
-    marginTop: spacing.sm,
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.sm,
-  },
-  rescanButtonText: {
-    color: colors.primary,
-    fontSize: typography.sizes.md,
-    fontWeight: '600',
-  },
-});
+function createQRScannerStyles(c: ColorPalette) {
+  return {
+    container: { flex: 1, backgroundColor: c.background },
+    centerContent: {
+      flex: 1,
+      justifyContent: 'center' as const,
+      alignItems: 'center' as const,
+      padding: spacing.xl,
+    },
+    message: {
+      marginTop: spacing.md,
+      fontSize: typography.sizes.md,
+      color: c.textLight,
+      textAlign: 'center' as const,
+    },
+    button: {
+      marginTop: spacing.lg,
+      backgroundColor: c.primary,
+      paddingHorizontal: spacing.xl,
+      paddingVertical: spacing.md,
+      borderRadius: borderRadius.md,
+    },
+    buttonText: {
+      color: c.surface,
+      fontSize: typography.sizes.md,
+      fontWeight: '600' as const,
+    },
+    header: {
+      flexDirection: 'row' as const,
+      justifyContent: 'space-between' as const,
+      alignItems: 'center' as const,
+      padding: spacing.lg,
+      backgroundColor: c.surface,
+      borderBottomWidth: 1,
+      borderBottomColor: c.border,
+    },
+    headerTitle: {
+      fontSize: typography.sizes.xl,
+      fontWeight: '600' as const,
+      color: c.textDark,
+    },
+    closeButton: {
+      width: 40,
+      height: 40,
+      borderRadius: 20,
+      backgroundColor: c.primary,
+      alignItems: 'center' as const,
+      justifyContent: 'center' as const,
+    },
+    scannerContainer: { flex: 1, position: 'relative' as const },
+    overlay: {
+      ...StyleSheet.absoluteFillObject,
+      justifyContent: 'center' as const,
+      alignItems: 'center' as const,
+    },
+    overlayTop: {
+      flex: 1,
+      backgroundColor: 'rgba(0, 0, 0, 0.5)',
+      width: '100%',
+    },
+    overlayMiddle: { flexDirection: 'row' as const, width: '100%' },
+    overlaySide: { flex: 1, backgroundColor: 'rgba(0, 0, 0, 0.5)' },
+    scanArea: { width: 250, height: 250, position: 'relative' as const },
+    corner: {
+      position: 'absolute' as const,
+      width: 30,
+      height: 30,
+      borderColor: c.primary,
+    },
+    topLeft: { top: 0, left: 0, borderTopWidth: 4, borderLeftWidth: 4 },
+    topRight: { top: 0, right: 0, borderTopWidth: 4, borderRightWidth: 4 },
+    bottomLeft: { bottom: 0, left: 0, borderBottomWidth: 4, borderLeftWidth: 4 },
+    bottomRight: { bottom: 0, right: 0, borderBottomWidth: 4, borderRightWidth: 4 },
+    overlayBottom: {
+      flex: 1,
+      backgroundColor: 'rgba(0, 0, 0, 0.5)',
+      width: '100%',
+    },
+    loadingOverlay: {
+      ...StyleSheet.absoluteFillObject,
+      backgroundColor: 'rgba(0, 0, 0, 0.7)',
+      justifyContent: 'center' as const,
+      alignItems: 'center' as const,
+    },
+    loadingText: {
+      marginTop: spacing.md,
+      color: c.surface,
+      fontSize: typography.sizes.md,
+    },
+    footer: {
+      padding: spacing.xl,
+      backgroundColor: c.surface,
+      borderTopWidth: 1,
+      borderTopColor: c.border,
+      alignItems: 'center' as const,
+    },
+    instructionText: {
+      fontSize: typography.sizes.md,
+      color: c.textLight,
+      textAlign: 'center' as const,
+      marginBottom: spacing.md,
+    },
+    rescanButton: {
+      marginTop: spacing.sm,
+      paddingHorizontal: spacing.lg,
+      paddingVertical: spacing.sm,
+    },
+    rescanButtonText: {
+      color: c.primary,
+      fontSize: typography.sizes.md,
+      fontWeight: '600' as const,
+    },
+  };
+}

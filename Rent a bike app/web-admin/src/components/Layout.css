@@ -58,6 +58,10 @@
   border-left: 3px solid transparent;
 }
 
+.nav-menu a svg {
+  flex-shrink: 0;
+}
+
 .nav-menu a:hover {
   background: var(--color-surface-alt);
   border-left-color: var(--color-primary-light);

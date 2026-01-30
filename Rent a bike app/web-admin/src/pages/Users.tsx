@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import api from '../services/api';
 import { formatDate } from '../utils';
+import Icon from '../components/Icon';
 import './Users.css';
 
 interface User {
@@ -98,7 +99,6 @@ function Users() {
       <div className="page-header">
         <div>
           <h1>User Management</h1>
-          <p className="page-subtitle">Manage system users</p>
         </div>
       </div>
 
@@ -178,9 +178,13 @@ function Users() {
                   </td>
                   <td>
                     {user.emailVerified ? (
-                      <span className="verified-badge">✓ Verified</span>
+                      <span className="verified-badge">
+                        <Icon name="check" size={14} /> Verified
+                      </span>
                     ) : (
-                      <span className="unverified-badge">✗ Unverified</span>
+                      <span className="unverified-badge">
+                        <Icon name="cross" size={14} /> Unverified
+                      </span>
                     )}
                   </td>
                   <td>{formatDate(user.createdAt)}</td>
@@ -191,14 +195,18 @@ function Users() {
                         onClick={() => setSelectedUser(user)}
                         title="View Details"
                       >
-                        👁️
+                        <Icon name="eye" size={18} />
                       </button>
                       <button
                         className={`btn-icon ${user.isActive ? 'btn-deactivate' : 'btn-activate'}`}
                         onClick={() => handleStatusToggle(user)}
                         title={user.isActive ? 'Deactivate' : 'Activate'}
                       >
-                        {user.isActive ? '🔒' : '🔓'}
+                        {user.isActive ? (
+                          <Icon name="lock" size={18} />
+                        ) : (
+                          <Icon name="unlock" size={18} />
+                        )}
                       </button>
                     </div>
                   </td>
@@ -222,7 +230,7 @@ function Users() {
             <div className="modal-header">
               <h2>User Details</h2>
               <button className="modal-close" onClick={() => setSelectedUser(null)}>
-                ✕
+                <Icon name="close" size={20} />
               </button>
             </div>
             <div className="user-details">
@@ -256,9 +264,13 @@ function Users() {
                 <span className="detail-label">Email Verified:</span>
                 <span className="detail-value">
                   {selectedUser.emailVerified ? (
-                    <span className="verified-badge">✓ Verified</span>
+                    <span className="verified-badge">
+                      <Icon name="check" size={14} /> Verified
+                    </span>
                   ) : (
-                    <span className="unverified-badge">✗ Unverified</span>
+                    <span className="unverified-badge">
+                      <Icon name="cross" size={14} /> Unverified
+                    </span>
                   )}
                 </span>
               </div>

@@ -11,6 +11,7 @@ const registerSchema = z.object({
   firstName: z.string().min(1, 'First name is required'),
   lastName: z.string().min(1, 'Last name is required'),
   phone: z.string().optional(),
+  dateOfBirth: z.string().optional().refine((v) => !v || /^\d{4}-\d{2}-\d{2}$/.test(v), 'Use YYYY-MM-DD'),
 });
 
 const loginSchema = z.object({
@@ -45,6 +46,10 @@ export const register = async (data: z.infer<typeof registerSchema>) => {
 
     // Create user
     console.log('[authService] Creating user in database...');
+    const dateOfBirth =
+      validatedData.dateOfBirth && validatedData.dateOfBirth.trim()
+        ? new Date(validatedData.dateOfBirth)
+        : undefined;
     const user = await prisma.user.create({
       data: {
         email: validatedData.email,
@@ -52,6 +57,7 @@ export const register = async (data: z.infer<typeof registerSchema>) => {
         firstName: validatedData.firstName,
         lastName: validatedData.lastName,
         phone: validatedData.phone,
+        dateOfBirth,
         emailVerified: false, // TODO: Implement email verification
       },
       select: {
@@ -59,6 +65,7 @@ export const register = async (data: z.infer<typeof registerSchema>) => {
         email: true,
         firstName: true,
         lastName: true,
+        dateOfBirth: true,
         role: true,
         createdAt: true,
       },
@@ -135,6 +142,7 @@ export const login = async (data: z.infer<typeof loginSchema>) => {
       email: user.email,
       firstName: user.firstName,
       lastName: user.lastName,
+      dateOfBirth: user.dateOfBirth ?? null,
       role: user.role,
     },
     accessToken,

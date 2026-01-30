@@ -1,11 +1,12 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import {
   View,
   StyleSheet,
   TouchableOpacity,
   ViewStyle,
 } from 'react-native';
-import { colors, spacing, borderRadius, shadows } from '../theme';
+import { spacing, borderRadius, shadows } from '../theme';
+import { useTheme } from '../context/ThemeContext';
 
 interface CardProps {
   children: React.ReactNode;
@@ -22,6 +23,8 @@ export const Card: React.FC<CardProps> = ({
   variant = 'default',
   padding = 'md',
 }) => {
+  const { colors } = useTheme();
+  const styles = useMemo(() => StyleSheet.create(createCardStyles(colors)), [colors]);
   const cardStyles = [
     styles.base,
     styles[variant],
@@ -40,37 +43,23 @@ export const Card: React.FC<CardProps> = ({
   return <View style={cardStyles}>{children}</View>;
 };
 
-const styles = StyleSheet.create({
-  base: {
-    backgroundColor: colors.surface,
-    borderRadius: borderRadius.md,
-  },
-  
-  // Variants
-  default: {
-    ...shadows.sm,
-  },
-  outlined: {
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  elevated: {
-    ...shadows.md,
-  },
-  
-  // Padding
-  padding_none: {
-    padding: 0,
-  },
-  padding_sm: {
-    padding: spacing.sm,
-  },
-  padding_md: {
-    padding: spacing.md,
-  },
-  padding_lg: {
-    padding: spacing.lg,
-  },
-});
+function createCardStyles(colors: import('../theme').ColorPalette) {
+  return {
+    base: {
+      backgroundColor: colors.surface,
+      borderRadius: borderRadius.md,
+    },
+    default: { ...shadows.sm },
+    outlined: {
+      borderWidth: 1,
+      borderColor: colors.border,
+    },
+    elevated: { ...shadows.md },
+    padding_none: { padding: 0 },
+    padding_sm: { padding: spacing.sm },
+    padding_md: { padding: spacing.md },
+    padding_lg: { padding: spacing.lg },
+  };
+}
 
 export default Card;

@@ -1,6 +1,7 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
-import { colors, spacing, typography } from '../theme';
+import { spacing, typography } from '../theme';
+import { useTheme } from '../context/ThemeContext';
 import { EmptyHistoryIcon, EmptyBikeIcon } from './Icons';
 import Button from './Button';
 
@@ -21,9 +22,10 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
   onAction,
   customIcon,
 }) => {
+  const { colors } = useTheme();
+  const styles = useMemo(() => StyleSheet.create(createEmptyStateStyles(colors)), [colors]);
   const renderIcon = () => {
     if (customIcon) return customIcon;
-    
     switch (type) {
       case 'history':
         return <EmptyHistoryIcon size={120} color={colors.primaryLight} />;
@@ -53,35 +55,37 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: spacing.xl,
-  },
-  iconContainer: {
-    marginBottom: spacing.lg,
-    opacity: 0.8,
-  },
-  title: {
-    fontSize: typography.sizes.xl,
-    fontWeight: '600',
-    color: colors.textDark,
-    marginBottom: spacing.sm,
-    textAlign: 'center',
-  },
-  message: {
-    fontSize: typography.sizes.md,
-    color: colors.textLight,
-    textAlign: 'center',
-    lineHeight: typography.sizes.md * typography.lineHeights.relaxed,
-    maxWidth: 280,
-  },
-  button: {
-    marginTop: spacing.lg,
-    paddingHorizontal: spacing.xl,
-  },
-});
+function createEmptyStateStyles(colors: import('../theme').ColorPalette) {
+  return {
+    container: {
+      flex: 1,
+      alignItems: 'center' as const,
+      justifyContent: 'center' as const,
+      padding: spacing.xl,
+    },
+    iconContainer: {
+      marginBottom: spacing.lg,
+      opacity: 0.8,
+    },
+    title: {
+      fontSize: typography.sizes.xl,
+      fontWeight: '600' as const,
+      color: colors.textDark,
+      marginBottom: spacing.sm,
+      textAlign: 'center' as const,
+    },
+    message: {
+      fontSize: typography.sizes.md,
+      color: colors.textLight,
+      textAlign: 'center' as const,
+      lineHeight: typography.sizes.md * typography.lineHeights.relaxed,
+      maxWidth: 280,
+    },
+    button: {
+      marginTop: spacing.lg,
+      paddingHorizontal: spacing.xl,
+    },
+  };
+}
 
 export default EmptyState;

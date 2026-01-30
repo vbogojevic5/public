@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback } from 'react';
+import React, { useEffect, useState, useCallback, useMemo } from 'react';
 import {
   View,
   Text,
@@ -12,7 +12,8 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRentalStore } from '../store/rentalStore';
-import { colors, spacing, typography, borderRadius, shadows } from '../theme';
+import { spacing, typography, borderRadius, shadows, type ColorPalette } from '../theme';
+import { useTheme } from '../context/ThemeContext';
 import { Card, Button, EmptyState } from '../components';
 import {
   FilterIcon,
@@ -74,6 +75,8 @@ export default function RentalHistoryScreen() {
   });
   const [tempFilters, setTempFilters] = useState<FilterState>(filters);
 
+  const { colors } = useTheme();
+  const styles = useMemo(() => StyleSheet.create(createRentalHistoryStyles(colors)), [colors]);
   const { getRentalHistory } = useRentalStore();
 
   useEffect(() => {
@@ -437,201 +440,168 @@ export default function RentalHistoryScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: colors.background,
-  },
-  loadingContainer: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    backgroundColor: colors.background,
-  },
-  filterBar: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.md,
-    backgroundColor: colors.surface,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
-  },
-  filterButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-    paddingVertical: spacing.sm,
-    paddingHorizontal: spacing.md,
-    backgroundColor: colors.surfaceAlt,
-    borderRadius: borderRadius.sm,
-  },
-  filterButtonText: {
-    fontSize: typography.sizes.md,
-    color: colors.text,
-    fontWeight: '500',
-  },
-  filterBadge: {
-    backgroundColor: colors.primary,
-    width: 20,
-    height: 20,
-    borderRadius: 10,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  filterBadgeText: {
-    color: colors.surface,
-    fontSize: typography.sizes.xs,
-    fontWeight: '600',
-  },
-  resultsText: {
-    fontSize: typography.sizes.sm,
-    color: colors.textLight,
-  },
-  listContent: {
-    padding: spacing.lg,
-    paddingTop: spacing.md,
-  },
-  rentalCard: {
-    marginBottom: spacing.md,
-  },
-  rentalHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'flex-start',
-    marginBottom: spacing.md,
-  },
-  bikeInfo: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-  },
-  bikeTypeIndicator: {
-    width: 4,
-    height: 36,
-    borderRadius: 2,
-  },
-  bikeCode: {
-    fontSize: typography.sizes.lg,
-    fontWeight: '600',
-    color: colors.textDark,
-  },
-  bikeType: {
-    fontSize: typography.sizes.sm,
-    color: colors.textLight,
-    textTransform: 'capitalize',
-  },
-  statusBadge: {
-    paddingHorizontal: spacing.sm,
-    paddingVertical: spacing.xs,
-    borderRadius: borderRadius.sm,
-  },
-  statusText: {
-    fontSize: typography.sizes.xs,
-    fontWeight: '600',
-    textTransform: 'capitalize',
-  },
-  rentalDetails: {
-    gap: spacing.sm,
-  },
-  detailRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
-  detailLabel: {
-    fontSize: typography.sizes.sm,
-    color: colors.textLight,
-  },
-  detailValue: {
-    fontSize: typography.sizes.sm,
-    color: colors.text,
-    fontWeight: '500',
-  },
-  priceValue: {
-    fontSize: typography.sizes.md,
-    color: colors.success,
-    fontWeight: '600',
-  },
-  // Modal styles
-  modalContainer: {
-    flex: 1,
-    backgroundColor: colors.background,
-  },
-  modalHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    padding: spacing.lg,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
-    backgroundColor: colors.surface,
-  },
-  modalTitle: {
-    fontSize: typography.sizes.xl,
-    fontWeight: '600',
-    color: colors.textDark,
-  },
-  modalContent: {
-    flex: 1,
-    padding: spacing.lg,
-  },
-  filterSection: {
-    marginBottom: spacing.xl,
-  },
-  filterSectionHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-    marginBottom: spacing.md,
-  },
-  filterSectionTitle: {
-    fontSize: typography.sizes.md,
-    fontWeight: '600',
-    color: colors.textDark,
-  },
-  filterChips: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: spacing.sm,
-  },
-  filterChip: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.xs,
-    paddingVertical: spacing.sm,
-    paddingHorizontal: spacing.md,
-    borderRadius: borderRadius.full,
-    backgroundColor: colors.surfaceAlt,
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  filterChipSelected: {
-    backgroundColor: colors.primary,
-    borderColor: colors.primary,
-  },
-  filterChipText: {
-    fontSize: typography.sizes.sm,
-    color: colors.text,
-    fontWeight: '500',
-  },
-  filterChipTextSelected: {
-    color: colors.surface,
-  },
-  modalFooter: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    padding: spacing.lg,
-    borderTopWidth: 1,
-    borderTopColor: colors.border,
-    backgroundColor: colors.surface,
-    gap: spacing.md,
-  },
-  resetButton: {
-    flex: 1,
-  },
-  applyButton: {
-    flex: 2,
-  },
-});
+function createRentalHistoryStyles(c: ColorPalette) {
+  return {
+    container: { flex: 1, backgroundColor: c.background },
+    loadingContainer: {
+      flex: 1,
+      justifyContent: 'center' as const,
+      alignItems: 'center' as const,
+      backgroundColor: c.background,
+    },
+    filterBar: {
+      flexDirection: 'row' as const,
+      justifyContent: 'space-between' as const,
+      alignItems: 'center' as const,
+      paddingHorizontal: spacing.lg,
+      paddingVertical: spacing.md,
+      backgroundColor: c.surface,
+      borderBottomWidth: 1,
+      borderBottomColor: c.border,
+    },
+    filterButton: {
+      flexDirection: 'row' as const,
+      alignItems: 'center' as const,
+      gap: spacing.sm,
+      paddingVertical: spacing.sm,
+      paddingHorizontal: spacing.md,
+      backgroundColor: c.surfaceAlt,
+      borderRadius: borderRadius.sm,
+    },
+    filterButtonText: {
+      fontSize: typography.sizes.md,
+      color: c.text,
+      fontWeight: '500' as const,
+    },
+    filterBadge: {
+      backgroundColor: c.primary,
+      width: 20,
+      height: 20,
+      borderRadius: 10,
+      alignItems: 'center' as const,
+      justifyContent: 'center' as const,
+    },
+    filterBadgeText: {
+      color: c.surface,
+      fontSize: typography.sizes.xs,
+      fontWeight: '600' as const,
+    },
+    resultsText: { fontSize: typography.sizes.sm, color: c.textLight },
+    listContent: { padding: spacing.lg, paddingTop: spacing.md },
+    rentalCard: { marginBottom: spacing.md },
+    rentalHeader: {
+      flexDirection: 'row' as const,
+      justifyContent: 'space-between' as const,
+      alignItems: 'flex-start' as const,
+      marginBottom: spacing.md,
+    },
+    bikeInfo: {
+      flexDirection: 'row' as const,
+      alignItems: 'center' as const,
+      gap: spacing.sm,
+    },
+    bikeTypeIndicator: { width: 4, height: 36, borderRadius: 2 },
+    bikeCode: {
+      fontSize: typography.sizes.lg,
+      fontWeight: '600' as const,
+      color: c.textDark,
+    },
+    bikeType: {
+      fontSize: typography.sizes.sm,
+      color: c.textLight,
+      textTransform: 'capitalize' as const,
+    },
+    statusBadge: {
+      paddingHorizontal: spacing.sm,
+      paddingVertical: spacing.xs,
+      borderRadius: borderRadius.sm,
+    },
+    statusText: {
+      fontSize: typography.sizes.xs,
+      fontWeight: '600' as const,
+      textTransform: 'capitalize' as const,
+    },
+    rentalDetails: { gap: spacing.sm },
+    detailRow: {
+      flexDirection: 'row' as const,
+      justifyContent: 'space-between' as const,
+      alignItems: 'center' as const,
+    },
+    detailLabel: { fontSize: typography.sizes.sm, color: c.textLight },
+    detailValue: {
+      fontSize: typography.sizes.sm,
+      color: c.text,
+      fontWeight: '500' as const,
+    },
+    priceValue: {
+      fontSize: typography.sizes.md,
+      color: c.success,
+      fontWeight: '600' as const,
+    },
+    modalContainer: { flex: 1, backgroundColor: c.background },
+    modalHeader: {
+      flexDirection: 'row' as const,
+      justifyContent: 'space-between' as const,
+      alignItems: 'center' as const,
+      padding: spacing.lg,
+      borderBottomWidth: 1,
+      borderBottomColor: c.border,
+      backgroundColor: c.surface,
+    },
+    modalTitle: {
+      fontSize: typography.sizes.xl,
+      fontWeight: '600' as const,
+      color: c.textDark,
+    },
+    modalContent: { flex: 1, padding: spacing.lg },
+    filterSection: { marginBottom: spacing.xl },
+    filterSectionHeader: {
+      flexDirection: 'row' as const,
+      alignItems: 'center' as const,
+      gap: spacing.sm,
+      marginBottom: spacing.md,
+    },
+    filterSectionTitle: {
+      fontSize: typography.sizes.md,
+      fontWeight: '600' as const,
+      color: c.textDark,
+    },
+    filterChips: {
+      flexDirection: 'row' as const,
+      flexWrap: 'wrap' as const,
+      gap: spacing.sm,
+    },
+    filterChip: {
+      flexDirection: 'row' as const,
+      alignItems: 'center' as const,
+      gap: spacing.xs,
+      paddingVertical: spacing.sm,
+      paddingHorizontal: spacing.md,
+      borderRadius: borderRadius.full,
+      backgroundColor: c.surfaceAlt,
+      borderWidth: 1,
+      borderColor: c.border,
+    },
+    filterChipSelected: {
+      backgroundColor: c.primary,
+      borderColor: c.primary,
+    },
+    filterChipText: {
+      fontSize: typography.sizes.sm,
+      color: c.text,
+      fontWeight: '500' as const,
+    },
+    filterChipTextSelected: { color: c.surface },
+    modalFooter: {
+      flexDirection: 'row' as const,
+      justifyContent: 'space-between' as const,
+      padding: spacing.lg,
+      borderTopWidth: 1,
+      borderTopColor: c.border,
+      backgroundColor: c.surface,
+      gap: spacing.md,
+    },
+    resetButton: { flex: 1 },
+    applyButton: { flex: 2 },
+  };
+}

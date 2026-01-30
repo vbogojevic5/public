@@ -9,34 +9,28 @@ interface IconProps {
   strokeWidth?: number;
 }
 
-// Tab Bar Icons
-export const BikeIcon: React.FC<IconProps> = ({ 
-  size = 24, 
+// Tab Bar Icons – bike shape matches web admin map pin
+export const BikeIcon: React.FC<IconProps> = ({
+  size = 24,
   color = colors.text,
-  strokeWidth = 2 
+  strokeWidth = 2,
 }) => (
   <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
     <Circle cx="5.5" cy="17.5" r="3.5" stroke={color} strokeWidth={strokeWidth} />
     <Circle cx="18.5" cy="17.5" r="3.5" stroke={color} strokeWidth={strokeWidth} />
-    <Path 
-      d="M15 6H19L17 17.5" 
-      stroke={color} 
-      strokeWidth={strokeWidth} 
-      strokeLinecap="round" 
-      strokeLinejoin="round" 
+    <Path
+      d="M15 6a1 1 0 1 0-2 0v1a1 1 0 0 0 2 0V6z"
+      stroke={color}
+      strokeWidth={strokeWidth}
+      strokeLinecap="round"
+      strokeLinejoin="round"
     />
-    <Path 
-      d="M5.5 17.5L8 11L12 11L15 6" 
-      stroke={color} 
-      strokeWidth={strokeWidth} 
-      strokeLinecap="round" 
-      strokeLinejoin="round" 
-    />
-    <Path 
-      d="M8 11L12 17.5" 
-      stroke={color} 
-      strokeWidth={strokeWidth} 
-      strokeLinecap="round" 
+    <Path
+      d="M12 17.5V14l-3-3 4-3 2 3h3"
+      stroke={color}
+      strokeWidth={strokeWidth}
+      strokeLinecap="round"
+      strokeLinejoin="round"
     />
   </Svg>
 );

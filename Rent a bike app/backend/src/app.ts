@@ -11,7 +11,10 @@ import logger from './utils/logger';
 const app: Application = express();
 
 // Security middleware
-app.use(helmet());
+app.use(helmet({
+  crossOriginResourcePolicy: { policy: "cross-origin" },
+  crossOriginEmbedderPolicy: false,
+}));
 app.use(cors({
   origin: (origin, callback) => {
     // In development, allow all origins for easier mobile testing
@@ -37,8 +40,17 @@ app.use(express.urlencoded({ extended: true, limit: '1mb' }));
 // Rate limiting
 app.use('/api', apiRateLimiter);
 
-// Serve uploaded files
-app.use('/uploads', express.static(path.join(__dirname, '../uploads')));
+// Serve uploaded files with CORS headers
+app.use('/uploads', (req, res, next) => {
+  // Set CORS headers for static files
+  const origin = req.headers.origin;
+  if (env.NODE_ENV === 'development' || 
+      (origin && (origin === env.CORS_ORIGIN_MOBILE || origin === env.CORS_ORIGIN_WEB))) {
+    res.header('Access-Control-Allow-Origin', origin || '*');
+    res.header('Access-Control-Allow-Credentials', 'true');
+  }
+  next();
+}, express.static(path.join(__dirname, '../uploads')));
 // QR codes are served through API route with admin authentication
 
 // Health check (before API routes to avoid 404)

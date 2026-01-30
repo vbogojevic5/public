@@ -1,39 +1,57 @@
-// Rent a Bike - Theme Constants
-// Inspired by Lime's clean, minimalistic design
+// Rent a Bike - Light and Dark themes
 
-export const colors = {
-  // Primary palette
-  primary: '#94AEE3',      // Medium blue - main actions
-  primaryLight: '#B5C7EB', // Light blue - backgrounds, cards
-  primaryDark: '#7A9AD8',  // Darker blue - pressed states
-  
-  // Neutrals
-  text: '#60697C',         // Dark gray/blue - primary text
-  textLight: '#8B95A8',    // Lighter text
-  textDark: '#3D4555',     // Darker text for headings
-  
-  // Backgrounds
-  background: '#F8FAFC',   // Very light gray-blue
-  surface: '#FFFFFF',      // White cards
-  surfaceAlt: '#EEF2F7',   // Alternative surface
-  
-  // Status colors
+export const lightColors = {
+  primary: '#3B82F6',
+  primaryLight: '#60A5FA',
+  primaryDark: '#2563EB',
+  text: '#1E293B',
+  textLight: '#64748B',
+  textDark: '#0F172A',
+  background: '#F8FAFC',
+  surface: '#FFFFFF',
+  surfaceAlt: '#F1F5F9',
+  success: '#22C55E',
+  warning: '#F59E0B',
+  error: '#EF4444',
+  border: '#E2E8F0',
+  borderFocus: '#3B82F6',
+  overlay: 'rgba(0, 0, 0, 0.5)',
+  bikeCity: '#3B82F6',
+  bikeElectric: '#22C55E',
+  bikeMountain: '#F59E0B',
+  onPrimary: '#FFFFFF',
+};
+
+export const darkColors = {
+  primary: '#94AEE3',
+  primaryLight: '#6B8BC7',
+  primaryDark: '#7A9AD8',
+  text: '#E2E8F0',
+  textLight: '#94A3B8',
+  textDark: '#F1F5F9',
+  background: '#0F172A',
+  surface: '#1E293B',
+  surfaceAlt: '#334155',
   success: '#4CAF50',
   warning: '#FF9800',
   error: '#EF5350',
-  
-  // Borders
-  border: '#E2E8F0',
+  border: '#334155',
   borderFocus: '#94AEE3',
-  
-  // Overlays
-  overlay: 'rgba(96, 105, 124, 0.5)',
-  
-  // Bike type colors
+  overlay: 'rgba(15, 23, 42, 0.7)',
   bikeCity: '#94AEE3',
   bikeElectric: '#4CAF50',
   bikeMountain: '#FF9800',
+  onPrimary: '#FFFFFF',
 };
+
+export type ColorPalette = typeof darkColors;
+
+export function getColors(isDark: boolean): ColorPalette {
+  return isDark ? darkColors : lightColors;
+}
+
+// Default export for components that haven't migrated to useTheme() yet
+export const colors = darkColors;
 
 export const spacing = {
   xs: 4,
@@ -104,46 +122,49 @@ export const shadows = {
   },
 };
 
-// Common styles
-export const commonStyles = {
-  container: {
-    flex: 1,
-    backgroundColor: colors.background,
-  },
-  card: {
-    backgroundColor: colors.surface,
-    borderRadius: borderRadius.md,
-    padding: spacing.md,
-    ...shadows.md,
-  },
-  input: {
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: borderRadius.sm,
-    padding: spacing.md,
-    fontSize: typography.sizes.md,
-    color: colors.text,
-  },
-  button: {
-    backgroundColor: colors.primary,
-    borderRadius: borderRadius.sm,
-    padding: spacing.md,
-    alignItems: 'center' as const,
-    justifyContent: 'center' as const,
-  },
-  buttonText: {
-    color: colors.surface,
-    fontSize: typography.sizes.md,
-    fontWeight: '600' as const,
-  },
-};
+export function getCommonStyles(colors: ColorPalette) {
+  return {
+    container: {
+      flex: 1,
+      backgroundColor: colors.background,
+    },
+    card: {
+      backgroundColor: colors.surface,
+      borderRadius: borderRadius.md,
+      padding: spacing.md,
+      ...shadows.md,
+    },
+    input: {
+      backgroundColor: colors.surface,
+      borderWidth: 1,
+      borderColor: colors.border,
+      borderRadius: borderRadius.sm,
+      padding: spacing.md,
+      fontSize: typography.sizes.md,
+      color: colors.text,
+    },
+    button: {
+      backgroundColor: colors.primary,
+      borderRadius: borderRadius.sm,
+      padding: spacing.md,
+      alignItems: 'center' as const,
+      justifyContent: 'center' as const,
+    },
+    buttonText: {
+      color: colors.surface,
+      fontSize: typography.sizes.md,
+      fontWeight: '600' as const,
+    },
+  };
+}
 
 export default {
-  colors,
+  lightColors,
+  darkColors,
+  getColors,
   spacing,
   borderRadius,
   typography,
   shadows,
-  commonStyles,
+  getCommonStyles,
 };

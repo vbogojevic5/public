@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { login } from '../services/authService';
+import Icon from '../components/Icon';
 import './Login.css';
 
 function Login() {
@@ -70,7 +71,9 @@ function Login() {
         <form onSubmit={handleSubmit} className="login-form">
           {error && (
             <div className="error-message" role="alert">
-              <span className="error-icon">⚠️</span>
+              <span className="error-icon">
+                <Icon name="warning" size={18} />
+              </span>
               {error}
             </div>
           )}

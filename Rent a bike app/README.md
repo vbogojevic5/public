@@ -1,4 +1,4 @@
-# Rent a Bike - Bicycle Rental Application
+# Rent a Bike - Bicycle Rental Application (NOTE: UNFINISHED PROJECT)
 
 A full-stack bicycle rental application with mobile app (React Native), web admin panel (React), and backend API (Node.js/Express/TypeScript).
 

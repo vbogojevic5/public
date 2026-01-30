@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import prisma from '../config/database';
 import { AppError } from '../utils/errors';
-import { BikeType, BikeStatus } from '@prisma/client';
+import { BikeType, BikeStatus, ReservationStatus } from '@prisma/client';
 import * as qrService from './qrService';
 
 const createBikeSchema = z.object({
@@ -29,6 +29,7 @@ export const getAllBikes = async (filters: {
   latitude?: number;
   longitude?: number;
   radius?: number; // in meters
+  userId?: string; // Optional: filter out bikes reserved by other users
 }) => {
   const where: any = {};
 
@@ -55,10 +56,37 @@ export const getAllBikes = async (filters: {
 
   const bikes = await prisma.bike.findMany({
     where,
+    include: {
+      reservations: {
+        where: {
+          status: ReservationStatus.ACTIVE,
+          expiryTime: {
+            gt: new Date(), // Not expired
+          },
+        },
+      },
+    },
     orderBy: { createdAt: 'desc' },
   });
 
-  return bikes;
+  // Filter out bikes that are reserved by other users
+  const filteredBikes = filters.userId
+    ? bikes.filter((bike) => {
+        // If bike has active reservations
+        if (bike.reservations && bike.reservations.length > 0) {
+          // Only show if reserved by current user
+          return bike.reservations.some((res) => res.userId === filters.userId);
+        }
+        // No reservations, show the bike
+        return true;
+      })
+    : bikes.filter((bike) => {
+        // If no userId provided, exclude all bikes with active reservations
+        return !bike.reservations || bike.reservations.length === 0;
+      });
+
+  // Remove reservations from the result
+  return filteredBikes.map(({ reservations, ...bike }) => bike);
 };
 
 export const getBikeById = async (id: string) => {
@@ -148,16 +176,56 @@ export const updateBikeStatus = async (
   return updatedBike;
 };
 
+export const deleteBike = async (id: string) => {
+  const bike = await prisma.bike.findUnique({
+    where: { id },
+    include: {
+      rentals: { take: 1 },
+      reservations: { where: { status: ReservationStatus.ACTIVE }, take: 1 },
+    },
+  });
+
+  if (!bike) {
+    throw new AppError('Bike not found', 404);
+  }
+
+  if (bike.rentals.length > 0) {
+    throw new AppError('Cannot delete bike with rental history', 400);
+  }
+
+  if (bike.reservations.length > 0) {
+    throw new AppError('Cannot delete bike with active reservation', 400);
+  }
+
+  await prisma.problemReport.updateMany({
+    where: { bikeId: id },
+    data: { bikeId: null },
+  });
+  await prisma.bikeLocationHistory.deleteMany({
+    where: { bikeId: id },
+  });
+  await prisma.reservation.deleteMany({
+    where: { bikeId: id },
+  });
+  await prisma.bike.delete({
+    where: { id },
+  });
+
+  return { message: 'Bike deleted successfully' };
+};
+
 export const getNearbyBikes = async (
   latitude: number,
   longitude: number,
-  radius: number = 5000 // default 5km
+  radius: number = 5000, // default 5km
+  userId?: string // Optional: filter out bikes reserved by other users
 ) => {
   // Simplified proximity search
-  // For production, use PostGIS with proper geospatial queries
+  // For production, use PostGIS for proper geospatial queries
   const latRange = radius / 111000; // rough conversion to degrees
   const lngRange = radius / (111000 * Math.cos(latitude * Math.PI / 180));
 
+  // Get all bikes in the area
   const bikes = await prisma.bike.findMany({
     where: {
       status: BikeStatus.AVAILABLE,
@@ -170,12 +238,43 @@ export const getNearbyBikes = async (
         lte: longitude + lngRange,
       },
     },
+    include: {
+      reservations: {
+        where: {
+          status: ReservationStatus.ACTIVE,
+          expiryTime: {
+            gt: new Date(), // Not expired
+          },
+        },
+      },
+    },
   });
 
+  // Filter out bikes that are reserved by other users
+  // If userId is provided, only exclude bikes reserved by someone else
+  // Bikes reserved by the current user should still be visible
+  const filteredBikes = userId
+    ? bikes.filter((bike) => {
+        // If bike has active reservations
+        if (bike.reservations && bike.reservations.length > 0) {
+          // Only show if reserved by current user
+          return bike.reservations.some((res) => res.userId === userId);
+        }
+        // No reservations, show the bike
+        return true;
+      })
+    : bikes.filter((bike) => {
+        // If no userId provided, exclude all bikes with active reservations
+        return !bike.reservations || bike.reservations.length === 0;
+      });
+
   // Calculate distances and sort
-  const bikesWithDistance = bikes.map((bike) => {
+  // Remove reservations from the result (they were only used for filtering)
+  const bikesWithDistance = filteredBikes.map((bike) => {
+    const { reservations, ...bikeWithoutReservations } = bike;
+    
     if (!bike.currentLatitude || !bike.currentLongitude) {
-      return { ...bike, distance: null };
+      return { ...bikeWithoutReservations, distance: null };
     }
 
     const distance = calculateDistance(
@@ -185,7 +284,7 @@ export const getNearbyBikes = async (
       Number(bike.currentLongitude)
     );
 
-    return { ...bike, distance };
+    return { ...bikeWithoutReservations, distance };
   });
 
   return bikesWithDistance.sort((a, b) => {

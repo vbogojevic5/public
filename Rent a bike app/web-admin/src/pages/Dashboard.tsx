@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import api from '../services/api';
 import { formatPrice } from '../utils/price';
+import Icon from '../components/Icon';
 import './Dashboard.css';
 
 function Dashboard() {
@@ -53,43 +54,51 @@ function Dashboard() {
 
   return (
     <div className="dashboard">
-      <div className="dashboard-header">
+      <div className="page-header">
         <h1>Dashboard</h1>
-        <p className="dashboard-subtitle">Overview of your bike rental system</p>
       </div>
 
       <div className="stats-grid">
         <div className="stat-card stat-card-users">
-          <div className="stat-icon">👥</div>
+          <div className="stat-icon">
+            <Icon name="users" size={32} />
+          </div>
           <div className="stat-content">
             <h3>Total Users</h3>
             <p className="stat-value">{stats?.users?.total || 0}</p>
           </div>
         </div>
         <div className="stat-card stat-card-bikes">
-          <div className="stat-icon">🚲</div>
+          <div className="stat-icon">
+            <Icon name="bike" size={32} />
+          </div>
           <div className="stat-content">
             <h3>Total Bikes</h3>
             <p className="stat-value">{stats?.bikes?.total || 0}</p>
           </div>
         </div>
         <div className="stat-card stat-card-rentals">
-          <div className="stat-icon">📝</div>
+          <div className="stat-icon">
+            <Icon name="rentals" size={32} />
+          </div>
           <div className="stat-content">
             <h3>Active Rentals</h3>
             <p className="stat-value">{stats?.rentals?.active || 0}</p>
-            <p className="stat-label">of {stats?.rentals?.total || 0} total</p>
           </div>
         </div>
         <div className="stat-card stat-card-revenue">
-          <div className="stat-icon">💰</div>
+          <div className="stat-icon">
+            <Icon name="money" size={32} />
+          </div>
           <div className="stat-content">
             <h3>Total Revenue</h3>
             <p className="stat-value">{formatPrice(stats?.revenue?.total || '0')}</p>
           </div>
         </div>
         <div className="stat-card stat-card-problems">
-          <div className="stat-icon">⚠️</div>
+          <div className="stat-icon">
+            <Icon name="warning" size={32} />
+          </div>
           <div className="stat-content">
             <h3>Pending Problems</h3>
             <p className="stat-value">{stats?.problems?.pending || 0}</p>
@@ -185,19 +194,27 @@ function Dashboard() {
         <h2>Quick Actions</h2>
         <div className="actions-grid">
           <Link to="/bikes" className="action-card">
-            <div className="action-icon">➕</div>
+            <div className="action-icon">
+              <Icon name="plus" size={28} />
+            </div>
             <div className="action-text">Add New Bike</div>
           </Link>
           <Link to="/problems" className="action-card">
-            <div className="action-icon">⚠️</div>
+            <div className="action-icon">
+              <Icon name="warning" size={28} />
+            </div>
             <div className="action-text">View Problems</div>
           </Link>
           <Link to="/rentals" className="action-card">
-            <div className="action-icon">📊</div>
+            <div className="action-icon">
+              <Icon name="dashboard" size={28} />
+            </div>
             <div className="action-text">View All Rentals</div>
           </Link>
           <Link to="/users" className="action-card">
-            <div className="action-icon">👥</div>
+            <div className="action-icon">
+              <Icon name="users" size={28} />
+            </div>
             <div className="action-text">Manage Users</div>
           </Link>
         </div>

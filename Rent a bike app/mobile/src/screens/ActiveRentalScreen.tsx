@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import {
   View,
   Text,
@@ -6,11 +6,15 @@ import {
   TouchableOpacity,
   Alert,
   ActivityIndicator,
+  Modal,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
+import * as Location from 'expo-location';
 import { useRentalStore } from '../store/rentalStore';
-import { colors, spacing, typography, borderRadius, shadows } from '../theme';
+import { useCreditsStore } from '../store/creditsStore';
+import { useTheme } from '../context/ThemeContext';
+import { spacing, typography, borderRadius, shadows, type ColorPalette } from '../theme';
 import { Button, Card } from '../components';
 import {
   BikeIcon,
@@ -20,33 +24,54 @@ import {
   StopIcon,
   MapPinIcon,
 } from '../components/Icons';
+import { formatPrice } from '../utils/price';
+import { MIN_CREDITS_TO_START_RENTAL } from '../utils/constants';
 
 export default function ActiveRentalScreen() {
   const navigation = useNavigation();
-  const { activeRental, checkActiveRental } = useRentalStore();
-  const [elapsedTime, setElapsedTime] = useState(0);
+  const { colors } = useTheme();
+  const styles = useMemo(() => StyleSheet.create(createActiveRentalStyles(colors)), [colors]);
+  const { activeRental, checkActiveRental, endRental } = useRentalStore();
+  const { fetchBalance } = useCreditsStore();
+  const [displayElapsedSeconds, setDisplayElapsedSeconds] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [showEndConfirm, setShowEndConfirm] = useState(false);
+  const elapsedSyncRef = useRef<{ serverElapsed: number; clientTime: number } | null>(null);
 
   useEffect(() => {
     if (!activeRental) {
-      navigation.goBack();
+      (navigation as any).navigate('Main');
       return;
     }
 
     setIsPaused(!!activeRental.pausedAt);
 
-    // Update elapsed time every second
+    // Fetch fresh data so we get server-authoritative elapsedSeconds (avoids clock skew)
+    checkActiveRental();
+  }, [activeRental?.id]);
+
+  useEffect(() => {
+    if (!activeRental) return;
+
+    const serverElapsed = activeRental.elapsedSeconds;
+    if (typeof serverElapsed === 'number') {
+      elapsedSyncRef.current = { serverElapsed, clientTime: Date.now() };
+      setDisplayElapsedSeconds(Math.max(0, serverElapsed));
+    }
+  }, [activeRental?.elapsedSeconds]);
+
+  useEffect(() => {
+    if (!activeRental) return;
+
     const interval = setInterval(() => {
-      if (!activeRental.pausedAt) {
-        const start = new Date(activeRental.startTime).getTime();
-        const pausedSeconds = activeRental.totalPausedSeconds || 0;
-        const now = Date.now();
-        setElapsedTime(Math.floor((now - start) / 1000) - pausedSeconds);
+      const sync = elapsedSyncRef.current;
+      if (sync && !activeRental.pausedAt) {
+        const elapsed = sync.serverElapsed + Math.floor((Date.now() - sync.clientTime) / 1000);
+        setDisplayElapsedSeconds(Math.max(0, elapsed));
       }
     }, 1000);
 
-    // Refresh rental data every 30 seconds
     const refreshInterval = setInterval(() => {
       checkActiveRental();
     }, 30000);
@@ -55,7 +80,46 @@ export default function ActiveRentalScreen() {
       clearInterval(interval);
       clearInterval(refreshInterval);
     };
-  }, [activeRental]);
+  }, [activeRental?.id, activeRental?.pausedAt]);
+
+  // Poll credits during active rental; if balance <= 0, end rental and notify user
+  useEffect(() => {
+    if (!activeRental) return;
+
+    let intervalId: ReturnType<typeof setInterval> | null = null;
+    intervalId = setInterval(async () => {
+      const balance = await fetchBalance();
+      if (balance <= 0 && intervalId) {
+        clearInterval(intervalId);
+        intervalId = null;
+        try {
+          const { status } = await Location.requestForegroundPermissionsAsync();
+          if (status !== 'granted') return;
+          const location = await Location.getCurrentPositionAsync({});
+          await endRental(
+            activeRental.id,
+            location.coords.latitude,
+            location.coords.longitude
+          );
+          Alert.alert(
+            'Out of Credits',
+            "You've run out of credits. Your rental has been ended. Add more credits to continue riding.",
+            [{ text: 'OK', onPress: () => (navigation as any).navigate('Main') }]
+          );
+        } catch (err: any) {
+          Alert.alert(
+            'Out of Credits',
+            "You've run out of credits. Please return the bike and end your rental, or add more credits to continue.",
+            [{ text: 'OK' }]
+          );
+        }
+      }
+    }, 60000); // every 60 seconds
+
+    return () => {
+      if (intervalId) clearInterval(intervalId);
+    };
+  }, [activeRental?.id]);
 
   const formatTime = (seconds: number) => {
     const hours = Math.floor(seconds / 3600);
@@ -70,9 +134,10 @@ export default function ActiveRentalScreen() {
 
   const calculatePrice = () => {
     if (!activeRental) return '0.00';
-    const hours = elapsedTime / 3600;
+    const hours = displayElapsedSeconds / 3600;
     const pricePerHour = parseFloat(activeRental.bike.pricePerHour);
-    return (hours * pricePerHour).toFixed(2);
+    const startingPrice = parseFloat(activeRental.bike.startingPrice || '0');
+    return (startingPrice + hours * pricePerHour).toFixed(2);
   };
 
   const getBikeTypeColor = (type: string) => {
@@ -127,25 +192,43 @@ export default function ActiveRentalScreen() {
   };
 
   const handleEndRental = () => {
-    Alert.alert(
-      'End Ride',
-      'Make sure you are in a designated parking zone before ending your ride.',
-      [
-        { text: 'Cancel', style: 'cancel' },
-        {
-          text: 'End Ride',
-          style: 'destructive',
-          onPress: () => {
-            // TODO: Navigate to end rental flow with photo
-            Alert.alert('Coming Soon', 'End rental flow with photo upload will be available soon');
-          },
-        },
-      ]
-    );
+    setShowEndConfirm(true);
+  };
+
+  const confirmEndRental = async () => {
+    if (!activeRental) return;
+    setLoading(true);
+    try {
+      const { status } = await Location.requestForegroundPermissionsAsync();
+      if (status !== 'granted') {
+        Alert.alert('Permission Required', 'Location permission is required to end the rental');
+        setLoading(false);
+        return;
+      }
+      const location = await Location.getCurrentPositionAsync({});
+      await endRental(
+        activeRental.id,
+        location.coords.latitude,
+        location.coords.longitude
+      );
+      setShowEndConfirm(false);
+      Alert.alert(
+        'Ride Ended',
+        `Your ride has ended. Final charge: ${formatPrice(calculatePrice())} (paid from your credits).`,
+        [{ text: 'OK', onPress: () => (navigation as any).navigate('Main') }]
+      );
+    } catch (err: any) {
+      Alert.alert(
+        'Error',
+        err.response?.data?.message || 'Failed to end rental. Please try again.'
+      );
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handleClose = () => {
-    navigation.goBack();
+    (navigation as any).navigate('Main');
   };
 
   if (!activeRental) {
@@ -156,7 +239,7 @@ export default function ActiveRentalScreen() {
     );
   }
 
-  const time = formatTime(elapsedTime);
+  const time = formatTime(displayElapsedSeconds);
   const bikeColor = getBikeTypeColor(activeRental.bike.type);
 
   return (
@@ -232,11 +315,49 @@ export default function ActiveRentalScreen() {
           <View style={styles.infoRow}>
             <MapPinIcon size={18} color={colors.textLight} />
             <Text style={styles.infoText}>
-              Return the bike to a designated parking zone to end your ride
+              End your ride when you're done. The final amount will be charged from your credits.
             </Text>
           </View>
         </Card>
       </View>
+
+      {/* End rental confirmation modal */}
+      <Modal
+        visible={showEndConfirm}
+        transparent
+        animationType="fade"
+        onRequestClose={() => !loading && setShowEndConfirm(false)}
+      >
+        <View style={styles.modalOverlay}>
+          <View style={styles.modalContent}>
+            <Text style={styles.modalTitle}>End Ride?</Text>
+            <Text style={styles.modalPrice}>{formatPrice(calculatePrice())}</Text>
+            <Text style={styles.modalSubtext}>
+              This amount will be charged from your app credits.
+            </Text>
+            <View style={styles.modalButtons}>
+              <TouchableOpacity
+                style={styles.modalCancelButton}
+                onPress={() => setShowEndConfirm(false)}
+                disabled={loading}
+              >
+                <Text style={styles.modalCancelText}>Cancel</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={styles.modalConfirmButton}
+                onPress={confirmEndRental}
+                disabled={loading}
+              >
+                {loading ? (
+                  <ActivityIndicator size="small" color={colors.surface} />
+                ) : (
+                  <Text style={styles.modalConfirmText}>End Ride</Text>
+                )}
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
 
       {/* Action Buttons */}
       <View style={styles.actions}>
@@ -269,208 +390,261 @@ export default function ActiveRentalScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: colors.background,
-  },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.md,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
-    backgroundColor: colors.surface,
-  },
-  closeButton: {
-    width: 40,
-    height: 40,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  headerTitle: {
-    fontSize: typography.sizes.lg,
-    fontWeight: '600',
-    color: colors.textDark,
-  },
-  placeholder: {
-    width: 40,
-  },
-  content: {
-    flex: 1,
-    padding: spacing.lg,
-  },
-  bikeCard: {
-    marginBottom: spacing.lg,
-  },
-  bikeInfo: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  bikeIconContainer: {
-    width: 56,
-    height: 56,
-    borderRadius: 28,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginRight: spacing.md,
-  },
-  bikeDetails: {
-    flex: 1,
-  },
-  bikeCode: {
-    fontSize: typography.sizes.xl,
-    fontWeight: '600',
-    color: colors.textDark,
-  },
-  bikeType: {
-    fontSize: typography.sizes.sm,
-    color: colors.textLight,
-    textTransform: 'capitalize',
-  },
-  pausedBadge: {
-    backgroundColor: colors.warning + '20',
-    paddingHorizontal: spacing.sm,
-    paddingVertical: spacing.xs,
-    borderRadius: borderRadius.sm,
-  },
-  pausedText: {
-    color: colors.warning,
-    fontSize: typography.sizes.xs,
-    fontWeight: '700',
-  },
-  timerContainer: {
-    alignItems: 'center',
-    marginVertical: spacing.xl,
-  },
-  timerDisplay: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  timeUnit: {
-    alignItems: 'center',
-  },
-  timeValue: {
-    fontSize: 56,
-    fontWeight: '700',
-    color: colors.textDark,
-    fontVariant: ['tabular-nums'],
-  },
-  timeLabel: {
-    fontSize: typography.sizes.sm,
-    color: colors.textLight,
-    marginTop: -spacing.xs,
-  },
-  timeSeparator: {
-    fontSize: 48,
-    fontWeight: '300',
-    color: colors.textLight,
-    marginHorizontal: spacing.sm,
-    marginBottom: spacing.lg,
-  },
-  pausedMessage: {
-    marginTop: spacing.sm,
-    fontSize: typography.sizes.md,
-    color: colors.warning,
-    fontWeight: '500',
-  },
-  priceCard: {
-    alignItems: 'center',
-    marginBottom: spacing.lg,
-  },
-  priceLabel: {
-    fontSize: typography.sizes.sm,
-    color: colors.textLight,
-    marginBottom: spacing.xs,
-  },
-  priceRow: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-  },
-  priceCurrency: {
-    fontSize: typography.sizes.xl,
-    fontWeight: '600',
-    color: colors.success,
-    marginTop: spacing.xs,
-  },
-  priceValue: {
-    fontSize: 48,
-    fontWeight: '700',
-    color: colors.success,
-  },
-  priceRate: {
-    fontSize: typography.sizes.sm,
-    color: colors.textLight,
-    marginTop: spacing.xs,
-  },
-  infoCard: {
-    backgroundColor: colors.primaryLight + '30',
-    borderColor: colors.primaryLight,
-  },
-  infoRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-  },
-  infoText: {
-    flex: 1,
-    fontSize: typography.sizes.sm,
-    color: colors.text,
-    lineHeight: typography.sizes.sm * typography.lineHeights.relaxed,
-  },
-  actions: {
-    flexDirection: 'row',
-    padding: spacing.lg,
-    gap: spacing.md,
-    borderTopWidth: 1,
-    borderTopColor: colors.border,
-    backgroundColor: colors.surface,
-  },
-  actionButton: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: spacing.md,
-    borderRadius: borderRadius.sm,
-    gap: spacing.sm,
-  },
-  pauseButton: {
-    backgroundColor: colors.warning + '15',
-    borderWidth: 1.5,
-    borderColor: colors.warning,
-  },
-  resumeButton: {
-    backgroundColor: colors.primary + '15',
-    borderWidth: 1.5,
-    borderColor: colors.primary,
-  },
-  actionButtonText: {
-    fontSize: typography.sizes.md,
-    fontWeight: '600',
-  },
-  pauseButtonText: {
-    color: colors.warning,
-  },
-  resumeButtonText: {
-    color: colors.primary,
-  },
-  endButton: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: spacing.md,
-    borderRadius: borderRadius.sm,
-    backgroundColor: colors.error,
-    gap: spacing.sm,
-    ...shadows.sm,
-  },
-  endButtonText: {
-    color: colors.surface,
-    fontSize: typography.sizes.md,
-    fontWeight: '600',
-  },
-});
+function createActiveRentalStyles(c: ColorPalette) {
+  return {
+    container: {
+      flex: 1,
+      backgroundColor: c.background,
+    },
+    header: {
+      flexDirection: 'row' as const,
+      alignItems: 'center' as const,
+      justifyContent: 'space-between' as const,
+      paddingHorizontal: spacing.lg,
+      paddingVertical: spacing.md,
+      borderBottomWidth: 1,
+      borderBottomColor: c.border,
+      backgroundColor: c.surface,
+    },
+    closeButton: {
+      width: 40,
+      height: 40,
+      alignItems: 'center' as const,
+      justifyContent: 'center' as const,
+    },
+    headerTitle: {
+      fontSize: typography.sizes.lg,
+      fontWeight: '600' as const,
+      color: c.textDark,
+    },
+    placeholder: { width: 40 },
+    content: {
+      flex: 1,
+      padding: spacing.lg,
+    },
+    bikeCard: { marginBottom: spacing.lg },
+    bikeInfo: {
+      flexDirection: 'row' as const,
+      alignItems: 'center' as const,
+    },
+    bikeIconContainer: {
+      width: 56,
+      height: 56,
+      borderRadius: 28,
+      alignItems: 'center' as const,
+      justifyContent: 'center' as const,
+      marginRight: spacing.md,
+    },
+    bikeDetails: { flex: 1 },
+    bikeCode: {
+      fontSize: typography.sizes.xl,
+      fontWeight: '600' as const,
+      color: c.textDark,
+    },
+    bikeType: {
+      fontSize: typography.sizes.sm,
+      color: c.textLight,
+      textTransform: 'capitalize' as const,
+    },
+    pausedBadge: {
+      backgroundColor: c.warning + '20',
+      paddingHorizontal: spacing.sm,
+      paddingVertical: spacing.xs,
+      borderRadius: borderRadius.sm,
+    },
+    pausedText: {
+      color: c.warning,
+      fontSize: typography.sizes.xs,
+      fontWeight: '700' as const,
+    },
+    timerContainer: {
+      alignItems: 'center' as const,
+      marginVertical: spacing.xl,
+    },
+    timerDisplay: {
+      flexDirection: 'row' as const,
+      alignItems: 'center' as const,
+    },
+    timeUnit: { alignItems: 'center' as const },
+    timeValue: {
+      fontSize: 56,
+      fontWeight: '700' as const,
+      color: c.textDark,
+      fontVariant: ['tabular-nums'] as const,
+    },
+    timeLabel: {
+      fontSize: typography.sizes.sm,
+      color: c.textLight,
+      marginTop: -spacing.xs,
+    },
+    timeSeparator: {
+      fontSize: 48,
+      fontWeight: '300' as const,
+      color: c.textLight,
+      marginHorizontal: spacing.sm,
+      marginBottom: spacing.lg,
+    },
+    pausedMessage: {
+      marginTop: spacing.sm,
+      fontSize: typography.sizes.md,
+      color: c.warning,
+      fontWeight: '500' as const,
+    },
+    priceCard: {
+      alignItems: 'center' as const,
+      marginBottom: spacing.lg,
+    },
+    priceLabel: {
+      fontSize: typography.sizes.sm,
+      color: c.textLight,
+      marginBottom: spacing.xs,
+    },
+    priceRow: {
+      flexDirection: 'row' as const,
+      alignItems: 'flex-start' as const,
+    },
+    priceCurrency: {
+      fontSize: typography.sizes.xl,
+      fontWeight: '600' as const,
+      color: c.success,
+      marginTop: spacing.xs,
+    },
+    priceValue: {
+      fontSize: 48,
+      fontWeight: '700' as const,
+      color: c.success,
+    },
+    priceRate: {
+      fontSize: typography.sizes.sm,
+      color: c.textLight,
+      marginTop: spacing.xs,
+    },
+    infoCard: {
+      backgroundColor: c.primaryLight + '30',
+      borderColor: c.primaryLight,
+    },
+    infoRow: {
+      flexDirection: 'row' as const,
+      alignItems: 'center' as const,
+      gap: spacing.sm,
+    },
+    infoText: {
+      flex: 1,
+      fontSize: typography.sizes.sm,
+      color: c.text,
+      lineHeight: typography.sizes.sm * typography.lineHeights.relaxed,
+    },
+    actions: {
+      flexDirection: 'row' as const,
+      padding: spacing.lg,
+      gap: spacing.md,
+      borderTopWidth: 1,
+      borderTopColor: c.border,
+      backgroundColor: c.surface,
+    },
+    actionButton: {
+      flex: 1,
+      flexDirection: 'row' as const,
+      alignItems: 'center' as const,
+      justifyContent: 'center' as const,
+      paddingVertical: spacing.md,
+      borderRadius: borderRadius.sm,
+      gap: spacing.sm,
+    },
+    pauseButton: {
+      backgroundColor: c.warning + '15',
+      borderWidth: 1.5,
+      borderColor: c.warning,
+    },
+    resumeButton: {
+      backgroundColor: c.primary + '15',
+      borderWidth: 1.5,
+      borderColor: c.primary,
+    },
+    actionButtonText: {
+      fontSize: typography.sizes.md,
+      fontWeight: '600' as const,
+    },
+    pauseButtonText: { color: c.warning },
+    resumeButtonText: { color: c.primary },
+    endButton: {
+      flex: 1,
+      flexDirection: 'row' as const,
+      alignItems: 'center' as const,
+      justifyContent: 'center' as const,
+      paddingVertical: spacing.md,
+      borderRadius: borderRadius.sm,
+      backgroundColor: c.error,
+      gap: spacing.sm,
+      ...shadows.sm,
+    },
+    endButtonText: {
+      color: c.surface,
+      fontSize: typography.sizes.md,
+      fontWeight: '600' as const,
+    },
+    modalOverlay: {
+      flex: 1,
+      backgroundColor: 'rgba(0,0,0,0.5)',
+      justifyContent: 'center' as const,
+      alignItems: 'center' as const,
+      padding: spacing.lg,
+    },
+    modalContent: {
+      backgroundColor: c.surface,
+      borderRadius: borderRadius.lg,
+      padding: spacing.xl,
+      width: '100%' as const,
+      maxWidth: 320,
+    },
+    modalTitle: {
+      fontSize: typography.sizes.xl,
+      fontWeight: '600' as const,
+      color: c.textDark,
+      textAlign: 'center' as const,
+      marginBottom: spacing.sm,
+    },
+    modalPrice: {
+      fontSize: 40,
+      fontWeight: '700' as const,
+      color: c.success,
+      textAlign: 'center' as const,
+      marginBottom: spacing.xs,
+    },
+    modalSubtext: {
+      fontSize: typography.sizes.sm,
+      color: c.textLight,
+      textAlign: 'center' as const,
+      marginBottom: spacing.xl,
+    },
+    modalButtons: {
+      flexDirection: 'row' as const,
+      gap: spacing.md,
+    },
+    modalCancelButton: {
+      flex: 1,
+      paddingVertical: spacing.md,
+      borderRadius: borderRadius.sm,
+      backgroundColor: c.background,
+      alignItems: 'center' as const,
+    },
+    modalCancelText: {
+      fontSize: typography.sizes.md,
+      fontWeight: '600' as const,
+      color: c.text,
+    },
+    modalConfirmButton: {
+      flex: 1,
+      paddingVertical: spacing.md,
+      borderRadius: borderRadius.sm,
+      backgroundColor: c.error,
+      alignItems: 'center' as const,
+      justifyContent: 'center' as const,
+    },
+    modalConfirmText: {
+      fontSize: typography.sizes.md,
+      fontWeight: '600' as const,
+      color: c.surface,
+    },
+  };
+}

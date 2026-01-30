@@ -1,13 +1,14 @@
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import api from '../services/api';
+import Icon from '../components/Icon';
 import './ParkingZones.css';
 
 interface ParkingZone {
   id: string;
   name: string;
-  latitude: number;
-  longitude: number;
+  latitude: number | string | { toNumber?: () => number };
+  longitude: number | string | { toNumber?: () => number };
   radius: number;
   description?: string;
 }
@@ -16,7 +17,6 @@ function ParkingZones() {
   const queryClient = useQueryClient();
   const [showAddModal, setShowAddModal] = useState(false);
   const [editingZone, setEditingZone] = useState<ParkingZone | null>(null);
-  const [selectedZone, setSelectedZone] = useState<ParkingZone | null>(null);
 
   const { data: zones, isLoading, error } = useQuery({
     queryKey: ['parkingZones'],
@@ -116,7 +116,6 @@ function ParkingZones() {
       <div className="page-header">
         <div>
           <h1>Parking Zones</h1>
-          <p className="page-subtitle">Manage parking zones for bike returns</p>
         </div>
         <button
           className="btn-primary"
@@ -147,7 +146,7 @@ function ParkingZones() {
                   <td className="zone-name">{zone.name}</td>
                   <td>
                     <span className="location-coords">
-                      {zone.latitude.toFixed(6)}, {zone.longitude.toFixed(6)}
+                      {Number(zone.latitude).toFixed(6)}, {Number(zone.longitude).toFixed(6)}
                     </span>
                   </td>
                   <td>{zone.radius}m</td>
@@ -161,21 +160,14 @@ function ParkingZones() {
                         onClick={() => setEditingZone(zone)}
                         title="Edit"
                       >
-                        ✏️
-                      </button>
-                      <button
-                        className="btn-icon"
-                        onClick={() => setSelectedZone(zone)}
-                        title="View Details"
-                      >
-                        👁️
+                        <Icon name="edit" size={18} />
                       </button>
                       <button
                         className="btn-icon btn-delete"
                         onClick={() => handleDelete(zone)}
                         title="Delete"
                       >
-                        🗑️
+                        <Icon name="delete" size={18} />
                       </button>
                     </div>
                   </td>
@@ -208,7 +200,7 @@ function ParkingZones() {
                   setEditingZone(null);
                 }}
               >
-                ✕
+                <Icon name="close" size={20} />
               </button>
             </div>
             <form onSubmit={handleSubmit} className="zone-form">
@@ -231,7 +223,7 @@ function ParkingZones() {
                   type="number"
                   step="any"
                   required
-                  defaultValue={editingZone?.latitude}
+                  defaultValue={editingZone?.latitude ? Number(editingZone.latitude) : undefined}
                   placeholder="e.g., 40.7128"
                 />
               </div>
@@ -243,7 +235,7 @@ function ParkingZones() {
                   type="number"
                   step="any"
                   required
-                  defaultValue={editingZone?.longitude}
+                  defaultValue={editingZone?.longitude ? Number(editingZone.longitude) : undefined}
                   placeholder="e.g., -74.0060"
                 />
               </div>
@@ -297,57 +289,6 @@ function ParkingZones() {
         </div>
       )}
 
-      {/* Details Modal */}
-      {selectedZone && (
-        <div className="modal-overlay" onClick={() => setSelectedZone(null)}>
-          <div className="modal-content" onClick={(e) => e.stopPropagation()}>
-            <div className="modal-header">
-              <h2>Parking Zone Details</h2>
-              <button className="modal-close" onClick={() => setSelectedZone(null)}>
-                ✕
-              </button>
-            </div>
-            <div className="zone-details">
-              <div className="detail-row">
-                <span className="detail-label">Name:</span>
-                <span className="detail-value">{selectedZone.name}</span>
-              </div>
-              <div className="detail-row">
-                <span className="detail-label">Latitude:</span>
-                <span className="detail-value">{selectedZone.latitude.toFixed(6)}</span>
-              </div>
-              <div className="detail-row">
-                <span className="detail-label">Longitude:</span>
-                <span className="detail-value">{selectedZone.longitude.toFixed(6)}</span>
-              </div>
-              <div className="detail-row">
-                <span className="detail-label">Radius:</span>
-                <span className="detail-value">{selectedZone.radius} meters</span>
-              </div>
-              {selectedZone.description && (
-                <div className="detail-row">
-                  <span className="detail-label">Description:</span>
-                  <span className="detail-value">{selectedZone.description}</span>
-                </div>
-              )}
-            </div>
-            <div className="modal-actions">
-              <button
-                className="btn-primary"
-                onClick={() => {
-                  setEditingZone(selectedZone);
-                  setSelectedZone(null);
-                }}
-              >
-                Edit Zone
-              </button>
-              <button className="btn-secondary" onClick={() => setSelectedZone(null)}>
-                Close
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 }

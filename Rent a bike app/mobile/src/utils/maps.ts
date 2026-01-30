@@ -7,5 +7,6 @@ const maps = require('react-native-maps');
 
 const MapView = maps?.default || maps?.MapView || null;
 const Marker = maps?.Marker || null;
+const Circle = maps?.Circle || null;
 
-export { MapView, Marker };
+export { MapView, Marker, Circle };

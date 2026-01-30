@@ -28,6 +28,14 @@
   --spacing-lg: 24px;
   --spacing-xl: 32px;
   --spacing-xxl: 48px;
+
+  --typography-xs: 8px;
+  --typography-sm: 12px;
+  --typography-md: 16px;
+  --typography-lg: 18px;
+  --typography-xl: 20px;
+  --typography-xxl: 32px;
+  --typography-xxxl: 40px;
   
   /* Border Radius */
   --radius-sm: 8px;

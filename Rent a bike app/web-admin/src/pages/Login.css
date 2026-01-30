@@ -122,7 +122,9 @@
 }
 
 .error-icon {
-  font-size: 1.2rem;
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
 }
 
 .login-button {

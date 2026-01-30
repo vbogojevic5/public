@@ -107,3 +107,6 @@ export const VALIDATION_RULES = {
     MAX_LENGTH: 15,
   },
 } as const;
+
+/** Minimum credit balance (USD) required to start a rental */
+export const MIN_CREDITS_TO_START_RENTAL = 10;

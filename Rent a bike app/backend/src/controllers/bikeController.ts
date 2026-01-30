@@ -34,6 +34,11 @@ export const getAllBikes = async (
     if (longitude) filters.longitude = parseFloat(longitude as string);
     if (radius) filters.radius = parseFloat(radius as string);
 
+    // Pass userId to filter out bikes reserved by other users
+    if (user) {
+      filters.userId = user.id;
+    }
+
     const bikes = await bikeService.getAllBikes(filters);
     res.json({
       success: true,
@@ -157,6 +162,23 @@ export const getBikeQRCode = async (
   }
 };
 
+export const deleteBike = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+) => {
+  try {
+    const { id } = req.params;
+    const result = await bikeService.deleteBike(id);
+    res.json({
+      success: true,
+      message: result.message,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
 export const getNearbyBikes = async (
   req: Request,
   res: Response,
@@ -177,7 +199,11 @@ export const getNearbyBikes = async (
       throw new AppError('Invalid latitude or longitude', 400);
     }
 
-    const bikes = await bikeService.getNearbyBikes(lat, lng, rad);
+    // Get userId if user is authenticated
+    const user = (req as any).user;
+    const userId = user?.id;
+
+    const bikes = await bikeService.getNearbyBikes(lat, lng, rad, userId);
     res.json({
       success: true,
       data: bikes,

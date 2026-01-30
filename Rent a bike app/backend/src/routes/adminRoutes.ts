@@ -37,4 +37,9 @@ router.get('/export/bikes/csv', adminController.exportBikesCSV);
 router.get('/scheduler/status', adminController.getSchedulerStatus);
 router.post('/scheduler/run/:jobName', adminController.runSchedulerJob);
 
+// Admin notifications (new problem reports, new messages)
+import * as adminNotificationController from '../controllers/adminNotificationController';
+router.get('/notifications', adminNotificationController.getNotifications);
+router.patch('/notifications/:id/read', adminNotificationController.markAsRead);
+
 export default router;

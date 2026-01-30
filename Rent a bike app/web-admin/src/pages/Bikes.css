@@ -16,7 +16,7 @@
   padding: var(--spacing-xs) var(--spacing-md);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-sm);
-  font-size: var(--spacing-sm);
+  font-size: var(--typography-sm);
   cursor: pointer;
   transition: all 0.2s;
   background: var(--color-surface);
@@ -53,12 +53,18 @@
 }
 
 .location-badge {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
   padding: var(--spacing-xs) var(--spacing-md);
   border-radius: var(--radius-full);
-  font-size: var(--spacing-xs);
+  font-size: var(--typography-xs);
   background: rgba(76, 175, 80, 0.1);
   color: var(--color-success);
+}
+
+.location-badge svg {
+  flex-shrink: 0;
 }
 
 .location-badge.no-location {
@@ -79,7 +85,7 @@
   margin-bottom: var(--spacing-sm);
   font-weight: 600;
   color: var(--color-text-dark);
-  font-size: var(--spacing-sm);
+  font-size: var(--typography-sm);
 }
 
 .form-group input,
@@ -88,7 +94,7 @@
   padding: var(--spacing-md);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-sm);
-  font-size: var(--spacing-md);
+  font-size: var(--typography-md);
   box-sizing: border-box;
   background: var(--color-surface);
   color: var(--color-text-dark);
@@ -106,7 +112,7 @@
 .form-group small {
   display: block;
   margin-top: var(--spacing-xs);
-  font-size: var(--spacing-xs);
+  font-size: var(--typography-xs);
   color: var(--color-text-light);
 }
 
@@ -133,6 +139,43 @@
 .qr-code-link:hover {
   color: var(--color-primary-dark);
   text-decoration: underline;
+}
+
+.coord-cell {
+  font-family: monospace;
+  font-size: var(--typography-sm);
+  color: var(--color-text);
+}
+
+.btn-icon.btn-delete:hover {
+  color: var(--color-error);
+  background: rgba(239, 83, 80, 0.1);
+}
+
+.modal-qr .qr-modal-body {
+  padding: var(--spacing-lg);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 200px;
+}
+
+.qr-modal-image {
+  max-width: 280px;
+  height: auto;
+  display: block;
+}
+
+.qr-modal-body .qr-loading {
+  color: var(--color-text-light);
+}
+
+.modal-actions {
+  display: flex;
+  gap: var(--spacing-md);
+  justify-content: flex-end;
+  padding: var(--spacing-lg);
+  border-top: 1px solid var(--color-border);
 }
 
 @media (max-width: 768px) {

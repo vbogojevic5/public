@@ -6,6 +6,7 @@ export interface User {
   email: string;
   firstName: string;
   lastName: string;
+  dateOfBirth?: string | null;
   role: string;
 }
 
@@ -34,6 +35,7 @@ export const register = async (data: {
   firstName: string;
   lastName: string;
   phone?: string;
+  dateOfBirth?: string;
 }): Promise<User> => {
   try {
     console.log('[authService] Sending registration request to:', '/auth/register');

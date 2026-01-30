@@ -6,7 +6,9 @@ import Users from './pages/Users';
 import Rentals from './pages/Rentals';
 import ProblemReports from './pages/ProblemReports';
 import ParkingZones from './pages/ParkingZones';
+import Map from './pages/Map';
 import Messages from './pages/Messages';
+import Notifications from './pages/Notifications';
 import Settings from './pages/Settings';
 import NotFound from './pages/NotFound';
 import Layout from './components/Layout';
@@ -41,7 +43,9 @@ function App() {
           <Route path="rentals" element={<Rentals />} />
           <Route path="problems" element={<ProblemReports />} />
           <Route path="parking-zones" element={<ParkingZones />} />
+          <Route path="map" element={<Map />} />
           <Route path="messages" element={<Messages />} />
+          <Route path="notifications" element={<Notifications />} />
           <Route path="settings" element={<Settings />} />
         </Route>
         <Route path="*" element={<NotFound />} />

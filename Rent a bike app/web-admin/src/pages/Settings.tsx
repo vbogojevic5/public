@@ -75,7 +75,6 @@ function Settings() {
       <div className="page-header">
         <div>
           <h1>Settings</h1>
-          <p className="page-subtitle">Manage your account and system settings</p>
         </div>
       </div>
 
@@ -110,7 +109,6 @@ function Settings() {
                       disabled
                       className="input-disabled"
                     />
-                    <small>Email cannot be changed</small>
                   </div>
                   <div className="form-group">
                     <label htmlFor="firstName">First Name</label>

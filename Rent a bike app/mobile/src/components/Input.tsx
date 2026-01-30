@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import {
   View,
   TextInput,
@@ -8,7 +8,8 @@ import {
   TouchableOpacity,
   ViewStyle,
 } from 'react-native';
-import { colors, spacing, borderRadius, typography } from '../theme';
+import { spacing, borderRadius, typography } from '../theme';
+import { useTheme } from '../context/ThemeContext';
 
 interface InputProps extends TextInputProps {
   label?: string;
@@ -29,6 +30,8 @@ export const Input: React.FC<InputProps> = ({
   style,
   ...props
 }) => {
+  const { colors } = useTheme();
+  const styles = useMemo(() => StyleSheet.create(createInputStyles(colors)), [colors]);
   const [isFocused, setIsFocused] = useState(false);
 
   return (
@@ -69,55 +72,47 @@ export const Input: React.FC<InputProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
-  container: {
-    marginBottom: spacing.md,
-  },
-  label: {
-    fontSize: typography.sizes.sm,
-    color: colors.text,
-    marginBottom: spacing.xs,
-    fontWeight: '500',
-  },
-  inputContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: borderRadius.sm,
-  },
-  inputFocused: {
-    borderColor: colors.primary,
-    borderWidth: 1.5,
-  },
-  inputError: {
-    borderColor: colors.error,
-  },
-  input: {
-    flex: 1,
-    paddingVertical: spacing.md,
-    paddingHorizontal: spacing.md,
-    fontSize: typography.sizes.md,
-    color: colors.textDark,
-  },
-  inputWithLeftIcon: {
-    paddingLeft: spacing.xs,
-  },
-  inputWithRightIcon: {
-    paddingRight: spacing.xs,
-  },
-  iconLeft: {
-    paddingLeft: spacing.md,
-  },
-  iconRight: {
-    paddingRight: spacing.md,
-  },
-  error: {
-    fontSize: typography.sizes.xs,
-    color: colors.error,
-    marginTop: spacing.xs,
-  },
-});
+function createInputStyles(colors: import('../theme').ColorPalette) {
+  return {
+    container: { marginBottom: spacing.md },
+    label: {
+      fontSize: typography.sizes.sm,
+      color: colors.text,
+      marginBottom: spacing.xs,
+      fontWeight: '500' as const,
+    },
+    inputContainer: {
+      flexDirection: 'row' as const,
+      alignItems: 'center' as const,
+      backgroundColor: colors.surface,
+      borderWidth: 1,
+      borderColor: colors.border,
+      borderRadius: borderRadius.sm,
+    },
+    inputFocused: {
+      borderColor: colors.primary,
+      borderWidth: 1.5,
+    },
+    inputError: {
+      borderColor: colors.error,
+    },
+    input: {
+      flex: 1,
+      paddingVertical: spacing.md,
+      paddingHorizontal: spacing.md,
+      fontSize: typography.sizes.md,
+      color: colors.textDark,
+    },
+    inputWithLeftIcon: { paddingLeft: spacing.xs },
+    inputWithRightIcon: { paddingRight: spacing.xs },
+    iconLeft: { paddingLeft: spacing.md },
+    iconRight: { paddingRight: spacing.md },
+    error: {
+      fontSize: typography.sizes.xs,
+      color: colors.error,
+      marginTop: spacing.xs,
+    },
+  };
+}
 
 export default Input;

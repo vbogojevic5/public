@@ -129,3 +129,23 @@ export const getCreditBalance = async (
     next(error);
   }
 };
+
+export const deletePaymentMethod = async (
+  req: AuthRequest,
+  res: Response,
+  next: NextFunction
+) => {
+  try {
+    if (!req.user) {
+      throw new AppError('Unauthorized', 401);
+    }
+    const { id } = req.params;
+    const result = await paymentService.deletePaymentMethod(req.user.id, id);
+    res.json({
+      success: true,
+      message: result.message,
+    });
+  } catch (error) {
+    next(error);
+  }
+};

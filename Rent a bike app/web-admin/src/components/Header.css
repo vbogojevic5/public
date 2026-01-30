@@ -38,6 +38,9 @@
 }
 
 .notification-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   background: none;
   border: none;
   font-size: 1.5rem;
@@ -47,6 +50,10 @@
   border-radius: 50%;
   transition: background 0.2s;
   color: var(--color-text);
+}
+
+.notification-button svg {
+  flex-shrink: 0;
 }
 
 .notification-button:hover {
@@ -60,12 +67,12 @@
   background: var(--color-error);
   color: var(--color-surface);
   border-radius: 50%;
-  width: 20px;
-  height: 20px;
+  width: 16px;
+  height: 16px;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: var(--spacing-xs);
+  font-size: var(--spacing-sm);
   font-weight: 600;
 }
 
@@ -98,12 +105,19 @@
 }
 
 .notification-header button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   background: none;
   border: none;
   font-size: 1.2rem;
   cursor: pointer;
   color: #666;
   padding: 0.25rem;
+}
+
+.notification-header button svg {
+  flex-shrink: 0;
 }
 
 .notification-header button:hover {
@@ -135,23 +149,41 @@
   font-weight: 600;
   color: var(--color-text-dark);
   margin-bottom: var(--spacing-xs);
-}
-
-.notification-message {
-  color: var(--color-text);
-  font-size: var(--spacing-sm);
-  margin-bottom: var(--spacing-sm);
+  font-size: var(--typography-md);
 }
 
 .notification-time {
   color: var(--color-text-light);
-  font-size: var(--spacing-xs);
+  font-size: var(--typography-sm);
 }
 
 .notification-empty {
   padding: var(--spacing-xl);
   text-align: center;
   color: var(--color-text-light);
+}
+
+.notification-footer {
+  padding: var(--spacing-md);
+  border-top: 1px solid var(--color-border);
+}
+
+.notification-view-all {
+  width: 100%;
+  padding: var(--spacing-sm) var(--spacing-md);
+  background: none;
+  border: none;
+  color: var(--color-primary);
+  font-weight: 600;
+  font-size: var(--typography-sm);
+  cursor: pointer;
+  text-align: center;
+  border-radius: var(--radius-sm);
+  transition: background 0.2s;
+}
+
+.notification-view-all:hover {
+  background: var(--color-surface-alt);
 }
 
 .user-menu {

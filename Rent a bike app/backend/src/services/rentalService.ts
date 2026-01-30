@@ -4,6 +4,10 @@ import { AppError } from '../utils/errors';
 import { RentalStatus, BikeStatus } from '@prisma/client';
 import * as qrService from './qrService';
 import * as locationHistoryService from './locationHistoryService';
+import * as parkingZoneService from './parkingZoneService';
+import * as paymentService from './paymentService';
+import * as notificationService from './notificationService';
+import logger from '../utils/logger';
 // @ts-ignore - decimal.js types not available
 import Decimal from 'decimal.js';
 
@@ -141,6 +145,18 @@ export const endRental = async (
     throw new AppError('Rental is not active', 400);
   }
 
+  // Optional: log when bike is not in a parking zone (parking zone requirement may be enforced later)
+  const locationValidation = await parkingZoneService.validateLocationInZone(
+    validatedData.latitude,
+    validatedData.longitude
+  );
+  if (!locationValidation.isValid) {
+    logger.warn(
+      { rentalId: validatedData.rentalId, lat: validatedData.latitude, lng: validatedData.longitude },
+      'Rental ended outside a parking zone (validation not enforced for now)'
+    );
+  }
+
   // Calculate price (accounting for paused time)
   const endTime = new Date();
   let totalDurationMs = endTime.getTime() - rental.startTime.getTime();
@@ -157,7 +173,9 @@ export const endRental = async (
   
   const durationHours = totalDurationMs / (1000 * 60 * 60);
   const pricePerHour = Number(rental.bike.pricePerHour);
-  const totalPrice = new Decimal(durationHours * pricePerHour);
+  const startingPrice = Number(rental.bike.startingPrice ?? 0);
+  const ridePrice = durationHours * pricePerHour;
+  const totalPrice = new Decimal(startingPrice + ridePrice);
 
   // Update rental
   const updatedRental = await prisma.rental.update({
@@ -200,6 +218,32 @@ export const endRental = async (
     validatedData.longitude,
     rental.id
   );
+
+  // Deduct credits from user's account
+  try {
+    await paymentService.useCreditsForRental(
+      userId,
+      updatedRental.id,
+      totalPrice
+    );
+  } catch (error: any) {
+    // If credit deduction fails, log but don't fail the rental end
+    // The rental is already completed, so we'll handle payment issues separately
+    console.error('Failed to deduct credits for rental:', error);
+    // In production, you might want to handle this differently (e.g., mark rental as payment pending)
+  }
+
+  // Notify user that rental ended
+  const durationMins = Math.round(totalDurationMs / (1000 * 60));
+  const priceStr = totalPrice.toFixed(2);
+  await notificationService
+    .createNotification(
+      userId,
+      'RENTAL_END',
+      'Rental ended',
+      `Bike ${updatedRental.bike.bikeCode}: ${durationMins} min, total $${priceStr}. Thank you for riding!`
+    )
+    .catch((err) => console.error('Failed to create rental-end notification:', err));
 
   return updatedRental;
 };
@@ -330,28 +374,46 @@ export const resumeRental = async (
   return updatedRental;
 };
 
+/** Elapsed seconds for active rental (server time) - avoids client/server clock skew */
+export const getActiveRentalElapsedSeconds = (rental: {
+  startTime: Date;
+  pausedAt: Date | null;
+  totalPausedSeconds: number | null;
+}): number => {
+  const now = new Date();
+  let totalMs = now.getTime() - rental.startTime.getTime();
+  if (rental.pausedAt) {
+    totalMs -= now.getTime() - rental.pausedAt.getTime();
+  }
+  if (rental.totalPausedSeconds) {
+    totalMs -= rental.totalPausedSeconds * 1000;
+  }
+  return Math.max(0, Math.floor(totalMs / 1000));
+};
+
 export const calculateRentalPrice = (rental: {
   startTime: Date;
   endTime: Date | null;
   pausedAt: Date | null;
   totalPausedSeconds: number | null;
-  bike: { pricePerHour: Decimal };
+  bike: { pricePerHour: Decimal; startingPrice?: Decimal | null };
 }) => {
   const now = new Date();
   const endTime = rental.endTime || now;
-  
+
   let totalDurationMs = endTime.getTime() - rental.startTime.getTime();
-  
-  // Subtract paused time
+
   if (rental.pausedAt) {
     const currentPauseMs = now.getTime() - rental.pausedAt.getTime();
     totalDurationMs -= currentPauseMs;
   }
-  
+
   if (rental.totalPausedSeconds) {
     totalDurationMs -= rental.totalPausedSeconds * 1000;
   }
-  
+
   const durationHours = totalDurationMs / (1000 * 60 * 60);
-  return new Decimal(durationHours * Number(rental.bike.pricePerHour));
+  const startingPrice = Number(rental.bike.startingPrice ?? 0);
+  const ridePrice = durationHours * Number(rental.bike.pricePerHour);
+  return new Decimal(startingPrice + ridePrice);
 };

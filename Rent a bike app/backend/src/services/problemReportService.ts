@@ -2,6 +2,8 @@ import { z } from 'zod';
 import prisma from '../config/database';
 import { AppError } from '../utils/errors';
 import { ProblemReportStatus } from '@prisma/client';
+import * as adminNotificationService from './adminNotificationService';
+import { AdminNotificationType } from '@prisma/client';
 
 const createProblemReportSchema = z.object({
   bikeId: z.string().optional(),
@@ -72,6 +74,21 @@ export const createProblemReport = async (
       },
     },
   });
+
+  // Notify admins of new problem report
+  const messagePreview =
+    validatedData.description.length > 80
+      ? validatedData.description.slice(0, 80) + '...'
+      : validatedData.description;
+  await adminNotificationService
+    .createAdminNotification(
+      AdminNotificationType.NEW_PROBLEM_REPORT,
+      'New problem report',
+      messagePreview,
+      'problem_report',
+      report.id
+    )
+    .catch((err) => console.error('Failed to create admin notification:', err));
 
   return report;
 };

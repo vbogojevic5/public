@@ -43,13 +43,27 @@
 }
 
 .verified-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
   color: #2e7d32;
   font-weight: 500;
 }
 
+.verified-badge svg {
+  flex-shrink: 0;
+}
+
 .unverified-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
   color: #c62828;
   font-weight: 500;
+}
+
+.unverified-badge svg {
+  flex-shrink: 0;
 }
 
 .btn-deactivate {

@@ -7,6 +7,7 @@ import { View, ActivityIndicator, StyleSheet, Text, Platform } from 'react-nativ
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAuthStore } from './src/store/authStore';
+import { ThemeProvider, useTheme } from './src/context/ThemeContext';
 import LoginScreen from './src/screens/LoginScreen';
 import RegisterScreen from './src/screens/RegisterScreen';
 import MapScreen from './src/screens/MapScreen';
@@ -14,7 +15,8 @@ import ActiveRentalScreen from './src/screens/ActiveRentalScreen';
 import RentalHistoryScreen from './src/screens/RentalHistoryScreen';
 import ProfileScreen from './src/screens/ProfileScreen';
 import QRScannerScreen from './src/screens/QRScannerScreen';
-import { colors } from './src/theme';
+import SupportChatScreen from './src/screens/SupportChatScreen';
+import ReportProblemScreen from './src/screens/ReportProblemScreen';
 import { MapPinIcon, HistoryIcon, UserIcon } from './src/components/Icons';
 
 console.log('[App] MODULE LOADED - Platform:', Platform.OS);
@@ -25,7 +27,8 @@ const Tab = createBottomTabNavigator();
 function MainTabs() {
   console.log('[App] MainTabs rendering');
   const insets = useSafeAreaInsets();
-  
+  const { colors } = useTheme();
+
   return (
     <Tab.Navigator
       screenOptions={{
@@ -93,25 +96,19 @@ function MainTabs() {
   );
 }
 
-export default function App() {
-  console.log('[App] App component rendering');
-  
+function AppContent() {
+  const { colors, isDark } = useTheme();
   const { isAuthenticated, isLoading, checkAuth } = useAuthStore();
-  console.log('[App] Auth state:', { isAuthenticated, isLoading });
 
   useEffect(() => {
-    console.log('[App] useEffect running, calling checkAuth');
     checkAuth().catch((error) => {
       console.error('[App] checkAuth error:', error);
     });
   }, [checkAuth]);
 
-  console.log('[App] Render - isLoading:', isLoading, 'isAuthenticated:', isAuthenticated);
-
   if (isLoading) {
-    console.log('[App] Showing loading screen');
     return (
-      <View style={styles.loadingContainer}>
+      <View style={[styles.loadingContainer, { backgroundColor: colors.background }]}>
         <ActivityIndicator size="large" color={colors.primary} />
         <Text style={{ marginTop: 20, color: colors.textLight }}>Loading...</Text>
         <Text style={{ marginTop: 10, color: colors.textLight, fontSize: 12 }}>
@@ -121,17 +118,15 @@ export default function App() {
     );
   }
 
-  console.log('[App] Rendering NavigationContainer');
   return (
-    <SafeAreaProvider>
-      <NavigationContainer>
-        <StatusBar style="dark" />
-        <Stack.Navigator
-          screenOptions={{
-            headerShown: false,
-            contentStyle: { backgroundColor: colors.background },
-          }}
-        >
+    <NavigationContainer>
+      <StatusBar style={isDark ? 'light' : 'dark'} />
+      <Stack.Navigator
+        screenOptions={{
+          headerShown: false,
+          contentStyle: { backgroundColor: colors.background },
+        }}
+      >
           {!isAuthenticated ? (
             <>
               <Stack.Screen name="Login" component={LoginScreen} />
@@ -156,10 +151,35 @@ export default function App() {
                   animation: 'slide_from_bottom',
                 }}
               />
+              <Stack.Screen
+                name="SupportChat"
+                component={SupportChatScreen}
+                options={{
+                  presentation: 'modal',
+                  animation: 'slide_from_bottom',
+                }}
+              />
+              <Stack.Screen
+                name="ReportProblem"
+                component={ReportProblemScreen}
+                options={{
+                  presentation: 'modal',
+                  animation: 'slide_from_bottom',
+                }}
+              />
             </>
           )}
-        </Stack.Navigator>
-      </NavigationContainer>
+      </Stack.Navigator>
+    </NavigationContainer>
+  );
+}
+
+export default function App() {
+  return (
+    <SafeAreaProvider>
+      <ThemeProvider>
+        <AppContent />
+      </ThemeProvider>
     </SafeAreaProvider>
   );
 }
@@ -169,6 +189,5 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: colors.background,
   },
 });

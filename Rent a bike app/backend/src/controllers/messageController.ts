@@ -112,3 +112,25 @@ export const getAllUserMessages = async (
     next(error);
   }
 };
+
+/** Admin: get all messages for a specific user (support conversation) */
+export const getMessagesForUser = async (
+  req: AuthRequest,
+  res: Response,
+  next: NextFunction
+) => {
+  try {
+    if (!req.user || req.user.role !== 'ADMIN') {
+      throw new AppError('Admin access required', 403);
+    }
+
+    const { userId } = req.params;
+    const messages = await messageService.getMessagesForUserAsAdmin(userId);
+    res.json({
+      success: true,
+      data: messages,
+    });
+  } catch (error) {
+    next(error);
+  }
+};

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
 import {
   View,
   StyleSheet,
@@ -17,7 +17,8 @@ import * as Location from 'expo-location';
 import { useNavigation } from '@react-navigation/native';
 import api from '../services/api';
 import { useRentalStore } from '../store/rentalStore';
-import { colors, spacing, typography, borderRadius, shadows } from '../theme';
+import { spacing, typography, borderRadius, shadows, type ColorPalette } from '../theme';
+import { useTheme } from '../context/ThemeContext';
 import { Button, Card, EmptyState } from '../components';
 import {
   BikeIcon,
@@ -30,7 +31,9 @@ import {
   CheckIcon,
 } from '../components/Icons';
 import { formatPrice } from '../utils/price';
-import { MapView, Marker } from '../utils/maps';
+import { MapView, Marker, Circle } from '../utils/maps';
+import { useCreditsStore } from '../store/creditsStore';
+import { MIN_CREDITS_TO_START_RENTAL } from '../utils/constants';
 
 interface Bike {
   id: string;
@@ -44,6 +47,33 @@ interface Bike {
   distance?: number;
 }
 
+interface ParkingZone {
+  id: string;
+  name: string;
+  latitude: number;
+  longitude: number;
+  radius: number;
+  description?: string;
+}
+
+interface ActiveReservation {
+  id: string;
+  bikeId: string;
+  startTime: string;
+  expiryTime: string;
+  status: string;
+  bike: {
+    id: string;
+    bikeCode: string;
+    type: string;
+    pricePerHour: string;
+    startingPrice?: string;
+    status: string;
+    currentLatitude: number | null;
+    currentLongitude: number | null;
+  };
+}
+
 const BIKE_TYPES = [
   { value: 'CITY', label: 'City', icon: '🏙️' },
   { value: 'ELECTRIC', label: 'Electric', icon: '⚡' },
@@ -52,10 +82,14 @@ const BIKE_TYPES = [
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 
+const RESERVATION_MAX_MINUTES = 10;
+
 export default function MapScreen() {
   const [bikes, setBikes] = useState<Bike[]>([]);
   const [filteredBikes, setFilteredBikes] = useState<Bike[]>([]);
+  const [parkingZones, setParkingZones] = useState<ParkingZone[]>([]);
   const [loading, setLoading] = useState(true);
+  const [reserving, setReserving] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [userLocation, setUserLocation] = useState<{
     latitude: number;
@@ -77,17 +111,35 @@ export default function MapScreen() {
     latitudeDelta: number;
     longitudeDelta: number;
   } | null>(null);
+  const [activeReservation, setActiveReservation] = useState<ActiveReservation | null>(null);
+  const [reservationTicker, setReservationTicker] = useState(0); // force re-render every second for countdown
+  const [rentalTicker, setRentalTicker] = useState(0); // force re-render every second for active rental card
   
   const navigation = useNavigation();
+  const { colors } = useTheme();
+  const styles = useMemo(() => StyleSheet.create(createMapStyles(colors)), [colors]);
   const { activeRental, checkActiveRental } = useRentalStore();
+  const { fetchBalance } = useCreditsStore();
   const mapRef = useRef<any>(null);
   const insets = useSafeAreaInsets();
   const locationSubscriptionRef = useRef<Location.LocationSubscription | null>(null);
   const regionChangeTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const rentalElapsedSyncRef = useRef<{ serverElapsed: number; clientTime: number } | null>(null);
+
+  const checkActiveReservation = async () => {
+    try {
+      const res = await api.get('/reservations/active');
+      const data = res.data?.data ?? null;
+      setActiveReservation(data);
+    } catch (e) {
+      setActiveReservation(null);
+    }
+  };
 
   useEffect(() => {
     requestLocationPermission();
     checkActiveRental();
+    checkActiveReservation();
     checkNetworkStatus();
     
     // Check network status periodically
@@ -108,9 +160,24 @@ export default function MapScreen() {
 
   useEffect(() => {
     if (userLocation) {
-      loadNearbyBikes();
+      if (!activeReservation && !activeRental) {
+        loadNearbyBikes();
+      }
+      loadParkingZones();
     }
-  }, [userLocation]);
+  }, [userLocation, activeReservation, activeRental]);
+
+  const loadParkingZones = async () => {
+    if (!isOnline) return;
+    
+    try {
+      const response = await api.get('/parking-zones');
+      setParkingZones(response.data.data || []);
+    } catch (error) {
+      // Silently fail - parking zones are not critical
+      console.error('Failed to load parking zones:', error);
+    }
+  };
 
   useEffect(() => {
     if (activeRental) {
@@ -209,6 +276,38 @@ export default function MapScreen() {
       setFilteredBikes(bikes);
     }
   }, [bikes, selectedBikeTypes]);
+
+  // When active reservation: tick every second for countdown and re-check when expired
+  useEffect(() => {
+    if (!activeReservation) return;
+    const interval = setInterval(() => {
+      setReservationTicker((t) => t + 1);
+      const now = Date.now();
+      const expiry = new Date(activeReservation.expiryTime).getTime();
+      if (now >= expiry) {
+        checkActiveReservation();
+      }
+    }, 1000);
+    return () => clearInterval(interval);
+  }, [activeReservation?.id, activeReservation?.expiryTime]);
+
+  // When active rental: use server-authoritative elapsed when available (avoids clock skew)
+  useEffect(() => {
+    if (!activeRental || typeof activeRental.elapsedSeconds !== 'number') return;
+    rentalElapsedSyncRef.current = {
+      serverElapsed: activeRental.elapsedSeconds,
+      clientTime: Date.now(),
+    };
+  }, [activeRental?.id, activeRental?.elapsedSeconds]);
+
+  // When active rental: tick every second to update elapsed time and price on the card
+  useEffect(() => {
+    if (!activeRental) return;
+    const interval = setInterval(() => {
+      setRentalTicker((t) => t + 1);
+    }, 1000);
+    return () => clearInterval(interval);
+  }, [activeRental?.id]);
 
   const toggleBikeType = (type: string) => {
     setSelectedBikeTypes((prev) => {
@@ -346,6 +445,14 @@ export default function MapScreen() {
   };
 
   const handleRefresh = () => {
+    if (activeReservation) {
+      checkActiveReservation();
+      return;
+    }
+    if (activeRental) {
+      checkActiveRental();
+      return;
+    }
     setRefreshing(true);
     loadNearbyBikes();
   };
@@ -385,16 +492,54 @@ export default function MapScreen() {
     return R * c; // Distance in meters
   };
 
-  const handleStartRental = () => {
+  const handleStartRental = async () => {
     if (!selectedBike) return;
-    
+
     if (selectedBike.status !== 'AVAILABLE') {
       Alert.alert('Bike Unavailable', 'This bike is not available for rental');
       return;
     }
-    
-    // Navigate to QR scanner with bike ID
+
+    const balance = await fetchBalance();
+    if (balance < MIN_CREDITS_TO_START_RENTAL) {
+      Alert.alert(
+        'Insufficient Credits',
+        `You need at least $${MIN_CREDITS_TO_START_RENTAL} in credits to start a rental. Please add credits first.`
+      );
+      return;
+    }
+
     navigation.navigate('QRScanner' as never, { bikeId: selectedBike.id } as never);
+  };
+
+  const handleReserve = async () => {
+    if (!selectedBike) return;
+
+    if (selectedBike.status !== 'AVAILABLE') {
+      Alert.alert('Bike Unavailable', 'This bike is not available for reservation');
+      return;
+    }
+
+    setReserving(true);
+    try {
+      await api.post('/reservations', {
+        bikeId: selectedBike.id,
+        maxDurationMinutes: RESERVATION_MAX_MINUTES,
+      });
+      closeBikeModal();
+      Alert.alert(
+        'Bike Reserved',
+        `This bike is reserved for you for ${RESERVATION_MAX_MINUTES} minutes. Scan the QR code to start your ride before it expires.`
+      );
+      await checkActiveReservation();
+    } catch (err: any) {
+      Alert.alert(
+        'Error',
+        err.response?.data?.message || 'Failed to reserve bike. Please try again.'
+      );
+    } finally {
+      setReserving(false);
+    }
   };
 
   const handleRegionChangeComplete = (region: {
@@ -405,6 +550,7 @@ export default function MapScreen() {
   }) => {
     // Update current region
     setCurrentRegion(region);
+    if (activeReservation || activeRental) return; // Don't fetch bikes while in reservation or rental
     
     // Debounce the API call to avoid too many requests while user is dragging/zooming
     if (regionChangeTimeoutRef.current) {
@@ -431,6 +577,62 @@ export default function MapScreen() {
       }, 600);
     }
   };
+
+  // When in active rental, show no other bikes (only user's bike marker). When in reservation, show only reserved bike.
+  const bikesToShow = useMemo((): Bike[] => {
+    if (activeRental) return [];
+    if (!activeReservation?.bike) return filteredBikes;
+    const b = activeReservation.bike;
+    const bike: Bike = {
+      id: b.id,
+      bikeCode: b.bikeCode,
+      type: b.type,
+      pricePerHour: b.pricePerHour,
+      startingPrice: b.startingPrice,
+      status: b.status,
+      currentLatitude: b.currentLatitude,
+      currentLongitude: b.currentLongitude,
+    };
+    if (userLocation && b.currentLatitude != null && b.currentLongitude != null) {
+      bike.distance = calculateDistance(
+        userLocation.latitude,
+        userLocation.longitude,
+        b.currentLatitude,
+        b.currentLongitude
+      );
+    }
+    return [bike];
+  }, [activeRental, activeReservation, filteredBikes, userLocation]);
+
+  const reservationRemainingMs = activeReservation
+    ? Math.max(0, new Date(activeReservation.expiryTime).getTime() - Date.now())
+    : 0;
+  const reservationTimeMinutes = Math.floor(reservationRemainingMs / 60000);
+  const reservationTimeSeconds = Math.floor((reservationRemainingMs % 60000) / 1000);
+  const reservationTimeFormatted = `${reservationTimeMinutes}:${String(reservationTimeSeconds).padStart(2, '0')}`;
+
+  // Active rental: use server-authoritative elapsed when synced, else 0 (avoids clock skew)
+  const rentalElapsedSeconds = activeRental
+    ? (() => {
+        const sync = rentalElapsedSyncRef.current;
+        if (sync) {
+          return Math.max(
+            0,
+            sync.serverElapsed + Math.floor((Date.now() - sync.clientTime) / 1000)
+          );
+        }
+        return typeof activeRental.elapsedSeconds === 'number'
+          ? Math.max(0, activeRental.elapsedSeconds)
+          : 0;
+      })()
+    : 0;
+  const rentalElapsedMinutes = Math.floor(rentalElapsedSeconds / 60);
+  const rentalElapsedSecs = rentalElapsedSeconds % 60;
+  const rentalTimeFormatted = `${rentalElapsedMinutes}:${String(rentalElapsedSecs).padStart(2, '0')}`;
+  const rentalCurrentPrice = activeRental
+    ? parseFloat(activeRental.bike?.startingPrice || '0') +
+      (rentalElapsedSeconds / 3600) * parseFloat(activeRental.bike?.pricePerHour || '0')
+    : 0;
 
   const getBikeTypeColor = (type: string) => {
     switch (type) {
@@ -566,7 +768,22 @@ export default function MapScreen() {
             </Marker>
           )}
           
-          {filteredBikes.map((bike) => {
+          {/* Parking Zones - Orange Circles */}
+          {parkingZones.map((zone) => (
+            <Circle
+              key={zone.id}
+              center={{
+                latitude: Number(zone.latitude),
+                longitude: Number(zone.longitude),
+              }}
+              radius={zone.radius}
+              strokeWidth={2}
+              strokeColor="#FF9800"
+              fillColor="rgba(255, 152, 0, 0.2)"
+            />
+          ))}
+          
+          {bikesToShow.map((bike) => {
             if (!bike.currentLatitude || !bike.currentLongitude) return null;
             return (
               <Marker
@@ -599,31 +816,100 @@ export default function MapScreen() {
         </View>
       )}
 
-      {/* Map Controls */}
-      <View style={styles.mapControls}>
-        <TouchableOpacity style={styles.controlButton} onPress={centerOnUser}>
-          <LocationIcon size={22} color={colors.text} />
-        </TouchableOpacity>
-        <TouchableOpacity
-          style={[styles.controlButton, refreshing && styles.controlButtonDisabled]}
-          onPress={handleRefresh}
-          disabled={refreshing}
-        >
-          {refreshing ? (
-            <ActivityIndicator size="small" color={colors.primary} />
-          ) : (
-            <RefreshIcon size={22} color={colors.text} />
-          )}
-        </TouchableOpacity>
+      {/* Bottom overlay: active rental or reservation card at bottom, map controls above it */}
+      <View style={[styles.bottomOverlay, { paddingBottom: insets.bottom || spacing.md }]}>
+        {activeRental && (
+          <Card style={styles.reservationCard} variant="elevated">
+            <View style={styles.reservationCardHeader}>
+              <BikeIcon size={20} color={colors.primary} />
+              <Text style={styles.reservationCardTitle}>
+                Riding: {activeRental.bike?.bikeCode ?? '—'}
+              </Text>
+            </View>
+            <View style={styles.reservationCardStats}>
+              <View style={styles.reservationStat}>
+                <Text style={styles.reservationStatValue}>{rentalTimeFormatted}</Text>
+                <Text style={styles.reservationStatLabel}>Time</Text>
+              </View>
+              <View style={styles.reservationStatDivider} />
+              <View style={styles.reservationStat}>
+                <Text style={styles.reservationStatValue}>0.00</Text>
+                <Text style={styles.reservationStatLabel}>km</Text>
+              </View>
+              <View style={styles.reservationStatDivider} />
+              <View style={styles.reservationStat}>
+                <Text style={styles.reservationStatValue}>
+                  ${rentalCurrentPrice.toFixed(2)}
+                </Text>
+                <Text style={styles.reservationStatLabel}>Price</Text>
+              </View>
+            </View>
+            <Button
+              title="End rental"
+              onPress={() => (navigation as any).navigate('ActiveRental')}
+              style={styles.reservationCardButton}
+            />
+          </Card>
+        )}
+        {!activeRental && activeReservation && (
+          <Card style={styles.reservationCard} variant="elevated">
+            <View style={styles.reservationCardHeader}>
+              <BikeIcon size={20} color={colors.primary} />
+              <Text style={styles.reservationCardTitle}>
+                Reserved: {activeReservation.bike.bikeCode}
+              </Text>
+            </View>
+            <View style={styles.reservationCardStats}>
+              <View style={styles.reservationStat}>
+                <Text style={styles.reservationStatValue}>{reservationTimeFormatted}</Text>
+                <Text style={styles.reservationStatLabel}>Time left</Text>
+              </View>
+              <View style={styles.reservationStatDivider} />
+              <View style={styles.reservationStat}>
+                <Text style={styles.reservationStatValue}>0.00</Text>
+                <Text style={styles.reservationStatLabel}>km</Text>
+              </View>
+              <View style={styles.reservationStatDivider} />
+              <View style={styles.reservationStat}>
+                <Text style={styles.reservationStatValue}>$0.00</Text>
+                <Text style={styles.reservationStatLabel}>Price</Text>
+              </View>
+            </View>
+            <Text style={styles.reservationCardHint}>
+              Scan the bike QR code to start your ride
+            </Text>
+          </Card>
+        )}
+        <View style={styles.mapControls}>
+          <TouchableOpacity style={styles.controlButton} onPress={centerOnUser}>
+            <LocationIcon size={22} color={colors.text} />
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={[styles.controlButton, refreshing && styles.controlButtonDisabled]}
+            onPress={handleRefresh}
+            disabled={refreshing}
+          >
+            {refreshing ? (
+              <ActivityIndicator size="small" color={colors.primary} />
+            ) : (
+              <RefreshIcon size={22} color={colors.text} />
+            )}
+          </TouchableOpacity>
+        </View>
       </View>
 
-      {/* Bike Count Badge */}
-      <View style={styles.bikeBadge}>
-        <BikeIcon size={16} color={colors.primary} />
-        <Text style={styles.bikeBadgeText}>
-          {filteredBikes.length} bike{filteredBikes.length !== 1 ? 's' : ''} nearby
-        </Text>
-      </View>
+      {/* Bike Count Badge - hidden during active rental */}
+      {!activeRental && (
+        <View style={[
+          styles.bikeBadge,
+          activeReservation && styles.bikeBadgeAboveCard,
+        ]}>
+          <BikeIcon size={16} color={colors.primary} />
+          <Text style={styles.bikeBadgeText}>
+            {bikesToShow.length} bike{bikesToShow.length !== 1 ? 's' : ''} nearby
+          </Text>
+        </View>
+      )}
 
       {/* Selected Bike Modal */}
       <Modal
@@ -691,13 +977,23 @@ export default function MapScreen() {
                   </View>
                 </View>
 
-                <Button
-                  title="Scan to Ride"
-                  onPress={handleStartRental}
-                  disabled={selectedBike.status !== 'AVAILABLE'}
-                  icon={<QRCodeIcon size={20} color={colors.surface} />}
-                  style={styles.rideButton}
-                />
+                <View style={styles.rideButtonsRow}>
+                  <Button
+                    title="Scan to Ride"
+                    onPress={handleStartRental}
+                    disabled={selectedBike.status !== 'AVAILABLE'}
+                    icon={<QRCodeIcon size={20} color={colors.surface} />}
+                    style={styles.rideButton}
+                  />
+                  <Button
+                    title={reserving ? 'Reserving...' : 'Reserve'}
+                    onPress={handleReserve}
+                    disabled={selectedBike.status !== 'AVAILABLE' || reserving}
+                    loading={reserving}
+                    variant="outline"
+                    style={styles.rideButton}
+                  />
+                </View>
               </View>
             </Animated.View>
           )}
@@ -761,306 +1057,345 @@ export default function MapScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: colors.background,
-  },
-  loadingContainer: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    backgroundColor: colors.background,
-  },
-  loadingText: {
-    marginTop: spacing.md,
-    fontSize: typography.sizes.md,
-    color: colors.textLight,
-  },
-  errorContainer: {
-    flex: 1,
-    backgroundColor: colors.background,
-  },
-  filterButton: {
-    position: 'absolute',
-    top: spacing.xxl,
-    right: spacing.md,
-    zIndex: 10,
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-    backgroundColor: colors.surface,
-    alignItems: 'center',
-    justifyContent: 'center',
-    ...shadows.md,
-  },
-  filterBadge: {
-    position: 'absolute',
-    top: -4,
-    right: -4,
-    width: 20,
-    height: 20,
-    borderRadius: 10,
-    backgroundColor: colors.error,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  filterBadgeText: {
-    color: colors.surface,
-    fontSize: typography.sizes.xs,
-    fontWeight: '600',
-  },
-  filterModalContainer: {
-    flex: 1,
-    justifyContent: 'flex-start',
-  },
-  filterModalBackdrop: {
-    ...StyleSheet.absoluteFillObject,
-    backgroundColor: colors.overlay,
-    zIndex: 1,
-  },
-  filterModalContent: {
-    backgroundColor: colors.surface,
-    borderBottomLeftRadius: borderRadius.xl,
-    borderBottomRightRadius: borderRadius.xl,
-    paddingTop: spacing.xl,
-    maxHeight: '50%',
-    zIndex: 2,
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-  },
-  filterModalHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    padding: spacing.lg,
-    paddingTop: spacing.xl,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
-  },
-  filterModalTitle: {
-    fontSize: typography.sizes.xl,
-    fontWeight: '600',
-    color: colors.textDark,
-  },
-  filterModalBody: {
-    padding: spacing.lg,
-  },
-  filterButtonsRow: {
-    flexDirection: 'row',
-    gap: spacing.md,
-    justifyContent: 'space-between',
-  },
-  filterTypeButton: {
-    flex: 1,
-    aspectRatio: 1,
-    backgroundColor: colors.background,
-    borderRadius: borderRadius.lg,
-    borderWidth: 2,
-    borderColor: colors.border,
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: spacing.md,
-    gap: spacing.sm,
-  },
-  filterTypeButtonSelected: {
-    backgroundColor: colors.primary,
-    borderColor: colors.primary,
-  },
-  filterTypeButtonIcon: {
-    fontSize: 32,
-  },
-  filterTypeButtonLabel: {
-    fontSize: typography.sizes.sm,
-    color: colors.textDark,
-    fontWeight: '500',
-  },
-  filterTypeButtonLabelSelected: {
-    color: colors.surface,
-  },
-  map: {
-    flex: 1,
-  },
-  noMapContainer: {
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  mapControls: {
-    position: 'absolute',
-    right: spacing.md,
-    bottom: spacing.md,
-    gap: spacing.sm,
-  },
-  controlButton: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-    backgroundColor: colors.surface,
-    alignItems: 'center',
-    justifyContent: 'center',
-    ...shadows.md,
-  },
-  controlButtonDisabled: {
-    opacity: 0.7,
-  },
-  bikeBadge: {
-    position: 'absolute',
-    bottom: spacing.md,
-    left: spacing.md,
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: colors.surface,
-    paddingVertical: spacing.sm,
-    paddingHorizontal: spacing.md,
-    borderRadius: borderRadius.full,
-    gap: spacing.xs,
-    ...shadows.sm,
-  },
-  bikeBadgeText: {
-    fontSize: typography.sizes.sm,
-    color: colors.text,
-    fontWeight: '500',
-  },
-  markerContainer: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 2,
-    borderColor: colors.surface,
-    ...shadows.sm,
-  },
-  // Modal styles
-  modalOverlay: {
-    flex: 1,
-    justifyContent: 'flex-end',
-  },
-  modalBackdrop: {
-    ...StyleSheet.absoluteFillObject,
-    backgroundColor: colors.overlay,
-    zIndex: 1,
-  },
-  bikeSheet: {
-    backgroundColor: colors.surface,
-    borderTopLeftRadius: borderRadius.xl,
-    borderTopRightRadius: borderRadius.xl,
-    paddingBottom: spacing.xl,
-    zIndex: 2,
-    position: 'absolute',
-    bottom: 0,
-    left: 0,
-    right: 0,
-  },
-  sheetHandle: {
-    width: 36,
-    height: 4,
-    backgroundColor: colors.border,
-    borderRadius: 2,
-    alignSelf: 'center',
-    marginTop: spacing.sm,
-    marginBottom: spacing.md,
-  },
-  sheetHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'flex-start',
-    paddingHorizontal: spacing.lg,
-    paddingBottom: spacing.md,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
-  },
-  bikeHeaderInfo: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.md,
-  },
-  bikeTypeIndicator: {
-    width: 4,
-    height: 40,
-    borderRadius: 2,
-  },
-  bikeSheetCode: {
-    fontSize: typography.sizes.xl,
-    fontWeight: '600',
-    color: colors.textDark,
-  },
-  bikeSheetType: {
-    fontSize: typography.sizes.sm,
-    color: colors.textLight,
-    textTransform: 'capitalize',
-  },
-  sheetContent: {
-    padding: spacing.lg,
-    paddingTop: 0,
-  },
-  bikeStats: {
-    flexDirection: 'row',
-    justifyContent: 'space-around',
-    alignItems: 'center',
-    paddingVertical: spacing.xl,
-  },
-  bikeStat: {
-    alignItems: 'center',
-    gap: spacing.xs,
-  },
-  bikeStatValue: {
-    fontSize: typography.sizes.xl,
-    fontWeight: '600',
-    color: colors.textDark,
-  },
-  bikeStatLabel: {
-    fontSize: typography.sizes.sm,
-    color: colors.textLight,
-  },
-  bikeStatDivider: {
-    width: 1,
-    height: 40,
-    backgroundColor: colors.border,
-  },
-  statusDot: {
-    width: 12,
-    height: 12,
-    borderRadius: 6,
-    marginBottom: spacing.xs,
-  },
-  rideButton: {
-    marginTop: spacing.sm,
-  },
-  bikeMarkerContainer: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    borderWidth: 3,
-    borderColor: colors.surface,
-  },
-  offlineOverlay: {
-    ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'rgba(0, 0, 0, 0.7)',
-    justifyContent: 'center',
-    alignItems: 'center',
-    zIndex: 1000,
-  },
-  offlineMessage: {
-    backgroundColor: colors.surface,
-    borderRadius: borderRadius.lg,
-    padding: spacing.xl,
-    margin: spacing.lg,
-    maxWidth: '80%',
-    alignItems: 'center',
-  },
-  offlineTitle: {
-    fontSize: typography.sizes.xl,
-    fontWeight: '600',
-    color: colors.textDark,
-    marginBottom: spacing.md,
-  },
-  offlineText: {
-    fontSize: typography.sizes.md,
-    color: colors.textLight,
-    textAlign: 'center',
-    lineHeight: 22,
-  },
-});
+function createMapStyles(c: ColorPalette) {
+  return {
+    container: { flex: 1, backgroundColor: c.background },
+    loadingContainer: {
+      flex: 1,
+      justifyContent: 'center' as const,
+      alignItems: 'center' as const,
+      backgroundColor: c.background,
+    },
+    loadingText: {
+      marginTop: spacing.md,
+      fontSize: typography.sizes.md,
+      color: c.textLight,
+    },
+    errorContainer: { flex: 1, backgroundColor: c.background },
+    filterButton: {
+      position: 'absolute' as const,
+      top: spacing.xxl,
+      right: spacing.md,
+      zIndex: 10,
+      width: 48,
+      height: 48,
+      borderRadius: 24,
+      backgroundColor: c.surface,
+      alignItems: 'center' as const,
+      justifyContent: 'center' as const,
+      ...shadows.md,
+    },
+    filterBadge: {
+      position: 'absolute' as const,
+      top: -4,
+      right: -4,
+      width: 20,
+      height: 20,
+      borderRadius: 10,
+      backgroundColor: c.error,
+      alignItems: 'center' as const,
+      justifyContent: 'center' as const,
+    },
+    filterBadgeText: {
+      color: c.surface,
+      fontSize: typography.sizes.xs,
+      fontWeight: '600' as const,
+    },
+    filterModalContainer: {
+      flex: 1,
+      justifyContent: 'flex-start' as const,
+    },
+    filterModalBackdrop: {
+      ...StyleSheet.absoluteFillObject,
+      backgroundColor: c.overlay,
+      zIndex: 1,
+    },
+    filterModalContent: {
+      backgroundColor: c.surface,
+      borderBottomLeftRadius: borderRadius.xl,
+      borderBottomRightRadius: borderRadius.xl,
+      paddingTop: spacing.xl,
+      maxHeight: '50%',
+      zIndex: 2,
+      position: 'absolute' as const,
+      top: 0,
+      left: 0,
+      right: 0,
+    },
+    filterModalHeader: {
+      flexDirection: 'row' as const,
+      justifyContent: 'space-between' as const,
+      alignItems: 'center' as const,
+      padding: spacing.lg,
+      paddingTop: spacing.xl,
+      borderBottomWidth: 1,
+      borderBottomColor: c.border,
+    },
+    filterModalTitle: {
+      fontSize: typography.sizes.xl,
+      fontWeight: '600' as const,
+      color: c.textDark,
+    },
+    filterModalBody: { padding: spacing.lg },
+    filterButtonsRow: {
+      flexDirection: 'row' as const,
+      gap: spacing.md,
+      justifyContent: 'space-between' as const,
+    },
+    filterTypeButton: {
+      flex: 1,
+      aspectRatio: 1,
+      backgroundColor: c.background,
+      borderRadius: borderRadius.lg,
+      borderWidth: 2,
+      borderColor: c.border,
+      alignItems: 'center' as const,
+      justifyContent: 'center' as const,
+      padding: spacing.md,
+      gap: spacing.sm,
+    },
+    filterTypeButtonSelected: {
+      backgroundColor: c.primary,
+      borderColor: c.primary,
+    },
+    filterTypeButtonIcon: { fontSize: 32 },
+    filterTypeButtonLabel: {
+      fontSize: typography.sizes.sm,
+      color: c.textDark,
+      fontWeight: '500' as const,
+    },
+    filterTypeButtonLabelSelected: { color: c.surface },
+    map: { flex: 1 },
+    noMapContainer: {
+      justifyContent: 'center' as const,
+      alignItems: 'center' as const,
+    },
+    bottomOverlay: {
+      position: 'absolute' as const,
+      bottom: 0,
+      left: 0,
+      right: 0,
+      flexDirection: 'column-reverse' as const,
+      paddingHorizontal: spacing.md,
+      gap: spacing.sm,
+      alignItems: 'flex-end' as const,
+    },
+    mapControls: {
+      flexDirection: 'row' as const,
+      gap: spacing.sm,
+    },
+    controlButton: {
+      width: 48,
+      height: 48,
+      borderRadius: 24,
+      backgroundColor: c.surface,
+      alignItems: 'center' as const,
+      justifyContent: 'center' as const,
+      ...shadows.md,
+    },
+    controlButtonDisabled: { opacity: 0.7 },
+    reservationCard: {
+      width: '100%',
+      padding: spacing.md,
+    },
+    reservationCardHeader: {
+      flexDirection: 'row' as const,
+      alignItems: 'center' as const,
+      gap: spacing.sm,
+      marginBottom: spacing.md,
+    },
+    reservationCardTitle: {
+      fontSize: typography.sizes.md,
+      fontWeight: '600' as const,
+      color: c.textDark,
+    },
+    reservationCardStats: {
+      flexDirection: 'row' as const,
+      alignItems: 'center' as const,
+      justifyContent: 'space-around' as const,
+      paddingVertical: spacing.sm,
+    },
+    reservationStat: {
+      alignItems: 'center' as const,
+      gap: spacing.xs,
+    },
+    reservationStatValue: {
+      fontSize: typography.sizes.xl,
+      fontWeight: '600' as const,
+      color: c.textDark,
+    },
+    reservationStatLabel: {
+      fontSize: typography.sizes.xs,
+      color: c.textLight,
+    },
+    reservationStatDivider: {
+      width: 1,
+      height: 32,
+      backgroundColor: c.border,
+    },
+    reservationCardHint: {
+      fontSize: typography.sizes.sm,
+      color: c.textLight,
+      marginTop: spacing.xs,
+    },
+    reservationCardButton: {
+      marginTop: spacing.md,
+    },
+    bikeBadge: {
+      position: 'absolute' as const,
+      bottom: spacing.md,
+      left: spacing.md,
+      flexDirection: 'row' as const,
+      alignItems: 'center' as const,
+      backgroundColor: c.surface,
+      paddingVertical: spacing.sm,
+      paddingHorizontal: spacing.md,
+      borderRadius: borderRadius.full,
+      gap: spacing.xs,
+      ...shadows.sm,
+    },
+    bikeBadgeAboveCard: {
+      bottom: 120,
+    },
+    bikeBadgeText: {
+      fontSize: typography.sizes.sm,
+      color: c.text,
+      fontWeight: '500' as const,
+    },
+    markerContainer: {
+      width: 32,
+      height: 32,
+      borderRadius: 16,
+      alignItems: 'center' as const,
+      justifyContent: 'center' as const,
+      borderWidth: 2,
+      borderColor: c.surface,
+      ...shadows.sm,
+    },
+    modalOverlay: {
+      flex: 1,
+      justifyContent: 'flex-end' as const,
+    },
+    modalBackdrop: {
+      ...StyleSheet.absoluteFillObject,
+      backgroundColor: c.overlay,
+      zIndex: 1,
+    },
+    bikeSheet: {
+      backgroundColor: c.surface,
+      borderTopLeftRadius: borderRadius.xl,
+      borderTopRightRadius: borderRadius.xl,
+      paddingBottom: spacing.xl,
+      zIndex: 2,
+      position: 'absolute' as const,
+      bottom: 0,
+      left: 0,
+      right: 0,
+    },
+    sheetHandle: {
+      width: 36,
+      height: 4,
+      backgroundColor: c.border,
+      borderRadius: 2,
+      alignSelf: 'center' as const,
+      marginTop: spacing.sm,
+      marginBottom: spacing.md,
+    },
+    sheetHeader: {
+      flexDirection: 'row' as const,
+      justifyContent: 'space-between' as const,
+      alignItems: 'flex-start' as const,
+      paddingHorizontal: spacing.lg,
+      paddingBottom: spacing.md,
+      borderBottomWidth: 1,
+      borderBottomColor: c.border,
+    },
+    bikeHeaderInfo: {
+      flexDirection: 'row' as const,
+      alignItems: 'center' as const,
+      gap: spacing.md,
+    },
+    bikeTypeIndicator: { width: 4, height: 40, borderRadius: 2 },
+    bikeSheetCode: {
+      fontSize: typography.sizes.xl,
+      fontWeight: '600' as const,
+      color: c.textDark,
+    },
+    bikeSheetType: {
+      fontSize: typography.sizes.sm,
+      color: c.textLight,
+      textTransform: 'capitalize' as const,
+    },
+    sheetContent: { padding: spacing.lg, paddingTop: 0 },
+    bikeStats: {
+      flexDirection: 'row' as const,
+      justifyContent: 'space-around' as const,
+      alignItems: 'center' as const,
+      paddingVertical: spacing.xl,
+    },
+    bikeStat: {
+      alignItems: 'center' as const,
+      gap: spacing.xs,
+    },
+    bikeStatValue: {
+      fontSize: typography.sizes.xl,
+      fontWeight: '600' as const,
+      color: c.textDark,
+    },
+    bikeStatLabel: {
+      fontSize: typography.sizes.sm,
+      color: c.textLight,
+    },
+    bikeStatDivider: {
+      width: 1,
+      height: 40,
+      backgroundColor: c.border,
+    },
+    statusDot: {
+      width: 12,
+      height: 12,
+      borderRadius: 6,
+      marginBottom: spacing.xs,
+    },
+    rideButtonsRow: {
+      flexDirection: 'row' as const,
+      gap: spacing.md,
+      marginTop: spacing.sm,
+    },
+    rideButton: { flex: 1 },
+    bikeMarkerContainer: {
+      width: 40,
+      height: 40,
+      borderRadius: 20,
+      borderWidth: 3,
+      borderColor: c.surface,
+    },
+    offlineOverlay: {
+      ...StyleSheet.absoluteFillObject,
+      backgroundColor: 'rgba(0, 0, 0, 0.7)',
+      justifyContent: 'center' as const,
+      alignItems: 'center' as const,
+      zIndex: 1000,
+    },
+    offlineMessage: {
+      backgroundColor: c.surface,
+      borderRadius: borderRadius.lg,
+      padding: spacing.xl,
+      margin: spacing.lg,
+      maxWidth: '80%',
+      alignItems: 'center' as const,
+    },
+    offlineTitle: {
+      fontSize: typography.sizes.xl,
+      fontWeight: '600' as const,
+      color: c.textDark,
+      marginBottom: spacing.md,
+    },
+    offlineText: {
+      fontSize: typography.sizes.md,
+      color: c.textLight,
+      textAlign: 'center' as const,
+      lineHeight: 22,
+    },
+  };
+}

@@ -14,5 +14,6 @@ router.post('/', authenticate, requireAdmin, bikeController.createBike);
 router.put('/:id', authenticate, requireAdmin, bikeController.updateBike);
 router.patch('/:id/status', authenticate, requireAdmin, bikeController.updateBikeStatus);
 router.get('/:id/qrcode', authenticate, requireAdmin, bikeController.getBikeQRCode);
+router.delete('/:id', authenticate, requireAdmin, bikeController.deleteBike);
 
 export default router;
