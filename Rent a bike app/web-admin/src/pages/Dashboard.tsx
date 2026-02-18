@@ -12,7 +12,7 @@ function Dashboard() {
       const response = await api.get('/admin/statistics');
       return response.data.data;
     },
-    refetchInterval: 30000, // Refetch every 30 seconds
+    refetchInterval: 30000, 
   });
 
   const { data: recentRentals } = useQuery({

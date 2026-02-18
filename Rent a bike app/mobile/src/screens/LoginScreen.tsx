@@ -76,7 +76,7 @@ export default function LoginScreen() {
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >
-          {/* Logo Section */}
+          {}
           <View style={styles.logoSection}>
             <View style={styles.logoContainer}>
               <BikeIcon size={48} color={colors.primary} />
@@ -87,7 +87,7 @@ export default function LoginScreen() {
             </Text>
           </View>
 
-          {/* Form Section */}
+          {}
           <View style={styles.formSection}>
             <Input
               label="Email"
@@ -128,7 +128,7 @@ export default function LoginScreen() {
             />
           </View>
 
-          {/* Footer Section */}
+          {}
           <View style={styles.footer}>
             <Text style={styles.footerText}>Don't have an account?</Text>
             <TouchableOpacity

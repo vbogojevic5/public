@@ -1,6 +1,6 @@
-/**
- * Shared type definitions
- */
+
+
+
 
 export enum BikeType {
   CITY = 'CITY',
@@ -54,9 +54,9 @@ export enum NotificationType {
   PAYMENT_FAILED = 'PAYMENT_FAILED',
 }
 
-/**
- * User entity
- */
+
+
+
 export interface User {
   id: string;
   email: string;
@@ -69,9 +69,9 @@ export interface User {
   createdAt: string;
 }
 
-/**
- * Bike entity
- */
+
+
+
 export interface Bike {
   id: string;
   bikeCode: string;
@@ -83,9 +83,9 @@ export interface Bike {
   qrCodeUrl?: string;
 }
 
-/**
- * Rental entity
- */
+
+
+
 export interface Rental {
   id: string;
   userId: string;
@@ -100,9 +100,9 @@ export interface Rental {
   user?: User;
 }
 
-/**
- * Reservation entity
- */
+
+
+
 export interface Reservation {
   id: string;
   userId: string;
@@ -114,9 +114,9 @@ export interface Reservation {
   user?: User;
 }
 
-/**
- * Parking Zone entity
- */
+
+
+
 export interface ParkingZone {
   id: string;
   name: string;
@@ -126,9 +126,9 @@ export interface ParkingZone {
   description?: string;
 }
 
-/**
- * Problem Report entity
- */
+
+
+
 export interface ProblemReport {
   id: string;
   userId: string;
@@ -142,9 +142,9 @@ export interface ProblemReport {
   user?: User;
 }
 
-/**
- * Message entity
- */
+
+
+
 export interface Message {
   id: string;
   userId: string;
@@ -155,9 +155,9 @@ export interface Message {
   createdAt: string;
 }
 
-/**
- * Notification entity
- */
+
+
+
 export interface Notification {
   id: string;
   userId: string;
@@ -168,18 +168,18 @@ export interface Notification {
   createdAt: string;
 }
 
-/**
- * API Response wrapper
- */
+
+
+
 export interface ApiResponse<T> {
   success: boolean;
   data: T;
   message?: string;
 }
 
-/**
- * API Error response
- */
+
+
+
 export interface ApiError {
   success: false;
   message: string;

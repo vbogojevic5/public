@@ -22,7 +22,7 @@ export const createProblemReport = async (
 ) => {
   const validatedData = createProblemReportSchema.parse(data);
 
-  // If bikeId is provided, verify it exists
+  
   if (validatedData.bikeId) {
     const bike = await prisma.bike.findUnique({
       where: { id: validatedData.bikeId },
@@ -33,7 +33,7 @@ export const createProblemReport = async (
     }
   }
 
-  // If rentalId is provided, verify it exists and belongs to user
+  
   if (validatedData.rentalId) {
     const rental = await prisma.rental.findUnique({
       where: { id: validatedData.rentalId },
@@ -75,7 +75,7 @@ export const createProblemReport = async (
     },
   });
 
-  // Notify admins of new problem report
+  
   const messagePreview =
     validatedData.description.length > 80
       ? validatedData.description.slice(0, 80) + '...'

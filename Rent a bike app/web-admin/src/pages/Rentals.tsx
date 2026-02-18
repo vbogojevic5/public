@@ -1,6 +1,9 @@
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import api from '../services/api';
+import { MapContainer, TileLayer, Polyline, useMap } from 'react-leaflet';
+import L from 'leaflet';
+import 'leaflet/dist/leaflet.css';
+import api, { BACKEND_BASE_URL } from '../services/api';
 import { formatDateTime, formatPrice } from '../utils';
 import Icon from '../components/Icon';
 import './Rentals.css';
@@ -25,32 +28,67 @@ interface Rental {
   };
 }
 
+interface RoutePoint {
+  latitude: number | string;
+  longitude: number | string;
+}
+
+function formatDurationMMSS(startTime: string, endTime: string | null): string {
+  if (!endTime) return '—';
+  const start = new Date(startTime).getTime();
+  const end = new Date(endTime).getTime();
+  const totalSeconds = Math.floor((end - start) / 1000);
+  const minutes = Math.floor(totalSeconds / 60);
+  const seconds = totalSeconds % 60;
+  return `${minutes}:${String(seconds).padStart(2, '0')}`;
+}
+
+function RouteMapFitBounds({ points }: { points: [number, number][] }) {
+  const map = useMap();
+  if (points.length >= 2) {
+    const bounds = L.latLngBounds(points);
+    map.fitBounds(bounds, { padding: [20, 20], maxZoom: 16 });
+  } else if (points.length === 1) {
+    map.setView(points[0], 15);
+  }
+  return null;
+}
+
+const DEFAULT_MAP_CENTER: [number, number] = [43.85, 18.35];
+const DEFAULT_MAP_ZOOM = 12;
+
 function Rentals() {
+  const [searchInput, setSearchInput] = useState('');
   const [filters, setFilters] = useState({
     status: '',
-    search: '',
     startDate: '',
     endDate: '',
   });
   const [selectedRental, setSelectedRental] = useState<Rental | null>(null);
 
-  const { data: rentals, isLoading, error } = useQuery({
+  const { data: routeData } = useQuery({
+    queryKey: ['rental-route', selectedRental?.id],
+    queryFn: async () => {
+      if (!selectedRental?.id) return null;
+      const res = await api.get(`/admin/rentals/${selectedRental.id}/location-history`);
+      return res.data?.data as { locations: RoutePoint[] } | null;
+    },
+    enabled: !!selectedRental?.id,
+  });
+
+  const routePoints = routeData?.locations ?? [];
+  const routeLatLngs = routePoints.length
+    ? (routePoints.map((p) => [Number(p.latitude), Number(p.longitude)] as [number, number]))
+    : [];
+
+  const { data: rentalsData, isLoading, error } = useQuery({
     queryKey: ['rentals', filters],
     queryFn: async () => {
       const response = await api.get('/admin/rentals');
       let data = response.data.data || [];
       
-      // Client-side filtering
       if (filters.status) {
         data = data.filter((rental: Rental) => rental.status === filters.status);
-      }
-      
-      if (filters.search) {
-        const searchLower = filters.search.toLowerCase();
-        data = data.filter((rental: Rental) =>
-          rental.user.email.toLowerCase().includes(searchLower) ||
-          rental.bike.bikeCode.toLowerCase().includes(searchLower)
-        );
       }
       
       if (filters.startDate) {
@@ -67,6 +105,16 @@ function Rentals() {
       return data;
     },
   });
+
+  const rentals = useMemo(() => {
+    const data = rentalsData ?? [];
+    if (!searchInput.trim()) return data;
+    const searchLower = searchInput.toLowerCase();
+    return data.filter((rental: Rental) =>
+      rental.user.email.toLowerCase().includes(searchLower) ||
+      rental.bike.bikeCode.toLowerCase().includes(searchLower)
+    );
+  }, [rentalsData, searchInput]);
 
   const handleExport = async (format: 'csv' | 'json') => {
     try {
@@ -88,20 +136,6 @@ function Rentals() {
     }
   };
 
-  const calculateDuration = (startTime: string, endTime: string | null) => {
-    if (!endTime) return 'Ongoing';
-    
-    const start = new Date(startTime);
-    const end = new Date(endTime);
-    const diffMs = end.getTime() - start.getTime();
-    const hours = Math.floor(diffMs / (1000 * 60 * 60));
-    const minutes = Math.floor((diffMs % (1000 * 60 * 60)) / (1000 * 60));
-    
-    if (hours > 0) {
-      return `${hours}h ${minutes}m`;
-    }
-    return `${minutes}m`;
-  };
 
   if (isLoading) {
     return (
@@ -142,8 +176,8 @@ function Rentals() {
           <input
             type="text"
             placeholder="Search by user or bike..."
-            value={filters.search}
-            onChange={(e) => setFilters({ ...filters, search: e.target.value })}
+            value={searchInput}
+            onChange={(e) => setSearchInput(e.target.value)}
             className="filter-input"
           />
         </div>
@@ -180,7 +214,7 @@ function Rentals() {
         </div>
         <button
           className="btn-secondary"
-          onClick={() => setFilters({ status: '', search: '', startDate: '', endDate: '' })}
+          onClick={() => { setFilters({ status: '', startDate: '', endDate: '' }); setSearchInput(''); }}
         >
           Clear Filters
         </button>
@@ -208,7 +242,7 @@ function Rentals() {
                   <td className="bike-code">{rental.bike.bikeCode}</td>
                   <td>{formatDateTime(rental.startTime)}</td>
                   <td>{rental.endTime ? formatDateTime(rental.endTime) : '-'}</td>
-                  <td>{calculateDuration(rental.startTime, rental.endTime)}</td>
+                  <td>{formatDurationMMSS(rental.startTime, rental.endTime)}</td>
                   <td>
                     <span className={`status-badge status-${rental.status.toLowerCase()}`}>
                       {rental.status}
@@ -249,7 +283,7 @@ function Rentals() {
                 <Icon name="close" size={20} />
               </button>
             </div>
-            <div className="rental-details">
+            <div className="details">
               <div className="details-grid">
                 <div className="detail-section">
                   <h3>User Information</h3>
@@ -259,13 +293,8 @@ function Rentals() {
                   </div>
                   <div className="detail-row">
                     <span className="detail-label">Name:</span>
-                    <span className="detail-value">
-                      {selectedRental.user.firstName} {selectedRental.user.lastName}
-                    </span>
+                    <span className="detail-value">{selectedRental.user.firstName} {selectedRental.user.lastName}</span>
                   </div>
-                </div>
-                <div className="detail-section">
-                  <h3>Bike Information</h3>
                   <div className="detail-row">
                     <span className="detail-label">Bike Code:</span>
                     <span className="detail-value">{selectedRental.bike.bikeCode}</span>
@@ -290,7 +319,7 @@ function Rentals() {
                   <div className="detail-row">
                     <span className="detail-label">Duration:</span>
                     <span className="detail-value">
-                      {calculateDuration(selectedRental.startTime, selectedRental.endTime)}
+                      {formatDurationMMSS(selectedRental.startTime, selectedRental.endTime)}
                     </span>
                   </div>
                   <div className="detail-row">
@@ -311,17 +340,55 @@ function Rentals() {
                 <div className="photo-section">
                   <h3>Return Photo</h3>
                   <img
-                    src={selectedRental.returnPhotoUrl}
+                    src={
+                      selectedRental.returnPhotoUrl.startsWith('http')
+                        ? selectedRental.returnPhotoUrl
+                        : `${BACKEND_BASE_URL}${selectedRental.returnPhotoUrl.startsWith('/') ? '' : '/'}${selectedRental.returnPhotoUrl}`
+                    }
                     alt="Return photo"
                     className="return-photo"
                   />
                 </div>
               )}
-            </div>
-            <div className="modal-actions">
-              <button className="btn-secondary" onClick={() => setSelectedRental(null)}>
-                Close
-              </button>
+              <div className="route-section">
+                <h3>Route</h3>
+                {routeLatLngs.length >= 2 ? (
+                  <div className="rental-route-map">
+                    <MapContainer
+                      center={DEFAULT_MAP_CENTER}
+                      zoom={DEFAULT_MAP_ZOOM}
+                      style={{ height: 240, width: '100%', borderRadius: 8 }}
+                      scrollWheelZoom={false}
+                    >
+                      <TileLayer
+                        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+                        url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+                      />
+                      <Polyline
+                        positions={routeLatLngs}
+                        pathOptions={{ color: '#667eea', weight: 4 }}
+                      />
+                      <RouteMapFitBounds points={routeLatLngs} />
+                    </MapContainer>
+                  </div>
+                ) : routeLatLngs.length === 1 ? (
+                  <div className="rental-route-map">
+                    <MapContainer
+                      center={routeLatLngs[0]}
+                      zoom={15}
+                      style={{ height: 240, width: '100%', borderRadius: 8 }}
+                      scrollWheelZoom={false}
+                    >
+                      <TileLayer
+                        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+                        url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+                      />
+                    </MapContainer>
+                  </div>
+                ) : (
+                  <p className="route-no-data">No route data for this rental.</p>
+                )}
+              </div>
             </div>
           </div>
         </div>

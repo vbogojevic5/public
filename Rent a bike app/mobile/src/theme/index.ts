@@ -1,4 +1,4 @@
-// Rent a Bike - Light and Dark themes
+
 
 export const lightColors = {
   primary: '#3B82F6',
@@ -50,7 +50,7 @@ export function getColors(isDark: boolean): ColorPalette {
   return isDark ? darkColors : lightColors;
 }
 
-// Default export for components that haven't migrated to useTheme() yet
+
 export const colors = darkColors;
 
 export const spacing = {
@@ -71,7 +71,7 @@ export const borderRadius = {
 };
 
 export const typography = {
-  // Font family (will use system font, Open Sans-like)
+  
   fontFamily: {
     regular: 'System',
     medium: 'System',
@@ -79,7 +79,7 @@ export const typography = {
     bold: 'System',
   },
   
-  // Font sizes
+  
   sizes: {
     xs: 12,
     sm: 14,
@@ -90,7 +90,7 @@ export const typography = {
     xxxl: 32,
   },
   
-  // Line heights
+  
   lineHeights: {
     tight: 1.2,
     normal: 1.5,

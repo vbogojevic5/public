@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback, useMemo } from 'react';
+import React, { useEffect, useState, useCallback, useMemo, useRef } from 'react';
 import {
   View,
   Text,
@@ -9,6 +9,9 @@ import {
   Modal,
   ScrollView,
   RefreshControl,
+  Animated,
+  PanResponder,
+  Dimensions,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRentalStore } from '../store/rentalStore';
@@ -22,7 +25,10 @@ import {
   BikeIcon,
   CheckIcon,
   ChevronDownIcon,
+  MapPinIcon,
 } from '../components/Icons';
+import api from '../services/api';
+import { MapView, Polyline } from '../utils/maps';
 
 interface Rental {
   id: string;
@@ -30,6 +36,7 @@ interface Rental {
   endTime: string | null;
   totalPrice: string | null;
   status: string;
+  distanceMeters?: number | null;
   bike: {
     bikeCode: string;
     type: string;
@@ -62,6 +69,81 @@ const DATE_RANGES = [
   { value: '3months', label: 'Last 3 Months' },
 ];
 
+const SWIPE_THRESHOLD = 80;
+const { width: SCREEN_WIDTH } = Dimensions.get('window');
+
+function SwipeableRentalRow({
+  children,
+  onDelete,
+  deleteLabel,
+  colors,
+  styles,
+}: {
+  children: React.ReactNode;
+  onDelete: () => void;
+  deleteLabel: string;
+  colors: { error: string; surface: string };
+  styles: { swipeableContainer: object; swipeableDelete: object; swipeableDeleteText: object; swipeableFront: object };
+}) {
+  const translateX = useRef(new Animated.Value(0)).current;
+
+  const panResponder = useRef(
+    PanResponder.create({
+      onMoveShouldSetPanResponder: (_, gestureState) => {
+        return Math.abs(gestureState.dx) > 5;
+      },
+      onPanResponderMove: (_, gestureState) => {
+        if (gestureState.dx < 0) {
+          translateX.setValue(Math.max(gestureState.dx, -SWIPE_THRESHOLD));
+        }
+      },
+      onPanResponderRelease: (_, gestureState) => {
+        if (gestureState.dx < -SWIPE_THRESHOLD / 2) {
+          Animated.spring(translateX, {
+            toValue: -SWIPE_THRESHOLD,
+            useNativeDriver: true,
+            tension: 65,
+            friction: 11,
+          }).start();
+        } else {
+          Animated.spring(translateX, {
+            toValue: 0,
+            useNativeDriver: true,
+            tension: 65,
+            friction: 11,
+          }).start();
+        }
+      },
+    })
+  ).current;
+
+  const handleDelete = () => {
+    Animated.timing(translateX, {
+      toValue: -SCREEN_WIDTH,
+      duration: 200,
+      useNativeDriver: true,
+    }).start(() => onDelete());
+  };
+
+  return (
+    <View style={styles.swipeableContainer}>
+      <TouchableOpacity
+        style={[styles.swipeableDelete, { backgroundColor: colors.error }]}
+        onPress={handleDelete}
+        activeOpacity={1}
+      >
+        <Text style={styles.swipeableDeleteText}>{deleteLabel}</Text>
+      </TouchableOpacity>
+      <Animated.View
+        style={[styles.swipeableFront, { transform: [{ translateX }] }]}
+        {...panResponder.panHandlers}
+      >
+        {children}
+      </Animated.View>
+    </View>
+  );
+}
+
 export default function RentalHistoryScreen() {
   const [rentals, setRentals] = useState<Rental[]>([]);
   const [filteredRentals, setFilteredRentals] = useState<Rental[]>([]);
@@ -74,6 +156,9 @@ export default function RentalHistoryScreen() {
     dateRange: 'all',
   });
   const [tempFilters, setTempFilters] = useState<FilterState>(filters);
+  const [routeModalRental, setRouteModalRental] = useState<Rental | null>(null);
+  const [routeModalPoints, setRouteModalPoints] = useState<{ latitude: number; longitude: number }[]>([]);
+  const [routeModalLoading, setRouteModalLoading] = useState(false);
 
   const { colors } = useTheme();
   const styles = useMemo(() => StyleSheet.create(createRentalHistoryStyles(colors)), [colors]);
@@ -107,9 +192,10 @@ export default function RentalHistoryScreen() {
   const applyFilters = () => {
     let filtered = [...rentals];
 
-    // Filter by bike type
+    
     if (filters.bikeType) {
-      filtered = filtered.filter((r) => r.bike.type === filters.bikeType);
+      const typeUpper = filters.bikeType.toUpperCase();
+      filtered = filtered.filter((r) => (r.bike.type || '').toUpperCase() === typeUpper);
     }
 
     // Filter by status
@@ -117,20 +203,20 @@ export default function RentalHistoryScreen() {
       filtered = filtered.filter((r) => r.status === filters.status);
     }
 
-    // Filter by date range
+    // Filter by date range (cutoff at start of day so "Last 7 Days" is inclusive)
     if (filters.dateRange !== 'all') {
       const now = new Date();
-      let cutoffDate = new Date();
+      let cutoffDate = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0);
 
       switch (filters.dateRange) {
         case 'week':
-          cutoffDate.setDate(now.getDate() - 7);
+          cutoffDate.setDate(cutoffDate.getDate() - 7);
           break;
         case 'month':
-          cutoffDate.setDate(now.getDate() - 30);
+          cutoffDate.setDate(cutoffDate.getDate() - 30);
           break;
         case '3months':
-          cutoffDate.setDate(now.getDate() - 90);
+          cutoffDate.setDate(cutoffDate.getDate() - 90);
           break;
       }
 
@@ -189,14 +275,10 @@ export default function RentalHistoryScreen() {
     if (!end) return 'In progress';
     const startTime = new Date(start).getTime();
     const endTime = new Date(end).getTime();
-    const minutes = Math.floor((endTime - startTime) / 60000);
-    
-    if (minutes < 60) {
-      return `${minutes} min`;
-    }
-    const hours = Math.floor(minutes / 60);
-    const mins = minutes % 60;
-    return `${hours}h ${mins}m`;
+    const totalSeconds = Math.floor((endTime - startTime) / 1000);
+    const minutes = Math.floor(totalSeconds / 60);
+    const seconds = totalSeconds % 60;
+    return `${minutes}:${String(seconds).padStart(2, '0')}`;
   };
 
   const getBikeTypeColor = (type: string) => {
@@ -223,11 +305,45 @@ export default function RentalHistoryScreen() {
     }
   };
 
+  const openRouteModal = useCallback(async (item: Rental) => {
+    setRouteModalRental(item);
+    setRouteModalPoints([]);
+    setRouteModalLoading(true);
+    try {
+      const res = await api.get(`/rentals/${item.id}/location-history`);
+      const locations = res.data?.data?.locations ?? [];
+      const points = locations.map((l: { latitude: string | number; longitude: string | number }) => ({
+        latitude: Number(l.latitude),
+        longitude: Number(l.longitude),
+      }));
+      setRouteModalPoints(points);
+    } catch {
+      setRouteModalPoints([]);
+    } finally {
+      setRouteModalLoading(false);
+    }
+  }, []);
+
+  const handleHideRental = useCallback(async (item: Rental) => {
+    try {
+      await api.post(`/rentals/${item.id}/hide`);
+      setRentals((prev) => prev.filter((r) => r.id !== item.id));
+    } catch (e) {
+      console.error('Failed to remove rental from history', e);
+    }
+  }, []);
+
   const renderRentalItem = ({ item }: { item: Rental }) => {
     const statusStyle = getStatusStyle(item.status);
     const bikeColor = getBikeTypeColor(item.bike.type);
 
     return (
+      <SwipeableRentalRow
+        onDelete={() => handleHideRental(item)}
+        deleteLabel="Delete"
+        colors={colors}
+        styles={styles}
+      >
       <Card style={styles.rentalCard} variant="outlined">
         <View style={styles.rentalHeader}>
           <View style={styles.bikeInfo}>
@@ -246,8 +362,18 @@ export default function RentalHistoryScreen() {
 
         <View style={styles.rentalDetails}>
           <View style={styles.detailRow}>
-            <Text style={styles.detailLabel}>Started</Text>
-            <Text style={styles.detailValue}>{formatDate(item.startTime)}</Text>
+            <Text style={styles.detailLabel}>Date & Time</Text>
+            <Text style={styles.detailValue}>
+              {(() => {
+                const d = new Date(item.startTime);
+                const day = String(d.getDate()).padStart(2, '0');
+                const month = String(d.getMonth() + 1).padStart(2, '0');
+                const year = d.getFullYear();
+                const hours = String(d.getHours()).padStart(2, '0');
+                const minutes = String(d.getMinutes()).padStart(2, '0');
+                return `${day}/${month}/${year}, ${hours}:${minutes}`;
+              })()}
+            </Text>
           </View>
           <View style={styles.detailRow}>
             <Text style={styles.detailLabel}>Duration</Text>
@@ -255,16 +381,34 @@ export default function RentalHistoryScreen() {
               {formatDuration(item.startTime, item.endTime)}
             </Text>
           </View>
+          {item.distanceMeters != null && item.distanceMeters >= 0 && (
+            <View style={styles.detailRow}>
+              <Text style={styles.detailLabel}>Distance</Text>
+              <Text style={styles.detailValue}>
+                {item.distanceMeters < 1000
+                  ? `${item.distanceMeters} m`
+                  : `${(item.distanceMeters / 1000).toFixed(2)} km`}
+              </Text>
+            </View>
+          )}
           {item.totalPrice && (
             <View style={styles.detailRow}>
-              <Text style={styles.detailLabel}>Total</Text>
+              <Text style={styles.detailLabel}>Cost</Text>
               <Text style={styles.priceValue}>
                 ${parseFloat(item.totalPrice).toFixed(2)}
               </Text>
             </View>
           )}
+          <TouchableOpacity
+            style={styles.viewRouteButton}
+            onPress={() => openRouteModal(item)}
+          >
+            <MapPinIcon size={18} color={colors.primary} />
+            <Text style={styles.viewRouteButtonText}>View route</Text>
+          </TouchableOpacity>
         </View>
       </Card>
+      </SwipeableRentalRow>
     );
   };
 
@@ -293,8 +437,8 @@ export default function RentalHistoryScreen() {
   }
 
   return (
-    <SafeAreaView style={styles.container} edges={['bottom']}>
-      {/* Filter Bar */}
+    <SafeAreaView edges={[]} style={styles.container}>
+      {}
       <View style={styles.filterBar}>
         <Text style={styles.resultsText}>
             {filteredRentals.length} ride{filteredRentals.length !== 1 ? 's' : ''}
@@ -335,6 +479,7 @@ export default function RentalHistoryScreen() {
           data={filteredRentals}
           keyExtractor={(item) => item.id}
           renderItem={renderRentalItem}
+          style={styles.list}
           contentContainerStyle={styles.listContent}
           showsVerticalScrollIndicator={false}
           refreshControl={
@@ -348,7 +493,7 @@ export default function RentalHistoryScreen() {
         />
       )}
 
-      {/* Filter Modal */}
+      {}
       <Modal
         visible={filterModalVisible}
         animationType="slide"
@@ -364,7 +509,7 @@ export default function RentalHistoryScreen() {
           </View>
 
           <ScrollView style={styles.modalContent}>
-            {/* Date Range */}
+            {}
             <View style={styles.filterSection}>
               <View style={styles.filterSectionHeader}>
                 <CalendarIcon size={20} color={colors.text} />
@@ -382,7 +527,7 @@ export default function RentalHistoryScreen() {
               </View>
             </View>
 
-            {/* Bike Type */}
+            {}
             <View style={styles.filterSection}>
               <View style={styles.filterSectionHeader}>
                 <BikeIcon size={20} color={colors.text} />
@@ -400,7 +545,7 @@ export default function RentalHistoryScreen() {
               </View>
             </View>
 
-            {/* Status */}
+            {}
             <View style={styles.filterSection}>
               <View style={styles.filterSectionHeader}>
                 <CheckIcon size={20} color={colors.text} />
@@ -434,6 +579,60 @@ export default function RentalHistoryScreen() {
               style={styles.applyButton}
             />
           </View>
+        </SafeAreaView>
+      </Modal>
+
+      {}
+      <Modal
+        visible={routeModalRental !== null}
+        animationType="slide"
+        presentationStyle="pageSheet"
+        onRequestClose={() => setRouteModalRental(null)}
+      >
+        <SafeAreaView style={styles.routeModalContainer} edges={['top']}>
+          <View style={styles.routeModalHeader}>
+            <Text style={styles.routeModalTitle}>
+              Route {routeModalRental ? `· ${routeModalRental.bike.bikeCode}` : ''}
+            </Text>
+            <TouchableOpacity onPress={() => setRouteModalRental(null)}>
+              <XIcon size={24} color={colors.text} />
+            </TouchableOpacity>
+          </View>
+          {routeModalLoading ? (
+            <View style={styles.routeModalPlaceholder}>
+              <ActivityIndicator size="large" color={colors.primary} />
+              <Text style={styles.routeModalPlaceholderText}>Loading route...</Text>
+            </View>
+          ) : routeModalPoints.length === 0 ? (
+            <View style={styles.routeModalPlaceholder}>
+              <MapPinIcon size={48} color={colors.textLight} />
+              <Text style={styles.routeModalPlaceholderText}>No route data for this ride</Text>
+            </View>
+          ) : MapView ? (
+            <View style={styles.routeMapContainer}>
+              <MapView
+                style={styles.routeMap}
+                initialRegion={{
+                  latitude: routeModalPoints[0].latitude,
+                  longitude: routeModalPoints[0].longitude,
+                  latitudeDelta: 0.01,
+                  longitudeDelta: 0.01,
+                }}
+              >
+                {Polyline && (
+                  <Polyline
+                    coordinates={routeModalPoints}
+                    strokeColor={colors.primary}
+                    strokeWidth={4}
+                  />
+                )}
+              </MapView>
+            </View>
+          ) : (
+            <View style={styles.routeModalPlaceholder}>
+              <Text style={styles.routeModalPlaceholderText}>Map not available</Text>
+            </View>
+          )}
         </SafeAreaView>
       </Modal>
     </SafeAreaView>
@@ -487,8 +686,32 @@ function createRentalHistoryStyles(c: ColorPalette) {
       fontWeight: '600' as const,
     },
     resultsText: { fontSize: typography.sizes.sm, color: c.textLight },
-    listContent: { padding: spacing.lg, paddingTop: spacing.md },
-    rentalCard: { marginBottom: spacing.md },
+    list: { flex: 1 },
+    listContent: { padding: spacing.lg, paddingTop: spacing.md, paddingBottom: spacing.xl },
+    swipeableContainer: {
+      marginBottom: spacing.md,
+      overflow: 'hidden' as const,
+      borderRadius: borderRadius.md,
+    },
+    swipeableDelete: {
+      position: 'absolute' as const,
+      right: 0,
+      top: 0,
+      bottom: 0,
+      width: SWIPE_THRESHOLD,
+      justifyContent: 'center' as const,
+      alignItems: 'center' as const,
+    },
+    swipeableDeleteText: {
+      color: c.surface,
+      fontSize: typography.sizes.sm,
+      fontWeight: '600' as const,
+    },
+    swipeableFront: {
+      backgroundColor: c.surface,
+      borderRadius: borderRadius.md,
+    },
+    rentalCard: { marginBottom: 0 },
     rentalHeader: {
       flexDirection: 'row' as const,
       justifyContent: 'space-between' as const,
@@ -603,5 +826,45 @@ function createRentalHistoryStyles(c: ColorPalette) {
     },
     resetButton: { flex: 1 },
     applyButton: { flex: 2 },
+    viewRouteButton: {
+      flexDirection: 'row' as const,
+      alignItems: 'center' as const,
+      justifyContent: 'center' as const,
+      gap: spacing.xs,
+      marginTop: spacing.sm,
+      paddingVertical: spacing.sm,
+    },
+    viewRouteButtonText: {
+      fontSize: typography.sizes.sm,
+      color: c.primary,
+      fontWeight: '600' as const,
+    },
+    routeModalContainer: { flex: 1, backgroundColor: c.background },
+    routeModalHeader: {
+      flexDirection: 'row' as const,
+      justifyContent: 'space-between' as const,
+      alignItems: 'center' as const,
+      padding: spacing.lg,
+      borderBottomWidth: 1,
+      borderBottomColor: c.border,
+      backgroundColor: c.surface,
+    },
+    routeModalTitle: {
+      fontSize: typography.sizes.lg,
+      fontWeight: '600' as const,
+      color: c.textDark,
+    },
+    routeModalPlaceholder: {
+      flex: 1,
+      justifyContent: 'center' as const,
+      alignItems: 'center' as const,
+      gap: spacing.md,
+    },
+    routeModalPlaceholderText: {
+      fontSize: typography.sizes.md,
+      color: c.textLight,
+    },
+    routeMapContainer: { flex: 1 },
+    routeMap: { flex: 1, width: '100%' },
   };
 }

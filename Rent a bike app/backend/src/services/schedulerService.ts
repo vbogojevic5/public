@@ -3,19 +3,19 @@ import { ReservationStatus, BikeStatus } from '@prisma/client';
 import logger from '../utils/logger';
 import * as notificationService from './notificationService';
 
-// Store interval IDs for cleanup
+
 let reservationExpiryInterval: NodeJS.Timeout | null = null;
 let reservationWarningInterval: NodeJS.Timeout | null = null;
 let locationHistoryCleanupInterval: NodeJS.Timeout | null = null;
 
-/**
- * Check and expire overdue reservations
- */
+
+
+
 export const checkExpiredReservations = async () => {
   try {
     const now = new Date();
 
-    // Find expired reservations
+    
     const expiredReservations = await prisma.reservation.findMany({
       where: {
         status: ReservationStatus.ACTIVE,
@@ -39,19 +39,19 @@ export const checkExpiredReservations = async () => {
     });
 
     for (const reservation of expiredReservations) {
-      // Update reservation status
+      
       await prisma.reservation.update({
         where: { id: reservation.id },
         data: { status: ReservationStatus.EXPIRED },
       });
 
-      // Update bike status back to available
+      
       await prisma.bike.update({
         where: { id: reservation.bikeId },
         data: { status: BikeStatus.AVAILABLE },
       });
 
-      // Send notification to user
+      
       await notificationService.createNotification(
         reservation.userId,
         'RESERVATION_EXPIRED',
@@ -79,15 +79,15 @@ export const checkExpiredReservations = async () => {
   }
 };
 
-/**
- * Send warnings for reservations about to expire (5 minutes before)
- */
+
+
+
 export const checkExpiringReservations = async () => {
   try {
     const now = new Date();
-    const warningTime = new Date(now.getTime() + 5 * 60 * 1000); // 5 minutes from now
+    const warningTime = new Date(now.getTime() + 5 * 60 * 1000); 
 
-    // Find reservations expiring soon that haven't been warned
+    
     const expiringReservations = await prisma.reservation.findMany({
       where: {
         status: ReservationStatus.ACTIVE,
@@ -116,14 +116,14 @@ export const checkExpiringReservations = async () => {
         (reservation.expiryTime.getTime() - now.getTime()) / (60 * 1000)
       );
 
-      // Check if we already sent a warning notification recently
+      
       const recentNotification = await prisma.notification.findFirst({
         where: {
           userId: reservation.userId,
-          type: 'RESERVATION_EXPIRED', // Using same type for warning
+          type: 'RESERVATION_EXPIRED', 
           title: 'Reservation Expiring Soon',
           createdAt: {
-            gt: new Date(now.getTime() - 5 * 60 * 1000), // Within last 5 minutes
+            gt: new Date(now.getTime() - 5 * 60 * 1000), 
           },
         },
       });
@@ -131,7 +131,7 @@ export const checkExpiringReservations = async () => {
       if (!recentNotification) {
         await notificationService.createNotification(
           reservation.userId,
-          'RESERVATION_EXPIRED', // Using same type since we don't have a specific warning type
+          'RESERVATION_EXPIRED', 
           'Reservation Expiring Soon',
           `Your reservation for bike ${reservation.bike.bikeCode} will expire in ${minutesLeft} minute(s). Please start your rental soon!`
         );
@@ -150,9 +150,9 @@ export const checkExpiringReservations = async () => {
   }
 };
 
-/**
- * Clean up old location history (runs daily)
- */
+
+
+
 export const cleanupOldLocationHistory = async (retentionDays: number = 90) => {
   try {
     const cutoffDate = new Date();
@@ -180,9 +180,9 @@ export const cleanupOldLocationHistory = async (retentionDays: number = 90) => {
   }
 };
 
-/**
- * Get scheduler status
- */
+
+
+
 export const getSchedulerStatus = () => {
   return {
     reservationExpiryCheck: reservationExpiryInterval !== null,
@@ -191,27 +191,27 @@ export const getSchedulerStatus = () => {
   };
 };
 
-/**
- * Start all scheduled jobs
- */
+
+
+
 export const startScheduler = () => {
   logger.info('Starting background job scheduler...');
 
-  // Check for expired reservations every minute
+  
   reservationExpiryInterval = setInterval(async () => {
     await checkExpiredReservations();
-  }, 60 * 1000); // Every 1 minute
+  }, 60 * 1000); 
 
-  // Check for expiring reservations every minute
+  
   reservationWarningInterval = setInterval(async () => {
     await checkExpiringReservations();
-  }, 60 * 1000); // Every 1 minute
+  }, 60 * 1000); 
 
-  // Clean up old location history daily (at startup and every 24 hours)
-  cleanupOldLocationHistory(90); // Run immediately
+  
+  cleanupOldLocationHistory(90); 
   locationHistoryCleanupInterval = setInterval(async () => {
     await cleanupOldLocationHistory(90);
-  }, 24 * 60 * 60 * 1000); // Every 24 hours
+  }, 24 * 60 * 60 * 1000); 
 
   logger.info('Background job scheduler started');
   logger.info('- Reservation expiry check: every 1 minute');
@@ -219,9 +219,9 @@ export const startScheduler = () => {
   logger.info('- Location history cleanup: every 24 hours');
 };
 
-/**
- * Stop all scheduled jobs
- */
+
+
+
 export const stopScheduler = () => {
   logger.info('Stopping background job scheduler...');
 
@@ -243,9 +243,9 @@ export const stopScheduler = () => {
   logger.info('Background job scheduler stopped');
 };
 
-/**
- * Run a specific job manually (for testing/admin purposes)
- */
+
+
+
 export const runJobManually = async (
   jobName: 'expireReservations' | 'warnExpiringReservations' | 'cleanupLocationHistory'
 ) => {

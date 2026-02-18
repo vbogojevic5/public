@@ -88,8 +88,21 @@ model User {
   credits                 UserCredits?
   creditTransactions      CreditTransaction[]
   readAdminNotifications  AdminNotification[] @relation("AdminNotificationReadBy")
+  pushTokens              PushToken[]
 
   @@map("users")
+}
+
+model PushToken {
+  id        String   @id @default(uuid())
+  userId    String   @map("user_id")
+  token     String   // Expo push token (ExponentPushToken[xxx])
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, token])
+  @@map("push_tokens")
 }
 
 model Bike {
@@ -129,6 +142,8 @@ model Rental {
   returnPhotoUrl    String?      @map("return_photo_url")
   pausedAt          DateTime?    @map("paused_at")
   totalPausedSeconds Int         @default(0) @map("total_paused_seconds")
+  distanceMeters    Int?         @map("distance_meters")
+  deletedByUserAt   DateTime?    @map("deleted_by_user_at")
   createdAt         DateTime     @default(now()) @map("created_at")
   updatedAt         DateTime     @updatedAt @map("updated_at")
 

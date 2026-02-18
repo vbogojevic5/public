@@ -26,14 +26,14 @@ export const authenticate = async (
 
     const token = authHeader.substring(7);
 
-    // Skip token validation for auth endpoints (login, register, refresh-token)
-    // This allows these endpoints to work even if an invalid token is sent
+    
+    
     const isAuthEndpoint = req.path?.startsWith('/auth/login') || 
                           req.path?.startsWith('/auth/register') || 
                           req.path?.startsWith('/auth/refresh-token');
     
     if (isAuthEndpoint) {
-      // For auth endpoints, just skip authentication
+      
       return next();
     }
 
@@ -43,7 +43,7 @@ export const authenticate = async (
       role: string;
     };
 
-    // Verify user still exists and is active
+    
     const user = await prisma.user.findUnique({
       where: { id: decoded.userId },
       select: { id: true, email: true, role: true, isActive: true },
@@ -68,7 +68,7 @@ export const authenticate = async (
   }
 };
 
-// Optional authentication - sets req.user if token is valid, but doesn't require it
+
 export const optionalAuthenticate = async (
   req: AuthRequest,
   res: Response,
@@ -77,7 +77,7 @@ export const optionalAuthenticate = async (
   try {
     const authHeader = req.headers.authorization;
     
-    // If no auth header, continue without setting user (for public access)
+    
     if (!authHeader || !authHeader.startsWith('Bearer ')) {
       return next();
     }
@@ -91,7 +91,7 @@ export const optionalAuthenticate = async (
         role: string;
       };
 
-      // Verify user still exists and is active
+      
       const user = await prisma.user.findUnique({
         where: { id: decoded.userId },
         select: { id: true, email: true, role: true, isActive: true },
@@ -105,13 +105,13 @@ export const optionalAuthenticate = async (
         };
       }
     } catch (error) {
-      // Invalid token - just continue without setting user
-      // This allows public access while still checking role if token is valid
+      
+      
     }
 
     next();
   } catch (error) {
-    // Any error - continue without authentication
+    
     next();
   }
 };

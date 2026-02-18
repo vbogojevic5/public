@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import {
   View,
   Text,
@@ -10,9 +10,12 @@ import {
   ActivityIndicator,
   Switch,
   Platform,
+  Animated,
+  PanResponder,
+  Dimensions,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useNavigation } from '@react-navigation/native';
+import { useNavigation, useRoute } from '@react-navigation/native';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { useAuthStore } from '../store/authStore';
 import { spacing, typography, borderRadius, shadows, type ColorPalette } from '../theme';
@@ -59,8 +62,61 @@ interface UserNotification {
   createdAt: string;
 }
 
+const NOTIF_SWIPE_THRESHOLD = 80;
+const SCREEN_WIDTH = Dimensions.get('window').width;
+
+function SwipeableNotificationRow({
+  children,
+  onDelete,
+  colors,
+  styles,
+}: {
+  children: React.ReactNode;
+  onDelete: () => void;
+  colors: ColorPalette;
+  styles: any;
+}) {
+  const translateX = useRef(new Animated.Value(0)).current;
+
+  const panResponder = useRef(
+    PanResponder.create({
+      onMoveShouldSetPanResponder: (_, g) => Math.abs(g.dx) > 5,
+      onPanResponderMove: (_, g) => {
+        if (g.dx < 0) translateX.setValue(Math.max(g.dx, -NOTIF_SWIPE_THRESHOLD));
+      },
+      onPanResponderRelease: (_, g) => {
+        if (g.dx < -NOTIF_SWIPE_THRESHOLD / 2) {
+          Animated.spring(translateX, { toValue: -NOTIF_SWIPE_THRESHOLD, useNativeDriver: true, tension: 65, friction: 11 }).start();
+        } else {
+          Animated.spring(translateX, { toValue: 0, useNativeDriver: true, tension: 65, friction: 11 }).start();
+        }
+      },
+    })
+  ).current;
+
+  const handleDelete = () => {
+    Animated.timing(translateX, { toValue: -SCREEN_WIDTH, duration: 200, useNativeDriver: true }).start(() => onDelete());
+  };
+
+  return (
+    <View style={styles.swipeableNotifContainer}>
+      <TouchableOpacity
+        style={[styles.swipeableNotifDelete, { backgroundColor: colors.error }]}
+        onPress={handleDelete}
+        activeOpacity={1}
+      >
+        <Text style={styles.swipeableNotifDeleteText}>Delete</Text>
+      </TouchableOpacity>
+      <Animated.View style={[styles.swipeableNotifFront, { transform: [{ translateX }] }]} {...panResponder.panHandlers}>
+        {children}
+      </Animated.View>
+    </View>
+  );
+}
+
 export default function ProfileScreen() {
   const navigation = useNavigation();
+  const route = useRoute();
   const { user, logout, checkAuth } = useAuthStore();
   const [credits, setCredits] = useState<UserCredits | null>(null);
   const [loadingCredits, setLoadingCredits] = useState(true);
@@ -68,7 +124,7 @@ export default function ProfileScreen() {
   const { colors, isDark, setDark } = useTheme();
   const styles = useMemo(() => StyleSheet.create(createProfileStyles(colors)), [colors]);
 
-  // Modal states
+  
   const [editProfileModal, setEditProfileModal] = useState(false);
   const [settingsModal, setSettingsModal] = useState(false);
   const [changePasswordModal, setChangePasswordModal] = useState(false);
@@ -118,6 +174,15 @@ export default function ProfileScreen() {
   useEffect(() => {
     loadNotifications();
   }, []);
+
+  // Open notifications modal when navigated from push notification tap
+  useEffect(() => {
+    const openNotifications = (route.params as { openNotifications?: boolean })?.openNotifications;
+    if (openNotifications) {
+      setNotificationsModal(true);
+      navigation.setParams({ openNotifications: false } as never);
+    }
+  }, [route.params, navigation]);
 
   const loadCredits = async () => {
     try {
@@ -262,6 +327,15 @@ export default function ProfileScreen() {
     }
   };
 
+  const handleDeleteNotification = async (n: UserNotification) => {
+    try {
+      await api.delete(`/notifications/${n.id}`);
+      setNotifications((prev) => prev.filter((item) => item.id !== n.id));
+    } catch (error) {
+      console.error('Failed to delete notification:', error);
+    }
+  };
+
   const formatExpiry = (month: number | null, year: number | null) => {
     if (month == null || year == null) return '—';
     const y = year > 2000 ? String(year).slice(-2) : String(year);
@@ -400,12 +474,12 @@ export default function ProfileScreen() {
   ];
 
   return (
-    <SafeAreaView style={styles.container} edges={['bottom']}>
+    <SafeAreaView style={styles.container} edges={[]}>
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scrollContent}
       >
-        {/* Profile Header */}
+        {}
         <View style={styles.profileHeader}>
           <View style={styles.avatarContainer}>
             <View style={styles.avatar}>
@@ -420,7 +494,7 @@ export default function ProfileScreen() {
           <Text style={styles.userEmail}>{user.email}</Text>
         </View>
 
-        {/* Credits Card */}
+        {}
         <Card style={styles.creditsCard} variant="elevated">
           <View style={styles.creditsHeader}>
             <View style={styles.creditsInfo}>
@@ -446,7 +520,7 @@ export default function ProfileScreen() {
           </Text>
         </Card>
 
-        {/* Menu Items */}
+        {}
         <View style={styles.menuSection}>
           <Card variant="outlined" padding="none">
             {menuItems.map((item, index) => (
@@ -484,8 +558,6 @@ export default function ProfileScreen() {
         </View>
 
 
-        {/* App Version */}
-        <Text style={styles.version}>Version 1.0.0</Text>
       </ScrollView>
 
       {/* Edit Profile Modal */}
@@ -556,7 +628,7 @@ export default function ProfileScreen() {
         </SafeAreaView>
       </Modal>
 
-      {/* Settings Modal */}
+      {}
       <Modal
         visible={settingsModal}
         animationType="slide"
@@ -626,7 +698,7 @@ export default function ProfileScreen() {
         </SafeAreaView>
       </Modal>
 
-      {/* Change Password Modal */}
+      {}
       <Modal
         visible={changePasswordModal}
         animationType="slide"
@@ -673,7 +745,7 @@ export default function ProfileScreen() {
         </SafeAreaView>
       </Modal>
 
-      {/* Help Modal */}
+      {}
       <Modal
         visible={helpModal}
         animationType="slide"
@@ -738,7 +810,7 @@ export default function ProfileScreen() {
         </SafeAreaView>
       </Modal>
 
-      {/* Add Credits Modal */}
+      {}
       <Modal
         visible={addCreditsModal}
         animationType="slide"
@@ -753,9 +825,6 @@ export default function ProfileScreen() {
             </TouchableOpacity>
           </View>
           <View style={styles.modalContent}>
-            <Text style={styles.addCreditsInfo}>
-              Add funds to your account to pay for rides quickly and easily.
-            </Text>
             <Input
               label="Amount ($)"
               value={creditAmount}
@@ -784,7 +853,7 @@ export default function ProfileScreen() {
         </SafeAreaView>
       </Modal>
 
-      {/* Payment Methods Modal */}
+      {}
       <Modal
         visible={paymentMethodsModal}
         animationType="slide"
@@ -876,37 +945,43 @@ export default function ProfileScreen() {
               ) : (
                 <Card variant="outlined" padding="none">
                   {notifications.map((n, index) => (
-                    <TouchableOpacity
+                    <SwipeableNotificationRow
                       key={n.id}
-                      style={[
-                        styles.notificationItem,
-                        index !== notifications.length - 1 && styles.notificationItemBorder,
-                        !n.isRead && styles.notificationItemUnread,
-                      ]}
-                      onPress={() => handleNotificationPress(n)}
-                      activeOpacity={0.7}
+                      onDelete={() => handleDeleteNotification(n)}
+                      colors={colors}
+                      styles={styles}
                     >
-                      <View style={styles.notificationItemMain}>
-                        <Text style={styles.notificationTitle} numberOfLines={1}>
-                          {n.title}
-                        </Text>
-                        <Text style={styles.notificationTime}>
-                          {new Date(n.createdAt).toLocaleDateString(undefined, {
-                            day: 'numeric',
-                            month: 'short',
-                            year: 'numeric',
-                            hour: '2-digit',
-                            minute: '2-digit',
-                          })}
-                        </Text>
-                        <Text style={styles.notificationMessage} numberOfLines={2}>
-                          {n.type === 'ADMIN_REPLY'
-                            ? 'You have a new message from support.'
-                            : n.message}
-                        </Text>
-                      </View>
-                      {!n.isRead && <View style={styles.notificationUnreadDot} />}
-                    </TouchableOpacity>
+                      <TouchableOpacity
+                        style={[
+                          styles.notificationItem,
+                          index !== notifications.length - 1 && styles.notificationItemBorder,
+                          !n.isRead && styles.notificationItemUnread,
+                        ]}
+                        onPress={() => handleNotificationPress(n)}
+                        activeOpacity={0.7}
+                      >
+                        <View style={styles.notificationItemMain}>
+                          <Text style={styles.notificationTitle} numberOfLines={1}>
+                            {n.title}
+                          </Text>
+                          <Text style={styles.notificationTime}>
+                            {new Date(n.createdAt).toLocaleDateString(undefined, {
+                              day: 'numeric',
+                              month: 'short',
+                              year: 'numeric',
+                              hour: '2-digit',
+                              minute: '2-digit',
+                            })}
+                          </Text>
+                          <Text style={styles.notificationMessage} numberOfLines={2}>
+                            {n.type === 'ADMIN_REPLY'
+                              ? 'You have a new message from support.'
+                              : n.message}
+                          </Text>
+                        </View>
+                        {!n.isRead && <View style={styles.notificationUnreadDot} />}
+                      </TouchableOpacity>
+                    </SwipeableNotificationRow>
                   ))}
                 </Card>
               )}
@@ -915,7 +990,7 @@ export default function ProfileScreen() {
         </SafeAreaView>
       </Modal>
 
-      {/* Add card modal (opened from Payment Methods) */}
+      {}
       <Modal
         visible={showAddCardModal}
         animationType="slide"
@@ -1151,11 +1226,6 @@ function createProfileStyles(c: ColorPalette) {
     helpButton: {
       marginBottom: spacing.sm,
     },
-    version: {
-      textAlign: 'center' as const,
-      fontSize: typography.sizes.sm,
-      color: c.textLight,
-    },
     modalContainer: {
       flex: 1,
       backgroundColor: c.background,
@@ -1199,12 +1269,6 @@ function createProfileStyles(c: ColorPalette) {
       color: c.textDark,
     },
     datePlaceholder: { color: c.textLight },
-    addCreditsInfo: {
-      fontSize: typography.sizes.md,
-      color: c.textLight,
-      marginBottom: spacing.lg,
-      lineHeight: typography.sizes.md * typography.lineHeights.relaxed,
-    },
     quickAmounts: {
       flexDirection: 'row' as const,
       gap: spacing.sm,
@@ -1223,7 +1287,7 @@ function createProfileStyles(c: ColorPalette) {
       fontWeight: '600' as const,
       fontSize: typography.sizes.md,
     },
-    // Payment Methods modal
+    
     pmHint: {
       fontSize: typography.sizes.sm,
       color: c.textLight,
@@ -1281,7 +1345,29 @@ function createProfileStyles(c: ColorPalette) {
       justifyContent: 'center' as const,
       alignItems: 'center' as const,
     },
-    // Notifications modal
+    
+    swipeableNotifContainer: {
+      overflow: 'hidden' as const,
+      borderBottomWidth: 1,
+      borderBottomColor: c.border,
+    },
+    swipeableNotifDelete: {
+      position: 'absolute' as const,
+      right: 0,
+      top: 0,
+      bottom: 0,
+      width: NOTIF_SWIPE_THRESHOLD,
+      justifyContent: 'center' as const,
+      alignItems: 'center' as const,
+    },
+    swipeableNotifDeleteText: {
+      color: c.surface,
+      fontSize: typography.sizes.sm,
+      fontWeight: '600' as const,
+    },
+    swipeableNotifFront: {
+      backgroundColor: c.surface,
+    },
     notificationItem: {
       flexDirection: 'row' as const,
       alignItems: 'flex-start' as const,

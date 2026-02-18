@@ -12,9 +12,14 @@
     "prisma:push": "prisma db push",
     "prisma:studio": "prisma studio",
     "create-admin": "ts-node scripts/create-admin.ts",
+    "strip-comments": "ts-node scripts/strip-comments.ts",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
-  "keywords": ["bicycle", "rental", "api"],
+  "keywords": [
+    "bicycle",
+    "rental",
+    "api"
+  ],
   "author": "",
   "license": "ISC",
   "dependencies": {
@@ -45,6 +50,7 @@
     "@types/qrcode": "^1.5.5",
     "nodemon": "^3.0.2",
     "prisma": "^5.7.0",
+    "strip-comments": "^2.0.1",
     "ts-node": "^10.9.2",
     "typescript": "^5.3.3"
   }

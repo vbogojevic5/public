@@ -1,12 +1,12 @@
-/**
- * Validation utilities
- */
 
-/**
- * Validate email format
- * @param email - Email string to validate
- * @returns true if valid email format
- */
+
+
+
+
+
+
+
+
 export const isValidEmail = (email: string): boolean => {
   if (!email || typeof email !== 'string') {
     return false;
@@ -16,17 +16,17 @@ export const isValidEmail = (email: string): boolean => {
   return emailRegex.test(email.trim());
 };
 
-/**
- * Validate phone number (basic validation)
- * @param phone - Phone string to validate
- * @returns true if valid phone format
- */
+
+
+
+
+
 export const isValidPhone = (phone: string): boolean => {
   if (!phone || typeof phone !== 'string') {
     return false;
   }
   
-  // Remove spaces, dashes, and parentheses
+  
   const cleaned = phone.replace(/[\s\-\(\)]/g, '');
   
   // Check if it contains only digits and is between 7-15 characters
@@ -69,12 +69,12 @@ export const validatePassword = (password: string, minLength: number = 8): { isV
   };
 };
 
-/**
- * Validate required field
- * @param value - Value to validate
- * @param fieldName - Name of the field (for error message)
- * @returns Error message or null
- */
+
+
+
+
+
+
 export const validateRequired = (value: any, fieldName: string): string | null => {
   if (value === null || value === undefined || value === '') {
     return `${fieldName} is required`;

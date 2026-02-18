@@ -110,7 +110,7 @@ export default function ReportProblemScreen() {
       const match = /\.(\w+)$/.exec(filename);
       const type = match ? `image/${match[1]}` : 'image/jpeg';
 
-      // React Native FormData format
+      
       formData.append('image', {
         uri: Platform.OS === 'android' ? uri : uri.replace('file://', ''),
         name: filename,
@@ -120,10 +120,10 @@ export default function ReportProblemScreen() {
       // For FormData, we need to let axios set Content-Type with boundary automatically
       const response = await api.post('/upload', formData, {
         headers: {
-          'Content-Type': undefined, // Remove default Content-Type to let axios set it
+          'Content-Type': undefined, 
         },
         transformRequest: (data) => {
-          // Return FormData as-is, axios will handle Content-Type
+          
           return data;
         },
       });
@@ -153,13 +153,13 @@ export default function ReportProblemScreen() {
     try {
       let photoUrl: string | undefined;
 
-      // Upload image if one was selected
+      
       if (photoUri) {
         const uploadedUrl = await uploadImage(photoUri);
         if (uploadedUrl) {
           photoUrl = uploadedUrl;
         } else {
-          // User can still submit without photo if upload fails
+          
           Alert.alert(
             'Upload Failed',
             'Image upload failed. Do you want to submit the report without a photo?',

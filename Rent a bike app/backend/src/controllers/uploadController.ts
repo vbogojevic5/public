@@ -28,5 +28,5 @@ export const uploadImage = async (
   }
 };
 
-// Middleware for single file upload
+
 export const uploadSingle = upload.single('image');

@@ -1,4 +1,4 @@
-/* Page-specific styles for Dashboard page */
+
 
 .dashboard-header {
   margin-bottom: 2rem;
@@ -180,44 +180,6 @@
   padding: 1.5rem;
 }
 
-.data-table {
-  width: 100%;
-  border-collapse: collapse;
-}
-
-.data-table thead {
-  background: #f9f9f9;
-}
-
-.data-table th {
-  padding: 0.75rem;
-  text-align: left;
-  font-weight: 600;
-  color: #666;
-  font-size: 0.85rem;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-}
-
-.data-table td {
-  padding: 0.75rem;
-  border-top: 1px solid #f0f0f0;
-  color: #333;
-}
-
-.data-table tbody tr:hover {
-  background: #f9f9f9;
-}
-
-.status-badge {
-  display: inline-block;
-  padding: 0.25rem 0.75rem;
-  border-radius: 12px;
-  font-size: 0.8rem;
-  font-weight: 600;
-  text-transform: uppercase;
-}
-
 .status-active {
   background: #e8f5e9;
   color: #2e7d32;
@@ -236,19 +198,6 @@
 .status-resolved {
   background: #e8f5e9;
   color: #2e7d32;
-}
-
-.description-cell {
-  max-width: 200px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.empty-state {
-  padding: 2rem;
-  text-align: center;
-  color: #999;
 }
 
 .quick-actions {

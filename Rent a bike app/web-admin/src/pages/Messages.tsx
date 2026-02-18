@@ -54,7 +54,7 @@ function Messages() {
       const response = await api.get('/messages/all');
       return response.data.data || [];
     },
-    refetchInterval: 30000, // Poll conversations every 30 seconds
+    refetchInterval: 30000, 
     refetchIntervalInBackground: false,
   });
 
@@ -66,8 +66,8 @@ function Messages() {
       return response.data.data || [];
     },
     enabled: !!selectedUserId,
-    refetchInterval: 10000, // Poll every 10 seconds instead of 5
-    refetchIntervalInBackground: false, // Don't poll when tab is in background
+    refetchInterval: 10000, 
+    refetchIntervalInBackground: false, 
   });
 
   const sendMutation = useMutation({
@@ -113,10 +113,12 @@ function Messages() {
           <h3>Conversations</h3>
           <div className="conversations-list">
             {conversations && conversations.length > 0 ? (
-              conversations.map((conv: UserConversation) => (
+              conversations.map((conv: UserConversation) => {
+                const hasUnread = conv.latestMessage && !conv.latestMessage.isFromAdmin;
+                return (
                 <div
                   key={conv.id}
-                  className={`conversation-item ${selectedUserId === conv.id ? 'active' : ''}`}
+                  className={`conversation-item ${selectedUserId === conv.id ? 'active' : ''} ${hasUnread ? 'conversation-unread' : ''}`}
                   onClick={() => setSelectedUserId(conv.id)}
                 >
                   <div className="conversation-header">
@@ -132,7 +134,8 @@ function Messages() {
                     </div>
                   )}
                 </div>
-              ))
+              );
+              })
             ) : (
               <div className="empty-conversations">No conversations</div>
             )}

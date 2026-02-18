@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { StatusBar } from 'expo-status-bar';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
@@ -7,6 +7,8 @@ import { View, ActivityIndicator, StyleSheet, Text, Platform } from 'react-nativ
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAuthStore } from './src/store/authStore';
+import { navigationRef, navigateToProfileWithNotifications } from './src/navigationRef';
+import * as pushNotifications from './src/services/pushNotifications';
 import { ThemeProvider, useTheme } from './src/context/ThemeContext';
 import LoginScreen from './src/screens/LoginScreen';
 import RegisterScreen from './src/screens/RegisterScreen';
@@ -106,6 +108,21 @@ function AppContent() {
     });
   }, [checkAuth]);
 
+  useEffect(() => {
+    if (!isAuthenticated) return;
+    pushNotifications.registerPushTokenWithBackend();
+  }, [isAuthenticated]);
+
+  const notificationResponseSubscription = useRef<ReturnType<typeof pushNotifications.addNotificationResponseListener> | null>(null);
+  useEffect(() => {
+    notificationResponseSubscription.current = pushNotifications.addNotificationResponseListener(() => {
+      navigateToProfileWithNotifications();
+    });
+    return () => {
+      notificationResponseSubscription.current?.remove();
+    };
+  }, []);
+
   if (isLoading) {
     return (
       <View style={[styles.loadingContainer, { backgroundColor: colors.background }]}>
@@ -119,7 +136,7 @@ function AppContent() {
   }
 
   return (
-    <NavigationContainer>
+    <NavigationContainer ref={navigationRef}>
       <StatusBar style={isDark ? 'light' : 'dark'} />
       <Stack.Navigator
         screenOptions={{

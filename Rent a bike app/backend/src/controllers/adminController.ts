@@ -6,7 +6,7 @@ import { RentalStatus, BikeStatus, BikeType } from '@prisma/client';
 import * as locationHistoryService from '../services/locationHistoryService';
 import * as schedulerService from '../services/schedulerService';
 
-// ==================== STATISTICS ====================
+
 
 export const getStatistics = async (
   req: AuthRequest,
@@ -18,7 +18,7 @@ export const getStatistics = async (
       throw new AppError('Admin access required', 403);
     }
 
-    // Get various statistics
+    
     const [
       totalUsers,
       totalBikes,
@@ -65,9 +65,9 @@ export const getStatistics = async (
   }
 };
 
-/**
- * Get detailed statistics with date range filtering
- */
+
+
+
 export const getDetailedStatistics = async (
   req: AuthRequest,
   res: Response,
@@ -80,16 +80,16 @@ export const getDetailedStatistics = async (
 
     const { startDate, endDate, groupBy } = req.query;
 
-    // Parse dates
+    
     const start = startDate ? new Date(startDate as string) : new Date(new Date().setDate(new Date().getDate() - 30));
     const end = endDate ? new Date(endDate as string) : new Date();
 
-    // Validate dates
+    
     if (isNaN(start.getTime()) || isNaN(end.getTime())) {
       throw new AppError('Invalid date format', 400);
     }
 
-    // Basic stats for date range
+    
     const [
       rentalsInRange,
       completedRentalsInRange,
@@ -132,7 +132,7 @@ export const getDetailedStatistics = async (
       }),
     ]);
 
-    // Bike statistics
+    
     const bikeStats = await prisma.bike.groupBy({
       by: ['status'],
       _count: { id: true },
@@ -143,7 +143,7 @@ export const getDetailedStatistics = async (
       _count: { id: true },
     });
 
-    // Get rentals grouped by day for chart data
+    
     const rentalsPerDay = await prisma.$queryRaw`
       SELECT 
         DATE(start_time) as date,
@@ -500,6 +500,31 @@ export const getRentalById = async (
   }
 };
 
+/**
+ * Get location history for a rental (admin - for route display)
+ */
+export const getRentalLocationHistory = async (
+  req: AuthRequest,
+  res: Response,
+  next: NextFunction
+) => {
+  try {
+    if (!req.user || req.user.role !== 'ADMIN') {
+      throw new AppError('Admin access required', 403);
+    }
+
+    const { rentalId } = req.params;
+    const result = await locationHistoryService.getRentalLocationHistory(rentalId);
+
+    res.json({
+      success: true,
+      data: result,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
 // ==================== LOCATION HISTORY ====================
 
 /**
@@ -670,9 +695,9 @@ export const exportRentalsCSV = async (
   }
 };
 
-/**
- * Export rentals as JSON
- */
+
+
+
 export const exportRentalsJSON = async (
   req: AuthRequest,
   res: Response,
@@ -737,9 +762,9 @@ export const exportRentalsJSON = async (
   }
 };
 
-/**
- * Export users as CSV
- */
+
+
+
 export const exportUsersCSV = async (
   req: AuthRequest,
   res: Response,
@@ -800,9 +825,46 @@ export const exportUsersCSV = async (
   }
 };
 
-/**
- * Export bikes as CSV
- */
+
+
+
+export const exportUsersJSON = async (
+  req: AuthRequest,
+  res: Response,
+  next: NextFunction
+) => {
+  try {
+    if (!req.user || req.user.role !== 'ADMIN') {
+      throw new AppError('Admin access required', 403);
+    }
+
+    const users = await prisma.user.findMany({
+      orderBy: { createdAt: 'desc' },
+      include: {
+        _count: {
+          select: { rentals: true },
+        },
+        credits: {
+          select: { balance: true },
+        },
+      },
+    });
+
+    res.setHeader('Content-Type', 'application/json');
+    res.setHeader('Content-Disposition', `attachment; filename=users-export-${Date.now()}.json`);
+    res.json({
+      exportedAt: new Date().toISOString(),
+      count: users.length,
+      data: users,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+
+
+
 export const exportBikesCSV = async (
   req: AuthRequest,
   res: Response,
@@ -858,11 +920,11 @@ export const exportBikesCSV = async (
   }
 };
 
-// ==================== SCHEDULER ====================
 
-/**
- * Get scheduler status
- */
+
+
+
+
 export const getSchedulerStatus = async (
   req: AuthRequest,
   res: Response,
@@ -884,9 +946,9 @@ export const getSchedulerStatus = async (
   }
 };
 
-/**
- * Run a scheduler job manually
- */
+
+
+
 export const runSchedulerJob = async (
   req: AuthRequest,
   res: Response,

@@ -1,35 +1,35 @@
-// Rent a Bike - Theme Constants (Matching Mobile App)
-// Inspired by Lime's clean, minimalistic design
+
+
 
 export const colors = {
-  // Primary palette
-  primary: '#94AEE3',      // Medium blue - main actions
-  primaryLight: '#B5C7EB', // Light blue - backgrounds, cards
-  primaryDark: '#7A9AD8',  // Darker blue - pressed states
   
-  // Neutrals
-  text: '#60697C',         // Dark gray/blue - primary text
-  textLight: '#8B95A8',    // Lighter text
-  textDark: '#3D4555',    // Darker text for headings
+  primary: '#94AEE3',      
+  primaryLight: '#B5C7EB', 
+  primaryDark: '#7A9AD8',  
   
-  // Backgrounds
-  background: '#F8FAFC',   // Very light gray-blue
-  surface: '#FFFFFF',      // White cards
-  surfaceAlt: '#EEF2F7',   // Alternative surface
   
-  // Status colors
+  text: '#60697C',         
+  textLight: '#8B95A8',    
+  textDark: '#3D4555',    
+  
+  
+  background: '#F8FAFC',   
+  surface: '#FFFFFF',      
+  surfaceAlt: '#EEF2F7',   
+  
+  
   success: '#4CAF50',
   warning: '#FF9800',
   error: '#EF5350',
   
-  // Borders
+  
   border: '#E2E8F0',
   borderFocus: '#94AEE3',
   
-  // Overlays
+  
   overlay: 'rgba(96, 105, 124, 0.5)',
   
-  // Bike type colors
+  
   bikeCity: '#94AEE3',
   bikeElectric: '#4CAF50',
   bikeMountain: '#FF9800',

@@ -2,7 +2,7 @@ import { Request, Response, NextFunction } from 'express';
 import * as paymentService from '../services/paymentService';
 import { AppError } from '../utils/errors';
 import { AuthRequest } from '../middleware/auth';
-// @ts-ignore - decimal.js types not available
+
 import Decimal from 'decimal.js';
 
 export const addPaymentMethod = async (

@@ -1,4 +1,4 @@
-/* Page-specific styles for Rentals page */
+
 
 .export-buttons {
   display: flex;
@@ -63,32 +63,28 @@
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
 }
 
-/* Reuse common styles */
-.bike-code {
+.route-section {
+  margin-top: 1.5rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid #f0f0f0;
+}
+
+.route-section h3 {
+  margin: 0 0 0.75rem 0;
+  font-size: 1rem;
+  color: #333;
   font-weight: 600;
-  color: #667eea;
 }
 
-.status-badge {
-  display: inline-block;
-  padding: 0.25rem 0.75rem;
-  border-radius: 12px;
-  font-size: 0.8rem;
-  font-weight: 600;
-  text-transform: uppercase;
+.rental-route-map {
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid #e0e0e0;
 }
 
-.status-badge.status-active {
-  background: #e3f2fd;
-  color: #1976d2;
+.route-no-data {
+  margin: 0;
+  color: #666;
+  font-size: 0.9rem;
 }
 
-.status-badge.status-completed {
-  background: #e8f5e9;
-  color: #2e7d32;
-}
-
-.status-badge.status-cancelled {
-  background: #ffebee;
-  color: #c62828;
-}

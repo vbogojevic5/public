@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { User } from '../services/authService';
 import * as authService from '../services/authService';
+import * as pushNotifications from '../services/pushNotifications';
 
 console.log('[AuthStore] Module loaded');
 
@@ -42,7 +43,7 @@ export const useAuthStore = create<AuthState>((set) => ({
     console.log('[AuthStore] register called');
     try {
       await authService.register(data);
-      // After registration, log in
+      
       await authService.login(data.email, data.password);
       const user = await authService.getCurrentUser();
       set({ user, isAuthenticated: true, isLoading: false });
@@ -55,6 +56,7 @@ export const useAuthStore = create<AuthState>((set) => ({
 
   logout: async () => {
     console.log('[AuthStore] logout called');
+    await pushNotifications.unregisterPushTokenFromBackend();
     await authService.logout();
     set({ user: null, isAuthenticated: false });
   },

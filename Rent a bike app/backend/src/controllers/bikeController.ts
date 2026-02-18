@@ -16,17 +16,17 @@ export const getAllBikes = async (
     const filters: any = {};
     if (type) filters.type = type as BikeType;
     
-    // Regular users can only see AVAILABLE bikes
-    // Admins can see all bikes (unless they specify a status filter)
+    
+    
     const user = (req as any).user;
     if (user && user.role === 'ADMIN') {
-      // Admin can see all bikes or filter by status
+      
       if (status) {
         filters.status = status as BikeStatus;
       }
-      // If no status filter, don't filter by status (show all)
+      
     } else {
-      // Regular users or unauthenticated requests only see available bikes
+      
       filters.status = BikeStatus.AVAILABLE;
     }
     
@@ -34,7 +34,7 @@ export const getAllBikes = async (
     if (longitude) filters.longitude = parseFloat(longitude as string);
     if (radius) filters.radius = parseFloat(radius as string);
 
-    // Pass userId to filter out bikes reserved by other users
+    
     if (user) {
       filters.userId = user.id;
     }
@@ -141,7 +141,7 @@ export const getBikeQRCode = async (
       });
     }
 
-    // Extract filename from URL (e.g., /qrcodes/qr-BIKE001-xxx.png)
+    
     const fileName = bike.qrCodeUrl.split('/').pop();
     const filePath = path.join(__dirname, '../../qrcodes', fileName || '');
 
@@ -155,7 +155,7 @@ export const getBikeQRCode = async (
       });
     }
 
-    // Serve the file
+    
     res.sendFile(filePath);
   } catch (error) {
     next(error);
@@ -199,7 +199,7 @@ export const getNearbyBikes = async (
       throw new AppError('Invalid latitude or longitude', 400);
     }
 
-    // Get userId if user is authenticated
+    
     const user = (req as any).user;
     const userId = user?.id;
 

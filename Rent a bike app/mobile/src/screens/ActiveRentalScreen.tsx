@@ -4,13 +4,17 @@ import {
   Text,
   StyleSheet,
   TouchableOpacity,
+  Pressable,
   Alert,
   ActivityIndicator,
   Modal,
+  Image,
+  Platform,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 import * as Location from 'expo-location';
+import * as ImagePicker from 'expo-image-picker';
 import { useRentalStore } from '../store/rentalStore';
 import { useCreditsStore } from '../store/creditsStore';
 import { useTheme } from '../context/ThemeContext';
@@ -26,17 +30,23 @@ import {
 } from '../components/Icons';
 import { formatPrice } from '../utils/price';
 import { MIN_CREDITS_TO_START_RENTAL } from '../utils/constants';
+import api from '../services/api';
 
 export default function ActiveRentalScreen() {
   const navigation = useNavigation();
   const { colors } = useTheme();
   const styles = useMemo(() => StyleSheet.create(createActiveRentalStyles(colors)), [colors]);
-  const { activeRental, checkActiveRental, endRental } = useRentalStore();
+  const { activeRental, checkActiveRental, endRental, pauseRental, resumeRental } = useRentalStore();
   const { fetchBalance } = useCreditsStore();
   const [displayElapsedSeconds, setDisplayElapsedSeconds] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
+  const [pauseRemainingSeconds, setPauseRemainingSeconds] = useState(0);
+  const [pauseLoading, setPauseLoading] = useState(false);
   const [loading, setLoading] = useState(false);
   const [showEndConfirm, setShowEndConfirm] = useState(false);
+  const [returnPhotoUri, setReturnPhotoUri] = useState<string | null>(null);
+  const [returnPhotoUrl, setReturnPhotoUrl] = useState<string | null>(null);
+  const [uploadingPhoto, setUploadingPhoto] = useState(false);
   const elapsedSyncRef = useRef<{ serverElapsed: number; clientTime: number } | null>(null);
 
   useEffect(() => {
@@ -47,42 +57,48 @@ export default function ActiveRentalScreen() {
 
     setIsPaused(!!activeRental.pausedAt);
 
-    // Fetch fresh data so we get server-authoritative elapsedSeconds (avoids clock skew)
+    
     checkActiveRental();
   }, [activeRental?.id]);
 
+  
   useEffect(() => {
     if (!activeRental) return;
-
     const serverElapsed = activeRental.elapsedSeconds;
-    if (typeof serverElapsed === 'number') {
-      elapsedSyncRef.current = { serverElapsed, clientTime: Date.now() };
+    if (typeof serverElapsed !== 'number') return;
+    const now = Date.now();
+    const sync = elapsedSyncRef.current;
+    const currentComputed = sync
+      ? sync.serverElapsed + Math.floor((now - sync.clientTime) / 1000)
+      : null;
+    const drift = currentComputed != null ? Math.abs(serverElapsed - currentComputed) : 999;
+    if (!sync || drift > 3) {
+      elapsedSyncRef.current = { serverElapsed, clientTime: now };
       setDisplayElapsedSeconds(Math.max(0, serverElapsed));
     }
   }, [activeRental?.elapsedSeconds]);
 
+  
   useEffect(() => {
     if (!activeRental) return;
-
     const interval = setInterval(() => {
+      if (activeRental.pausedAt) return;
       const sync = elapsedSyncRef.current;
-      if (sync && !activeRental.pausedAt) {
+      if (sync) {
         const elapsed = sync.serverElapsed + Math.floor((Date.now() - sync.clientTime) / 1000);
-        setDisplayElapsedSeconds(Math.max(0, elapsed));
+        setDisplayElapsedSeconds((prev) => (elapsed >= 0 ? elapsed : prev));
       }
     }, 1000);
-
-    const refreshInterval = setInterval(() => {
-      checkActiveRental();
-    }, 30000);
-
-    return () => {
-      clearInterval(interval);
-      clearInterval(refreshInterval);
-    };
+    return () => clearInterval(interval);
   }, [activeRental?.id, activeRental?.pausedAt]);
 
-  // Poll credits during active rental; if balance <= 0, end rental and notify user
+  useEffect(() => {
+    if (!activeRental) return;
+    const refreshInterval = setInterval(() => checkActiveRental(), 30000);
+    return () => clearInterval(refreshInterval);
+  }, [activeRental?.id]);
+
+  
   useEffect(() => {
     if (!activeRental) return;
 
@@ -92,29 +108,13 @@ export default function ActiveRentalScreen() {
       if (balance <= 0 && intervalId) {
         clearInterval(intervalId);
         intervalId = null;
-        try {
-          const { status } = await Location.requestForegroundPermissionsAsync();
-          if (status !== 'granted') return;
-          const location = await Location.getCurrentPositionAsync({});
-          await endRental(
-            activeRental.id,
-            location.coords.latitude,
-            location.coords.longitude
-          );
-          Alert.alert(
-            'Out of Credits',
-            "You've run out of credits. Your rental has been ended. Add more credits to continue riding.",
-            [{ text: 'OK', onPress: () => (navigation as any).navigate('Main') }]
-          );
-        } catch (err: any) {
-          Alert.alert(
-            'Out of Credits',
-            "You've run out of credits. Please return the bike and end your rental, or add more credits to continue.",
-            [{ text: 'OK' }]
-          );
-        }
+        Alert.alert(
+          'Out of Credits',
+          "You've run out of credits. Please return the bike, take a photo, and end your rental—or add more credits to continue.",
+          [{ text: 'OK' }]
+        );
       }
-    }, 60000); // every 60 seconds
+    }, 60000); 
 
     return () => {
       if (intervalId) clearInterval(intervalId);
@@ -153,50 +153,145 @@ export default function ActiveRentalScreen() {
     }
   };
 
-  const handlePauseResume = () => {
+  const PAUSE_MAX_ELAPSED_SECONDS = 30 * 60;
+  const PAUSE_DURATION_SECONDS = 3 * 60;
+
+  const rentalIdRef = useRef(activeRental?.id);
+  rentalIdRef.current = activeRental?.id;
+
+  
+  useEffect(() => {
+    if (!isPaused || pauseRemainingSeconds <= 0) return;
+    const t = setInterval(() => {
+      setPauseRemainingSeconds((prev) => {
+        if (prev <= 1) {
+          const id = rentalIdRef.current;
+          if (id) {
+            resumeRental(id)
+              .then(() => checkActiveRental())
+              .catch((e: any) =>
+                Alert.alert('Error', e.response?.data?.message || 'Failed to resume ride')
+              );
+          }
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+    return () => clearInterval(t);
+  }, [isPaused, activeRental?.id]);
+
+  const handlePauseResume = async () => {
+    if (!activeRental) return;
+    if (pauseLoading) return;
+
     if (isPaused) {
-      // Resume
-      Alert.alert(
-        'Resume Ride',
-        'Are you ready to continue your ride?',
-        [
-          { text: 'Cancel', style: 'cancel' },
-          {
-            text: 'Resume',
-            onPress: () => {
-              // TODO: Call API to resume
-              setIsPaused(false);
-              Alert.alert('Resumed', 'Your ride has been resumed');
-            },
-          },
-        ]
-      );
+      setPauseLoading(true);
+      try {
+        await resumeRental(activeRental.id);
+        await checkActiveRental();
+        setPauseRemainingSeconds(0);
+      } catch (e: any) {
+        Alert.alert('Error', e.response?.data?.message || 'Failed to resume ride');
+      } finally {
+        setPauseLoading(false);
+      }
     } else {
-      // Pause
-      Alert.alert(
-        'Pause Ride',
-        'You can only pause your ride in designated parking zones. Are you in a parking zone?',
-        [
-          { text: 'Cancel', style: 'cancel' },
-          {
-            text: 'Pause',
-            onPress: () => {
-              // TODO: Call API to pause (needs location validation)
-              setIsPaused(true);
-              Alert.alert('Paused', 'Your ride has been paused. The timer is stopped.');
-            },
-          },
-        ]
-      );
+      if (displayElapsedSeconds >= PAUSE_MAX_ELAPSED_SECONDS) {
+        Alert.alert(
+          'Pause Not Available',
+          'You can only pause your ride within the first 30 minutes.'
+        );
+        return;
+      }
+      const { status } = await Location.requestForegroundPermissionsAsync();
+      if (status !== 'granted') {
+        Alert.alert('Permission Required', 'Location is required to pause (must be in a parking zone).');
+        return;
+      }
+      setPauseLoading(true);
+      try {
+        const loc = await Location.getCurrentPositionAsync({});
+        await pauseRental(
+          activeRental.id,
+          loc.coords.latitude,
+          loc.coords.longitude
+        );
+        await checkActiveRental();
+        setPauseRemainingSeconds(PAUSE_DURATION_SECONDS);
+      } catch (e: any) {
+        Alert.alert('Error', e.response?.data?.message || 'Failed to pause ride');
+      } finally {
+        setPauseLoading(false);
+      }
     }
   };
 
   const handleEndRental = () => {
+    setReturnPhotoUrl(null);
+    setReturnPhotoUri(null);
     setShowEndConfirm(true);
   };
 
+  const closeEndModal = () => {
+    if (!loading && !uploadingPhoto) {
+      setShowEndConfirm(false);
+      setReturnPhotoUrl(null);
+      setReturnPhotoUri(null);
+    }
+  };
+
+  const uploadReturnPhoto = async (uri: string): Promise<string | null> => {
+    setUploadingPhoto(true);
+    try {
+      const formData = new FormData();
+      const filename = uri.split('/').pop() || 'photo.jpg';
+      const match = /\.(\w+)$/.exec(filename);
+      const type = match ? `image/${match[1]}` : 'image/jpeg';
+      formData.append('image', {
+        uri: Platform.OS === 'android' ? uri : uri.replace('file://', ''),
+        name: filename,
+        type: type,
+      } as any);
+      const response = await api.post('/upload', formData, {
+        headers: { 'Content-Type': undefined },
+        transformRequest: (data: any) => data,
+      });
+      return response.data.data?.url ?? null;
+    } catch (e: any) {
+      Alert.alert('Upload failed', e.response?.data?.message || 'Failed to upload photo. Please try again.');
+      return null;
+    } finally {
+      setUploadingPhoto(false);
+    }
+  };
+
+  const handleTakePhoto = async () => {
+    const { status } = await ImagePicker.requestCameraPermissionsAsync();
+    if (status !== 'granted') {
+      Alert.alert('Permission Required', 'Camera permission is required to take a photo of the parked bike.');
+      return;
+    }
+    try {
+      const result = await ImagePicker.launchCameraAsync({
+        mediaTypes: ImagePicker.MediaTypeOptions.Images,
+        allowsEditing: true,
+        aspect: [4, 3],
+        quality: 0.8,
+      });
+      if (!result.canceled && result.assets?.[0]?.uri) {
+        const uri = result.assets[0].uri;
+        setReturnPhotoUri(uri);
+        const url = await uploadReturnPhoto(uri);
+        if (url) setReturnPhotoUrl(url);
+      }
+    } catch (e) {
+      Alert.alert('Error', 'Failed to take photo. Please try again.');
+    }
+  };
+
   const confirmEndRental = async () => {
-    if (!activeRental) return;
+    if (!activeRental || !returnPhotoUrl) return;
     setLoading(true);
     try {
       const { status } = await Location.requestForegroundPermissionsAsync();
@@ -209,9 +304,12 @@ export default function ActiveRentalScreen() {
       await endRental(
         activeRental.id,
         location.coords.latitude,
-        location.coords.longitude
+        location.coords.longitude,
+        returnPhotoUrl
       );
       setShowEndConfirm(false);
+      setReturnPhotoUrl(null);
+      setReturnPhotoUri(null);
       Alert.alert(
         'Ride Ended',
         `Your ride has ended. Final charge: ${formatPrice(calculatePrice())} (paid from your credits).`,
@@ -244,7 +342,7 @@ export default function ActiveRentalScreen() {
 
   return (
     <SafeAreaView style={styles.container}>
-      {/* Header */}
+      {}
       <View style={styles.header}>
         <TouchableOpacity style={styles.closeButton} onPress={handleClose}>
           <XIcon size={24} color={colors.text} />
@@ -253,9 +351,9 @@ export default function ActiveRentalScreen() {
         <View style={styles.placeholder} />
       </View>
 
-      {/* Content */}
+      {}
       <View style={styles.content}>
-        {/* Bike Info Card */}
+        {}
         <Card style={styles.bikeCard} variant="elevated">
           <View style={styles.bikeInfo}>
             <View style={[styles.bikeIconContainer, { backgroundColor: bikeColor + '20' }]}>
@@ -275,7 +373,7 @@ export default function ActiveRentalScreen() {
           </View>
         </Card>
 
-        {/* Timer Display */}
+        {}
         <View style={styles.timerContainer}>
           <View style={styles.timerDisplay}>
             <View style={styles.timeUnit}>
@@ -294,81 +392,149 @@ export default function ActiveRentalScreen() {
             </View>
           </View>
           {isPaused && (
-            <Text style={styles.pausedMessage}>Timer paused</Text>
+            <View style={styles.pausedSection}>
+              <Text style={styles.pausedMessage}>Timer paused</Text>
+              {pauseRemainingSeconds > 0 && (
+                <Text style={styles.pauseCountdown}>
+                  Resuming in {Math.floor(pauseRemainingSeconds / 60)}:
+                  {String(pauseRemainingSeconds % 60).padStart(2, '0')}
+                </Text>
+              )}
+            </View>
           )}
         </View>
 
-        {/* Price Display */}
+        {}
         <Card style={styles.priceCard}>
           <Text style={styles.priceLabel}>Current Fare</Text>
           <View style={styles.priceRow}>
             <Text style={styles.priceCurrency}>$</Text>
             <Text style={styles.priceValue}>{calculatePrice()}</Text>
           </View>
-          <Text style={styles.priceRate}>
-            ${parseFloat(activeRental.bike.pricePerHour).toFixed(2)} per hour
-          </Text>
         </Card>
 
-        {/* Info Card */}
+        {}
         <Card style={styles.infoCard} variant="outlined">
           <View style={styles.infoRow}>
-            <MapPinIcon size={18} color={colors.textLight} />
             <Text style={styles.infoText}>
-              End your ride when you're done. The final amount will be charged from your credits.
+              Before ending your ride, please park the bike in a designated parking zone and take a photo of the bike where you parked it.
             </Text>
           </View>
         </Card>
       </View>
 
-      {/* End rental confirmation modal */}
+      {}
       <Modal
         visible={showEndConfirm}
         transparent
         animationType="fade"
-        onRequestClose={() => !loading && setShowEndConfirm(false)}
+        onRequestClose={closeEndModal}
       >
         <View style={styles.modalOverlay}>
-          <View style={styles.modalContent}>
-            <Text style={styles.modalTitle}>End Ride?</Text>
-            <Text style={styles.modalPrice}>{formatPrice(calculatePrice())}</Text>
-            <Text style={styles.modalSubtext}>
-              This amount will be charged from your app credits.
-            </Text>
-            <View style={styles.modalButtons}>
+          <Pressable style={StyleSheet.absoluteFill} onPress={closeEndModal} />
+          <View style={styles.modalContent} pointerEvents="box-none">
+            <View style={styles.modalTitleRow}>
+              <Text style={styles.modalTitle}>
+                {!returnPhotoUrl ? 'End Ride' : 'End Ride?'}
+              </Text>
               <TouchableOpacity
-                style={styles.modalCancelButton}
-                onPress={() => setShowEndConfirm(false)}
-                disabled={loading}
+                onPress={closeEndModal}
+                disabled={loading || uploadingPhoto}
+                style={styles.modalCloseButton}
+                hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
               >
-                <Text style={styles.modalCancelText}>Cancel</Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={styles.modalConfirmButton}
-                onPress={confirmEndRental}
-                disabled={loading}
-              >
-                {loading ? (
-                  <ActivityIndicator size="small" color={colors.surface} />
-                ) : (
-                  <Text style={styles.modalConfirmText}>End Ride</Text>
-                )}
+                <XIcon size={22} color={colors.textLight} />
               </TouchableOpacity>
             </View>
+            {!returnPhotoUrl ? (
+              <>
+                <Text style={styles.modalSubtext}>
+                  Take a photo of the bike where you parked it. You must upload a photo before ending the rental.
+                </Text>
+                {returnPhotoUri && uploadingPhoto && (
+                  <View style={styles.photoPreviewContainer}>
+                    <ActivityIndicator size="large" color={colors.primary} />
+                    <Text style={styles.uploadingText}>Uploading photo...</Text>
+                  </View>
+                )}
+                {returnPhotoUri && !uploadingPhoto && !returnPhotoUrl && (
+                  <View style={styles.photoPreviewContainer}>
+                    <Image source={{ uri: returnPhotoUri }} style={styles.photoPreview} />
+                    <Text style={styles.uploadingText}>Upload failed or in progress. Tap Take Photo to retry.</Text>
+                  </View>
+                )}
+                <View style={styles.modalButtons}>
+                  <TouchableOpacity
+                    style={styles.modalCancelButton}
+                    onPress={closeEndModal}
+                    disabled={loading || uploadingPhoto}
+                  >
+                    <Text style={styles.modalCancelText}>Cancel</Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    style={styles.modalTakePhotoButton}
+                    onPress={handleTakePhoto}
+                    disabled={uploadingPhoto}
+                  >
+                    {uploadingPhoto ? (
+                      <ActivityIndicator size="small" color={colors.surface} />
+                    ) : (
+                      <Text style={styles.modalTakePhotoText}>Take Photo</Text>
+                    )}
+                  </TouchableOpacity>
+                </View>
+              </>
+            ) : (
+              <>
+                {returnPhotoUri && (
+                  <View style={styles.photoPreviewContainer}>
+                    <Image source={{ uri: returnPhotoUri }} style={styles.photoPreview} />
+                  </View>
+                )}
+                <Text style={styles.modalPrice}>{formatPrice(calculatePrice())}</Text>
+                <Text style={styles.modalSubtext}>
+                  This amount will be charged from your app credits.
+                </Text>
+                <View style={styles.modalButtons}>
+                  <TouchableOpacity
+                    style={styles.modalCancelButton}
+                    onPress={closeEndModal}
+                    disabled={loading}
+                  >
+                    <Text style={styles.modalCancelText}>Cancel</Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    style={styles.modalConfirmButton}
+                    onPress={confirmEndRental}
+                    disabled={loading}
+                  >
+                    {loading ? (
+                      <ActivityIndicator size="small" color={colors.surface} />
+                    ) : (
+                      <Text style={styles.modalConfirmText}>End Ride</Text>
+                    )}
+                  </TouchableOpacity>
+                </View>
+              </>
+            )}
           </View>
         </View>
       </Modal>
 
-      {/* Action Buttons */}
+      {}
       <View style={styles.actions}>
         <TouchableOpacity
           style={[
             styles.actionButton,
             isPaused ? styles.resumeButton : styles.pauseButton,
+            (pauseLoading || (!isPaused && displayElapsedSeconds >= PAUSE_MAX_ELAPSED_SECONDS)) && styles.actionButtonDisabled,
           ]}
           onPress={handlePauseResume}
+          disabled={pauseLoading || (!isPaused && displayElapsedSeconds >= PAUSE_MAX_ELAPSED_SECONDS)}
         >
-          {isPaused ? (
+          {pauseLoading ? (
+            <ActivityIndicator size="small" color={colors.primary} />
+          ) : isPaused ? (
             <PlayIcon size={24} color={colors.primary} />
           ) : (
             <PauseIcon size={24} color={colors.warning} />
@@ -377,7 +543,7 @@ export default function ActiveRentalScreen() {
             styles.actionButtonText,
             isPaused ? styles.resumeButtonText : styles.pauseButtonText,
           ]}>
-            {isPaused ? 'Resume' : 'Pause'}
+            {pauseLoading ? '...' : isPaused ? 'Resume' : displayElapsedSeconds >= PAUSE_MAX_ELAPSED_SECONDS ? 'Pause (30+ min)' : 'Pause'}
           </Text>
         </TouchableOpacity>
 
@@ -484,11 +650,19 @@ function createActiveRentalStyles(c: ColorPalette) {
       marginHorizontal: spacing.sm,
       marginBottom: spacing.lg,
     },
-    pausedMessage: {
+    pausedSection: {
       marginTop: spacing.sm,
+      alignItems: 'center' as const,
+    },
+    pausedMessage: {
       fontSize: typography.sizes.md,
       color: c.warning,
       fontWeight: '500' as const,
+    },
+    pauseCountdown: {
+      marginTop: spacing.xs,
+      fontSize: typography.sizes.sm,
+      color: c.textLight,
     },
     priceCard: {
       alignItems: 'center' as const,
@@ -501,13 +675,13 @@ function createActiveRentalStyles(c: ColorPalette) {
     },
     priceRow: {
       flexDirection: 'row' as const,
-      alignItems: 'flex-start' as const,
+      alignItems: 'center' as const,
+      justifyContent: 'center' as const,
     },
     priceCurrency: {
-      fontSize: typography.sizes.xl,
+      fontSize: 40,
       fontWeight: '600' as const,
       color: c.success,
-      marginTop: spacing.xs,
     },
     priceValue: {
       fontSize: 48,
@@ -533,6 +707,7 @@ function createActiveRentalStyles(c: ColorPalette) {
       fontSize: typography.sizes.sm,
       color: c.text,
       lineHeight: typography.sizes.sm * typography.lineHeights.relaxed,
+      textAlign: 'center' as const,
     },
     actions: {
       flexDirection: 'row' as const,
@@ -561,6 +736,7 @@ function createActiveRentalStyles(c: ColorPalette) {
       borderWidth: 1.5,
       borderColor: c.primary,
     },
+    actionButtonDisabled: { opacity: 0.6 },
     actionButtonText: {
       fontSize: typography.sizes.md,
       fontWeight: '600' as const,
@@ -597,12 +773,24 @@ function createActiveRentalStyles(c: ColorPalette) {
       width: '100%' as const,
       maxWidth: 320,
     },
+    modalTitleRow: {
+      flexDirection: 'row' as const,
+      alignItems: 'center' as const,
+      justifyContent: 'space-between' as const,
+      marginBottom: spacing.sm,
+    },
     modalTitle: {
+      flex: 1,
       fontSize: typography.sizes.xl,
       fontWeight: '600' as const,
       color: c.textDark,
       textAlign: 'center' as const,
-      marginBottom: spacing.sm,
+    },
+    modalCloseButton: {
+      padding: spacing.xs,
+      position: 'absolute' as const,
+      right: 0,
+      top: -spacing.xs,
     },
     modalPrice: {
       fontSize: 40,
@@ -642,6 +830,34 @@ function createActiveRentalStyles(c: ColorPalette) {
       justifyContent: 'center' as const,
     },
     modalConfirmText: {
+      fontSize: typography.sizes.md,
+      fontWeight: '600' as const,
+      color: c.surface,
+    },
+    photoPreviewContainer: {
+      alignItems: 'center' as const,
+      marginVertical: spacing.md,
+    },
+    photoPreview: {
+      width: 200,
+      height: 150,
+      borderRadius: borderRadius.sm,
+      backgroundColor: c.background,
+    },
+    uploadingText: {
+      marginTop: spacing.sm,
+      fontSize: typography.sizes.sm,
+      color: c.textLight,
+    },
+    modalTakePhotoButton: {
+      flex: 1,
+      paddingVertical: spacing.md,
+      borderRadius: borderRadius.sm,
+      backgroundColor: c.primary,
+      alignItems: 'center' as const,
+      justifyContent: 'center' as const,
+    },
+    modalTakePhotoText: {
       fontSize: typography.sizes.md,
       fontWeight: '600' as const,
       color: c.surface,

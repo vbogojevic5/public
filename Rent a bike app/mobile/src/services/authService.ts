@@ -73,14 +73,14 @@ export const logout = async () => {
 };
 
 export const getCurrentUser = async (): Promise<User | null> => {
-  console.log('[authService] getCurrentUser called');
+  const token = await storage.getItem('accessToken');
+  if (!token) {
+    return null;
+  }
   try {
-    console.log('[authService] making API call to /auth/me...');
     const response = await api.get<{ success: boolean; data: User }>('/auth/me');
-    console.log('[authService] /auth/me response received');
     return response.data.data;
   } catch (error: any) {
-    console.log('[authService] getCurrentUser error:', error?.message || 'unknown');
     return null;
   }
 };

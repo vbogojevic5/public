@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useMemo } from 'react';
+import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import {
   View,
   StyleSheet,
@@ -11,10 +11,11 @@ import {
   Dimensions,
   Platform,
   Animated,
+  TextInput,
 } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Location from 'expo-location';
-import { useNavigation } from '@react-navigation/native';
+import { useNavigation, useFocusEffect } from '@react-navigation/native';
 import api from '../services/api';
 import { useRentalStore } from '../store/rentalStore';
 import { spacing, typography, borderRadius, shadows, type ColorPalette } from '../theme';
@@ -31,9 +32,15 @@ import {
   CheckIcon,
 } from '../components/Icons';
 import { formatPrice } from '../utils/price';
-import { MapView, Marker, Circle } from '../utils/maps';
+import { MapView, Marker, Circle, Polyline } from '../utils/maps';
 import { useCreditsStore } from '../store/creditsStore';
 import { MIN_CREDITS_TO_START_RENTAL } from '../utils/constants';
+import {
+  fetchPlaceAutocomplete,
+  fetchPlaceDetails,
+  fetchDirections,
+  type PlaceSuggestion,
+} from '../services/googleMaps';
 
 interface Bike {
   id: string;
@@ -75,9 +82,9 @@ interface ActiveReservation {
 }
 
 const BIKE_TYPES = [
-  { value: 'CITY', label: 'City', icon: '🏙️' },
-  { value: 'ELECTRIC', label: 'Electric', icon: '⚡' },
-  { value: 'MOUNTAIN', label: 'Mountain', icon: '⛰️' },
+  { value: 'CITY', label: 'City' },
+  { value: 'ELECTRIC', label: 'Electric' },
+  { value: 'MOUNTAIN', label: 'Mountain' },
 ];
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
@@ -96,10 +103,10 @@ export default function MapScreen() {
     longitude: number;
   } | null>(null);
   const [selectedBike, setSelectedBike] = useState<Bike | null>(null);
-  const [selectedBikeTypes, setSelectedBikeTypes] = useState<string[]>(['CITY', 'ELECTRIC', 'MOUNTAIN']); // All selected by default
+  const [selectedBikeTypes, setSelectedBikeTypes] = useState<string[]>(['CITY', 'ELECTRIC', 'MOUNTAIN']); 
   const [showFilterModal, setShowFilterModal] = useState(false);
-  const filterModalSlideAnim = useRef(new Animated.Value(-300)).current; // Start off-screen at top
-  const bikeModalSlideAnim = useRef(new Animated.Value(600)).current; // Start off-screen at bottom
+  const filterModalSlideAnim = useRef(new Animated.Value(-300)).current; 
+  const bikeModalSlideAnim = useRef(new Animated.Value(600)).current; 
   const [isOnline, setIsOnline] = useState(true);
   const [liveLocation, setLiveLocation] = useState<{
     latitude: number;
@@ -112,13 +119,40 @@ export default function MapScreen() {
     longitudeDelta: number;
   } | null>(null);
   const [activeReservation, setActiveReservation] = useState<ActiveReservation | null>(null);
-  const [reservationTicker, setReservationTicker] = useState(0); // force re-render every second for countdown
-  const [rentalTicker, setRentalTicker] = useState(0); // force re-render every second for active rental card
-  
+  const [reservationTicker, setReservationTicker] = useState(0); 
+  const reservationLocalStartMs = useRef<number | null>(null); 
+  const [reservedBikeCoords, setReservedBikeCoords] = useState<{ latitude: number; longitude: number } | null>(null);
+  const [cancellingReservation, setCancellingReservation] = useState(false);
+  const [rentalTicker, setRentalTicker] = useState(0); 
+  const [routePoints, setRoutePoints] = useState<{ latitude: number; longitude: number }[]>([]);
+  const [currentRideDistanceMeters, setCurrentRideDistanceMeters] = useState(0);
+  const [destinationQuery, setDestinationQuery] = useState('');
+  const [destinationSuggestions, setDestinationSuggestions] = useState<PlaceSuggestion[]>([]);
+  const [selectedDestination, setSelectedDestination] = useState<{
+    lat: number;
+    lng: number;
+    description: string;
+  } | null>(null);
+  const [destinationRoutePoints, setDestinationRoutePoints] = useState<
+    { latitude: number; longitude: number }[]
+  >([]);
+  const [loadingDirections, setLoadingDirections] = useState(false);
+  const destinationAutocompleteRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
   const navigation = useNavigation();
   const { colors } = useTheme();
   const styles = useMemo(() => StyleSheet.create(createMapStyles(colors)), [colors]);
   const { activeRental, checkActiveRental } = useRentalStore();
+
+  
+  useFocusEffect(
+    useCallback(() => {
+      return () => {
+        setSelectedBike(null);
+        bikeModalSlideAnim.setValue(600);
+      };
+    }, [])
+  );
   const { fetchBalance } = useCreditsStore();
   const mapRef = useRef<any>(null);
   const insets = useSafeAreaInsets();
@@ -126,13 +160,55 @@ export default function MapScreen() {
   const regionChangeTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const rentalElapsedSyncRef = useRef<{ serverElapsed: number; clientTime: number } | null>(null);
 
+  
+  const calculateDistance = (
+    lat1: number,
+    lon1: number,
+    lat2: number,
+    lon2: number
+  ): number => {
+    const R = 6371000;
+    const dLat = ((lat2 - lat1) * Math.PI) / 180;
+    const dLon = ((lon2 - lon1) * Math.PI) / 180;
+    const a =
+      Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+      Math.cos((lat1 * Math.PI) / 180) *
+        Math.cos((lat2 * Math.PI) / 180) *
+        Math.sin(dLon / 2) *
+        Math.sin(dLon / 2);
+    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    return R * c;
+  };
+
+  const calculateRouteDistanceMeters = (
+    points: { latitude: number; longitude: number }[]
+  ): number => {
+    if (points.length < 2) return 0;
+    let total = 0;
+    for (let i = 1; i < points.length; i++) {
+      total += calculateDistance(
+        points[i - 1].latitude,
+        points[i - 1].longitude,
+        points[i].latitude,
+        points[i].longitude
+      );
+    }
+    return Math.round(total);
+  };
+
   const checkActiveReservation = async () => {
     try {
       const res = await api.get('/reservations/active');
       const data = res.data?.data ?? null;
       setActiveReservation(data);
+      if (!data) {
+        reservationLocalStartMs.current = null;
+        setReservedBikeCoords(null);
+      }
     } catch (e) {
       setActiveReservation(null);
+      reservationLocalStartMs.current = null;
+      setReservedBikeCoords(null);
     }
   };
 
@@ -142,10 +218,10 @@ export default function MapScreen() {
     checkActiveReservation();
     checkNetworkStatus();
     
-    // Check network status periodically
+    
     const networkCheckInterval = setInterval(() => {
       checkNetworkStatus();
-    }, 5000); // Check every 5 seconds
+    }, 5000); 
 
     return () => {
       clearInterval(networkCheckInterval);
@@ -160,10 +236,11 @@ export default function MapScreen() {
 
   useEffect(() => {
     if (userLocation) {
+      
       if (!activeReservation && !activeRental) {
         loadNearbyBikes();
+        loadParkingZones();
       }
-      loadParkingZones();
     }
   }, [userLocation, activeReservation, activeRental]);
 
@@ -174,19 +251,21 @@ export default function MapScreen() {
       const response = await api.get('/parking-zones');
       setParkingZones(response.data.data || []);
     } catch (error) {
-      // Silently fail - parking zones are not critical
+      
       console.error('Failed to load parking zones:', error);
     }
   };
 
   useEffect(() => {
     if (activeRental) {
-      // Start tracking live location during active rental
+      
       startLocationTracking();
-      // Don't navigate away - show bike icon on map instead
-      // navigation.navigate('ActiveRental' as never);
+      
+      checkActiveReservation();
+      
+      
     } else {
-      // Stop tracking when rental ends
+      
       stopLocationTracking();
     }
   }, [activeRental]);
@@ -196,12 +275,12 @@ export default function MapScreen() {
       const { status } = await Location.requestForegroundPermissionsAsync();
       if (status !== 'granted') return;
 
-      // Start watching position
+      
       locationSubscriptionRef.current = await Location.watchPositionAsync(
         {
           accuracy: Location.Accuracy.High,
-          timeInterval: 2000, // Update every 2 seconds
-          distanceInterval: 5, // Update every 5 meters
+          timeInterval: 2000, 
+          distanceInterval: 5, 
         },
         (location) => {
           const newLocation = {
@@ -211,15 +290,6 @@ export default function MapScreen() {
           setLiveLocation(newLocation);
           setUserLocation(newLocation);
           
-          // Center map on user location if map ref exists
-          if (mapRef.current && activeRental) {
-            mapRef.current.animateToRegion({
-              latitude: newLocation.latitude,
-              longitude: newLocation.longitude,
-              latitudeDelta: 0.01,
-              longitudeDelta: 0.01,
-            }, 500);
-          }
         }
       );
     } catch (error) {
@@ -233,11 +303,62 @@ export default function MapScreen() {
       locationSubscriptionRef.current = null;
     }
     setLiveLocation(null);
+    setRoutePoints([]);
+    setCurrentRideDistanceMeters(0);
   };
+
+  
+  const fetchRouteForActiveRental = useCallback(async () => {
+    if (!activeRental?.id) return;
+    try {
+      const res = await api.get(`/rentals/${activeRental.id}/location-history`);
+      const locations = res.data?.data?.locations ?? [];
+      const points = locations.map((l: { latitude: string | number; longitude: string | number }) => ({
+        latitude: Number(l.latitude),
+        longitude: Number(l.longitude),
+      }));
+      setRoutePoints(points);
+      setCurrentRideDistanceMeters(calculateRouteDistanceMeters(points));
+    } catch (e) {
+      
+    }
+  }, [activeRental?.id]);
+
+  useEffect(() => {
+    if (!activeRental?.id) return;
+    fetchRouteForActiveRental();
+    const interval = setInterval(fetchRouteForActiveRental, 15000);
+    return () => clearInterval(interval);
+  }, [activeRental?.id, fetchRouteForActiveRental]);
+  
+  
+  useEffect(() => {
+    if (!activeRental?.id || activeRental.pausedAt) return;
+
+    const sendLocation = async () => {
+      try {
+        const { status } = await Location.getForegroundPermissionsAsync();
+        if (status !== 'granted') return;
+        const loc = await Location.getCurrentPositionAsync({});
+        await api.post(`/rentals/${activeRental.id}/location`, {
+          latitude: loc.coords.latitude,
+          longitude: loc.coords.longitude,
+        });
+        
+        setTimeout(() => fetchRouteForActiveRental(), 1500);
+      } catch (e) {
+        
+      }
+    };
+
+    sendLocation(); 
+    const interval = setInterval(sendLocation, 5000);
+    return () => clearInterval(interval);
+  }, [activeRental?.id, activeRental?.pausedAt, fetchRouteForActiveRental]);
 
   const checkNetworkStatus = async () => {
     try {
-      // Simple network check - try to reach a reliable endpoint
+      
       const response = await fetch('https://www.google.com/favicon.ico', {
         method: 'HEAD',
         mode: 'no-cors',
@@ -245,22 +366,22 @@ export default function MapScreen() {
       });
       setIsOnline(true);
     } catch (error) {
-      // If fetch fails, we're likely offline
-      // Also check if we can reach our API
+      
+      
       try {
         await api.get('/health', { timeout: 3000 });
         setIsOnline(true);
       } catch (apiError: any) {
-        // Ignore 404 errors for health check - endpoint might not exist
+        
         if (apiError.response?.status === 404) {
-          setIsOnline(true); // Assume online if we got a response (even 404)
+          setIsOnline(true); 
           return;
         }
-        // Network error or timeout
+        
         if (apiError.message?.includes('Network') || apiError.code === 'ECONNABORTED') {
           setIsOnline(false);
         } else {
-          // Other errors might mean we're online but API is down
+          
           setIsOnline(true);
         }
       }
@@ -268,30 +389,35 @@ export default function MapScreen() {
   };
 
   useEffect(() => {
-    // Filter bikes by selected types
+    
     if (selectedBikeTypes.length > 0) {
       setFilteredBikes(bikes.filter((b) => selectedBikeTypes.includes(b.type)));
     } else {
-      // If no types selected, show all
-      setFilteredBikes(bikes);
+      setFilteredBikes([]);
     }
   }, [bikes, selectedBikeTypes]);
 
-  // When active reservation: tick every second for countdown and re-check when expired
+  
   useEffect(() => {
     if (!activeReservation) return;
-    const interval = setInterval(() => {
+    const interval = setInterval(async () => {
       setReservationTicker((t) => t + 1);
       const now = Date.now();
-      const expiry = new Date(activeReservation.expiryTime).getTime();
-      if (now >= expiry) {
+      const localStart = reservationLocalStartMs.current;
+      const remainingMs = localStart != null
+        ? Math.max(0, RESERVATION_MAX_MINUTES * 60 * 1000 - (now - localStart))
+        : Math.max(0, new Date(activeReservation.expiryTime).getTime() - now);
+      if (remainingMs <= 0) {
+        try {
+          await api.delete(`/reservations/${activeReservation.id}`);
+        } catch (_) {}
         checkActiveReservation();
       }
     }, 1000);
     return () => clearInterval(interval);
   }, [activeReservation?.id, activeReservation?.expiryTime]);
 
-  // When active rental: use server-authoritative elapsed when available (avoids clock skew)
+  
   useEffect(() => {
     if (!activeRental || typeof activeRental.elapsedSeconds !== 'number') return;
     rentalElapsedSyncRef.current = {
@@ -300,7 +426,7 @@ export default function MapScreen() {
     };
   }, [activeRental?.id, activeRental?.elapsedSeconds]);
 
-  // When active rental: tick every second to update elapsed time and price on the card
+  
   useEffect(() => {
     if (!activeRental) return;
     const interval = setInterval(() => {
@@ -309,19 +435,74 @@ export default function MapScreen() {
     return () => clearInterval(interval);
   }, [activeRental?.id]);
 
+  useEffect(() => {
+    if (!activeRental || destinationQuery.trim().length < 2) {
+      setDestinationSuggestions([]);
+      return;
+    }
+    if (destinationAutocompleteRef.current) clearTimeout(destinationAutocompleteRef.current);
+    destinationAutocompleteRef.current = setTimeout(async () => {
+      const lat = liveLocation?.latitude ?? userLocation?.latitude;
+      const lng = liveLocation?.longitude ?? userLocation?.longitude;
+      const list = await fetchPlaceAutocomplete(destinationQuery, lat ?? undefined, lng ?? undefined);
+      setDestinationSuggestions(list);
+    }, 300);
+    return () => {
+      if (destinationAutocompleteRef.current) clearTimeout(destinationAutocompleteRef.current);
+    };
+  }, [activeRental, destinationQuery, liveLocation?.latitude, liveLocation?.longitude, userLocation?.latitude, userLocation?.longitude]);
+
+  const handleSelectDestination = useCallback(
+    async (suggestion: PlaceSuggestion) => {
+      setDestinationSuggestions([]);
+      setDestinationQuery(suggestion.description);
+      const details = await fetchPlaceDetails(suggestion.placeId);
+      if (!details) return;
+      setSelectedDestination({
+        lat: details.lat,
+        lng: details.lng,
+        description: suggestion.description,
+      });
+      const origin = liveLocation ?? userLocation;
+      if (!origin) return;
+      setLoadingDirections(true);
+      try {
+        const points = await fetchDirections(
+          origin.latitude,
+          origin.longitude,
+          details.lat,
+          details.lng
+        );
+        setDestinationRoutePoints(points);
+      } finally {
+        setLoadingDirections(false);
+      }
+    },
+    [liveLocation, userLocation]
+  );
+
+  useEffect(() => {
+    if (!activeRental) {
+      setDestinationQuery('');
+      setDestinationSuggestions([]);
+      setSelectedDestination(null);
+      setDestinationRoutePoints([]);
+    }
+  }, [activeRental]);
+
   const toggleBikeType = (type: string) => {
     setSelectedBikeTypes((prev) => {
       if (prev.includes(type)) {
-        // Remove if already selected
+        
         return prev.filter((t) => t !== type);
       } else {
-        // Add if not selected
+        
         return [...prev, type];
       }
     });
   };
 
-  // Animate filter modal in
+  
   useEffect(() => {
     if (showFilterModal) {
       Animated.spring(filterModalSlideAnim, {
@@ -331,12 +512,12 @@ export default function MapScreen() {
         friction: 11,
       }).start();
     } else {
-      // Reset animation when modal closes
+      
       filterModalSlideAnim.setValue(-300);
     }
   }, [showFilterModal]);
 
-  // Animate bike modal in
+  
   useEffect(() => {
     if (selectedBike) {
       Animated.spring(bikeModalSlideAnim, {
@@ -346,7 +527,7 @@ export default function MapScreen() {
         friction: 11,
       }).start();
     } else {
-      // Reset animation when modal closes
+      
       bikeModalSlideAnim.setValue(600);
     }
   }, [selectedBike]);
@@ -402,39 +583,39 @@ export default function MapScreen() {
   }) => {
     if (!isOnline) return;
 
-    // Use provided region or current region or user location
+    
     const centerLat = region?.latitude || currentRegion?.latitude || userLocation?.latitude;
     const centerLng = region?.longitude || currentRegion?.longitude || userLocation?.longitude;
     
     if (!centerLat || !centerLng) return;
 
-    // Calculate radius based on visible map area
-    // latitudeDelta and longitudeDelta represent the span of the visible map
-    // Convert to approximate radius in meters
+    
+    
+    
     const latDelta = region?.latitudeDelta || currentRegion?.latitudeDelta || 0.01;
     const lngDelta = region?.longitudeDelta || currentRegion?.longitudeDelta || 0.01;
     
-    // Rough conversion: 1 degree latitude ≈ 111,000 meters
-    // For longitude, it varies by latitude, but we'll use an approximation
-    const latRadius = (latDelta / 2) * 111000; // meters
-    const lngRadius = (lngDelta / 2) * 111000 * Math.cos(centerLat * Math.PI / 180); // meters
-    const radius = Math.max(latRadius, lngRadius); // Use the larger radius to cover the visible area
+    
+    
+    const latRadius = (latDelta / 2) * 111000; 
+    const lngRadius = (lngDelta / 2) * 111000 * Math.cos(centerLat * Math.PI / 180); 
+    const radius = Math.max(latRadius, lngRadius); 
 
     try {
       const response = await api.get('/bikes/nearby', {
         params: {
           latitude: centerLat,
           longitude: centerLng,
-          radius: Math.ceil(radius), // Round up to ensure we get all visible bikes
+          radius: Math.ceil(radius), 
         },
       });
       setBikes(response.data.data);
     } catch (error) {
       if (!isOnline) {
-        // Don't show error if offline - offline message will be shown
+        
         return;
       }
-      // Only show error if it's not a region change (to avoid spam)
+      
       if (!region) {
         Alert.alert('Error', 'Failed to load bikes');
       }
@@ -458,7 +639,7 @@ export default function MapScreen() {
   };
 
   const handleBikePress = (bike: Bike) => {
-    // Calculate distance from user location to bike
+    
     if (userLocation && bike.currentLatitude && bike.currentLongitude) {
       const distance = calculateDistance(
         userLocation.latitude,
@@ -470,26 +651,6 @@ export default function MapScreen() {
     } else {
       setSelectedBike(bike);
     }
-  };
-
-  // Haversine formula to calculate distance between two coordinates
-  const calculateDistance = (
-    lat1: number,
-    lon1: number,
-    lat2: number,
-    lon2: number
-  ): number => {
-    const R = 6371000; // Earth's radius in meters
-    const dLat = ((lat2 - lat1) * Math.PI) / 180;
-    const dLon = ((lon2 - lon1) * Math.PI) / 180;
-    const a =
-      Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-      Math.cos((lat1 * Math.PI) / 180) *
-        Math.cos((lat2 * Math.PI) / 180) *
-        Math.sin(dLon / 2) *
-        Math.sin(dLon / 2);
-    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-    return R * c; // Distance in meters
   };
 
   const handleStartRental = async () => {
@@ -522,6 +683,13 @@ export default function MapScreen() {
 
     setReserving(true);
     try {
+      reservationLocalStartMs.current = Date.now();
+      if (selectedBike.currentLatitude != null && selectedBike.currentLongitude != null) {
+        setReservedBikeCoords({
+          latitude: selectedBike.currentLatitude,
+          longitude: selectedBike.currentLongitude,
+        });
+      }
       await api.post('/reservations', {
         bikeId: selectedBike.id,
         maxDurationMinutes: RESERVATION_MAX_MINUTES,
@@ -542,24 +710,54 @@ export default function MapScreen() {
     }
   };
 
+  const handleCancelReservation = () => {
+    if (!activeReservation) return;
+    Alert.alert(
+      'Cancel reservation',
+      'Are you sure you want to cancel this reservation?',
+      [
+        { text: 'No', style: 'cancel' },
+        {
+          text: 'Yes',
+          onPress: async () => {
+            setCancellingReservation(true);
+            try {
+              await api.delete(`/reservations/${activeReservation.id}`);
+              await checkActiveReservation();
+            } catch (e: any) {
+              Alert.alert('Error', e.response?.data?.message || 'Failed to cancel reservation');
+            } finally {
+              setCancellingReservation(false);
+            }
+          },
+        },
+      ]
+    );
+  };
+
+  const handleScanReservedBike = () => {
+    if (!activeReservation?.bike) return;
+    navigation.navigate('QRScanner' as never, { bikeId: activeReservation.bike.id } as never);
+  };
+
   const handleRegionChangeComplete = (region: {
     latitude: number;
     longitude: number;
     latitudeDelta: number;
     longitudeDelta: number;
   }) => {
-    // Update current region
-    setCurrentRegion(region);
-    if (activeReservation || activeRental) return; // Don't fetch bikes while in reservation or rental
     
-    // Debounce the API call to avoid too many requests while user is dragging/zooming
+    setCurrentRegion(region);
+    if (activeReservation || activeRental || selectedBike) return; 
+    
+    
     if (regionChangeTimeoutRef.current) {
       clearTimeout(regionChangeTimeoutRef.current);
     }
     
     regionChangeTimeoutRef.current = setTimeout(() => {
       loadNearbyBikes(region);
-    }, 500); // Wait 500ms after user stops moving/zooming
+    }, 500); 
   };
 
   const centerOnUser = () => {
@@ -571,18 +769,20 @@ export default function MapScreen() {
         longitudeDelta: 0.01,
       };
       mapRef.current.animateToRegion(region, 500);
-      // Update region and load bikes after animation
+      
       setTimeout(() => {
         handleRegionChangeComplete(region);
       }, 600);
     }
   };
 
-  // When in active rental, show no other bikes (only user's bike marker). When in reservation, show only reserved bike.
+  
   const bikesToShow = useMemo((): Bike[] => {
     if (activeRental) return [];
     if (!activeReservation?.bike) return filteredBikes;
     const b = activeReservation.bike;
+    const lat = b.currentLatitude ?? reservedBikeCoords?.latitude ?? null;
+    const lng = b.currentLongitude ?? reservedBikeCoords?.longitude ?? null;
     const bike: Bike = {
       id: b.id,
       bikeCode: b.bikeCode,
@@ -590,28 +790,35 @@ export default function MapScreen() {
       pricePerHour: b.pricePerHour,
       startingPrice: b.startingPrice,
       status: b.status,
-      currentLatitude: b.currentLatitude,
-      currentLongitude: b.currentLongitude,
+      currentLatitude: lat,
+      currentLongitude: lng,
     };
-    if (userLocation && b.currentLatitude != null && b.currentLongitude != null) {
+    if (userLocation && lat != null && lng != null) {
       bike.distance = calculateDistance(
         userLocation.latitude,
         userLocation.longitude,
-        b.currentLatitude,
-        b.currentLongitude
+        lat,
+        lng
       );
     }
     return [bike];
-  }, [activeRental, activeReservation, filteredBikes, userLocation]);
+  }, [activeRental, activeReservation, filteredBikes, userLocation, reservedBikeCoords]);
 
   const reservationRemainingMs = activeReservation
-    ? Math.max(0, new Date(activeReservation.expiryTime).getTime() - Date.now())
+    ? (() => {
+        const localStart = reservationLocalStartMs.current;
+        const now = Date.now();
+        if (localStart != null) {
+          return Math.max(0, RESERVATION_MAX_MINUTES * 60 * 1000 - (now - localStart));
+        }
+        return Math.max(0, new Date(activeReservation.expiryTime).getTime() - now);
+      })()
     : 0;
   const reservationTimeMinutes = Math.floor(reservationRemainingMs / 60000);
   const reservationTimeSeconds = Math.floor((reservationRemainingMs % 60000) / 1000);
   const reservationTimeFormatted = `${reservationTimeMinutes}:${String(reservationTimeSeconds).padStart(2, '0')}`;
 
-  // Active rental: use server-authoritative elapsed when synced, else 0 (avoids clock skew)
+  
   const rentalElapsedSeconds = activeRental
     ? (() => {
         const sync = rentalElapsedSyncRef.current;
@@ -629,6 +836,14 @@ export default function MapScreen() {
   const rentalElapsedMinutes = Math.floor(rentalElapsedSeconds / 60);
   const rentalElapsedSecs = rentalElapsedSeconds % 60;
   const rentalTimeFormatted = `${rentalElapsedMinutes}:${String(rentalElapsedSecs).padStart(2, '0')}`;
+  const displayRideDistanceMeters = useMemo(() => {
+    let total = currentRideDistanceMeters;
+    if (liveLocation && routePoints.length > 0) {
+      const last = routePoints[routePoints.length - 1];
+      total += calculateDistance(last.latitude, last.longitude, liveLocation.latitude, liveLocation.longitude);
+    }
+    return total;
+  }, [currentRideDistanceMeters, liveLocation, routePoints]);
   const rentalCurrentPrice = activeRental
     ? parseFloat(activeRental.bike?.startingPrice || '0') +
       (rentalElapsedSeconds / 3600) * parseFloat(activeRental.bike?.pricePerHour || '0')
@@ -678,7 +893,7 @@ export default function MapScreen() {
     );
   }
 
-  // Show offline message on map screen
+  
   if (!isOnline) {
     return (
       <View style={styles.container}>
@@ -696,7 +911,7 @@ export default function MapScreen() {
             showsMyLocationButton={false}
             onRegionChangeComplete={handleRegionChangeComplete}
           >
-            {/* Show bike icon for active rental even when offline */}
+            {}
             {activeRental && liveLocation && (
               <Marker
                 coordinate={{
@@ -705,7 +920,7 @@ export default function MapScreen() {
                 }}
                 anchor={{ x: 0.5, y: 0.5 }}
               >
-                <View style={[styles.markerContainer, styles.bikeMarkerContainer, { backgroundColor: colors.primary }]}>
+                <View style={[styles.markerContainer, styles.bikeMarkerContainer, { backgroundColor: getBikeTypeColor(activeRental.bike?.type) }]}>
                   <BikeIcon size={20} color={colors.surface} />
                 </View>
               </Marker>
@@ -728,17 +943,49 @@ export default function MapScreen() {
 
   return (
     <View style={styles.container}>
-      {/* Filter Button */}
-      <TouchableOpacity
-        style={styles.filterButton}
-        onPress={() => {
-          setShowFilterModal(true);
-        }}
-      >
-        <FilterIcon size={24} color={colors.text} />
-      </TouchableOpacity>
-
-      {/* Map */}
+      {activeRental && (
+        <View style={[styles.destinationSearchContainer, { paddingTop: insets.top + spacing.sm }]}>
+          <View style={styles.destinationSearchBar}>
+            <MapPinIcon size={20} color={colors.textLight} />
+            <TextInput
+              style={styles.destinationSearchInput}
+              placeholder="Where do you want to go?"
+              placeholderTextColor={colors.textLight}
+              value={destinationQuery}
+              onChangeText={setDestinationQuery}
+              editable={!loadingDirections}
+            />
+            {loadingDirections && (
+              <ActivityIndicator size="small" color={colors.primary} style={styles.destinationSearchLoader} />
+            )}
+          </View>
+          {destinationSuggestions.length > 0 && (
+            <View style={styles.destinationSuggestions}>
+              {destinationSuggestions.map((s) => (
+                <TouchableOpacity
+                  key={s.placeId}
+                  style={styles.destinationSuggestionItem}
+                  onPress={() => handleSelectDestination(s)}
+                  activeOpacity={0.7}
+                >
+                  <MapPinIcon size={18} color={colors.textLight} />
+                  <Text style={styles.destinationSuggestionText} numberOfLines={1}>
+                    {s.description}
+                  </Text>
+                </TouchableOpacity>
+              ))}
+            </View>
+          )}
+        </View>
+      )}
+      {!activeRental && (
+        <TouchableOpacity
+          style={styles.filterButton}
+          onPress={() => setShowFilterModal(true)}
+        >
+          <FilterIcon size={24} color={colors.text} />
+        </TouchableOpacity>
+      )}
       {MapView ? (
         <MapView
           ref={mapRef}
@@ -753,7 +1000,7 @@ export default function MapScreen() {
           showsMyLocationButton={false}
           onRegionChangeComplete={handleRegionChangeComplete}
         >
-          {/* Show bike icon for active rental (live location) */}
+          {}
           {activeRental && liveLocation && (
             <Marker
               coordinate={{
@@ -762,13 +1009,42 @@ export default function MapScreen() {
               }}
               anchor={{ x: 0.5, y: 0.5 }}
             >
-              <View style={[styles.markerContainer, styles.bikeMarkerContainer, { backgroundColor: colors.primary }]}>
+              <View style={[styles.markerContainer, styles.bikeMarkerContainer, { backgroundColor: getBikeTypeColor(activeRental.bike?.type) }]}>
                 <BikeIcon size={20} color={colors.surface} />
               </View>
             </Marker>
           )}
-          
-          {/* Parking Zones - Orange Circles */}
+          {}
+          {activeRental && Polyline && (() => {
+            const coords = liveLocation ? [...routePoints, liveLocation] : routePoints;
+            return coords.length >= 2 ? (
+              <Polyline
+                coordinates={coords}
+                strokeColor={colors.primary}
+                strokeWidth={4}
+              />
+            ) : null;
+          })()}
+          {activeRental && destinationRoutePoints.length >= 2 && Polyline && (
+            <Polyline
+              coordinates={destinationRoutePoints}
+              strokeColor={colors.success}
+              strokeWidth={4}
+            />
+          )}
+          {activeRental && selectedDestination && Marker && (
+            <Marker
+              coordinate={{
+                latitude: selectedDestination.lat,
+                longitude: selectedDestination.lng,
+              }}
+              anchor={{ x: 0.5, y: 1 }}
+            >
+              <View style={[styles.markerContainer, { backgroundColor: colors.success }]}>
+                <MapPinIcon size={16} color={colors.surface} />
+              </View>
+            </Marker>
+          )}
           {parkingZones.map((zone) => (
             <Circle
               key={zone.id}
@@ -778,8 +1054,8 @@ export default function MapScreen() {
               }}
               radius={zone.radius}
               strokeWidth={2}
-              strokeColor="#FF9800"
-              fillColor="rgba(255, 152, 0, 0.2)"
+              strokeColor="#9D00FF"
+              fillColor="#9D00FF25"
             />
           ))}
           
@@ -816,12 +1092,12 @@ export default function MapScreen() {
         </View>
       )}
 
-      {/* Bottom overlay: active rental or reservation card at bottom, map controls above it */}
+      {}
       <View style={[styles.bottomOverlay, { paddingBottom: insets.bottom || spacing.md }]}>
         {activeRental && (
           <Card style={styles.reservationCard} variant="elevated">
             <View style={styles.reservationCardHeader}>
-              <BikeIcon size={20} color={colors.primary} />
+              <BikeIcon size={20} color={getBikeTypeColor(activeRental.bike?.type)} />
               <Text style={styles.reservationCardTitle}>
                 Riding: {activeRental.bike?.bikeCode ?? '—'}
               </Text>
@@ -833,7 +1109,9 @@ export default function MapScreen() {
               </View>
               <View style={styles.reservationStatDivider} />
               <View style={styles.reservationStat}>
-                <Text style={styles.reservationStatValue}>0.00</Text>
+                <Text style={styles.reservationStatValue}>
+                  {(displayRideDistanceMeters / 1000).toFixed(2)}
+                </Text>
                 <Text style={styles.reservationStatLabel}>km</Text>
               </View>
               <View style={styles.reservationStatDivider} />
@@ -854,7 +1132,7 @@ export default function MapScreen() {
         {!activeRental && activeReservation && (
           <Card style={styles.reservationCard} variant="elevated">
             <View style={styles.reservationCardHeader}>
-              <BikeIcon size={20} color={colors.primary} />
+              <BikeIcon size={20} color={getBikeTypeColor(activeReservation.bike.type)} />
               <Text style={styles.reservationCardTitle}>
                 Reserved: {activeReservation.bike.bikeCode}
               </Text>
@@ -875,41 +1153,53 @@ export default function MapScreen() {
                 <Text style={styles.reservationStatLabel}>Price</Text>
               </View>
             </View>
-            <Text style={styles.reservationCardHint}>
-              Scan the bike QR code to start your ride
-            </Text>
+            <View style={styles.rideButtonsRow}>
+              <Button
+                title="Scan QR code"
+                onPress={handleScanReservedBike}
+                icon={<QRCodeIcon size={18} color={colors.surface} />}
+                style={styles.rideButton}
+              />
+              <Button
+                title={cancellingReservation ? 'Cancelling...' : 'Cancel'}
+                onPress={handleCancelReservation}
+                disabled={cancellingReservation}
+                loading={reserving}
+                variant="outline"
+                style={styles.rideButtonCancelReservation}
+              />
+            </View>
           </Card>
         )}
-        <View style={styles.mapControls}>
-          <TouchableOpacity style={styles.controlButton} onPress={centerOnUser}>
-            <LocationIcon size={22} color={colors.text} />
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={[styles.controlButton, refreshing && styles.controlButtonDisabled]}
-            onPress={handleRefresh}
-            disabled={refreshing}
-          >
-            {refreshing ? (
-              <ActivityIndicator size="small" color={colors.primary} />
-            ) : (
-              <RefreshIcon size={22} color={colors.text} />
-            )}
-          </TouchableOpacity>
+        <View style={styles.mapControlsRow}>
+          {!activeRental ? (
+            <View style={styles.bikeBadge}>
+              <BikeIcon size={16} color={colors.primary} />
+              <Text style={styles.bikeBadgeText}>
+                {bikesToShow.length} bike{bikesToShow.length !== 1 ? 's' : ''} nearby
+              </Text>
+            </View>
+          ) : (
+            <View style={styles.bikeBadgePlaceholder} />
+          )}
+          <View style={styles.mapControls}>
+            <TouchableOpacity style={styles.controlButton} onPress={centerOnUser}>
+              <LocationIcon size={22} color={colors.text} />
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={[styles.controlButton, refreshing && styles.controlButtonDisabled]}
+              onPress={handleRefresh}
+              disabled={refreshing}
+            >
+              {refreshing ? (
+                <ActivityIndicator size="small" color={colors.primary} />
+              ) : (
+                <RefreshIcon size={22} color={colors.text} />
+              )}
+            </TouchableOpacity>
+          </View>
         </View>
       </View>
-
-      {/* Bike Count Badge - hidden during active rental */}
-      {!activeRental && (
-        <View style={[
-          styles.bikeBadge,
-          activeReservation && styles.bikeBadgeAboveCard,
-        ]}>
-          <BikeIcon size={16} color={colors.primary} />
-          <Text style={styles.bikeBadgeText}>
-            {bikesToShow.length} bike{bikesToShow.length !== 1 ? 's' : ''} nearby
-          </Text>
-        </View>
-      )}
 
       {/* Selected Bike Modal */}
       <Modal
@@ -1000,7 +1290,7 @@ export default function MapScreen() {
         </View>
       </Modal>
 
-      {/* Filter Modal */}
+      {}
       <Modal
         visible={showFilterModal}
         animationType="none"
@@ -1031,6 +1321,7 @@ export default function MapScreen() {
               <View style={styles.filterButtonsRow}>
                 {BIKE_TYPES.map((type) => {
                   const isSelected = selectedBikeTypes.includes(type.value);
+                  const bikeColor = getBikeTypeColor(type.value);
                   return (
                     <TouchableOpacity
                       key={type.value}
@@ -1040,10 +1331,17 @@ export default function MapScreen() {
                       ]}
                       onPress={() => toggleBikeType(type.value)}
                     >
-                      <Text style={styles.filterTypeButtonIcon}>{type.icon}</Text>
+                      <View style={[
+                        styles.filterTypeIconContainer,
+                        { backgroundColor: isSelected ? bikeColor + '25' : bikeColor + '25' }
+                      ]}>
+                        <BikeIcon
+                          size={24}
+                          color={isSelected ? bikeColor : bikeColor}
+                        />
+                      </View>
                       <Text style={[
                         styles.filterTypeButtonLabel,
-                        isSelected && styles.filterTypeButtonLabelSelected
                       ]}>{type.label}</Text>
                     </TouchableOpacity>
                   );
@@ -1072,6 +1370,55 @@ function createMapStyles(c: ColorPalette) {
       color: c.textLight,
     },
     errorContainer: { flex: 1, backgroundColor: c.background },
+    destinationSearchContainer: {
+      position: 'absolute' as const,
+      top: 0,
+      left: 0,
+      right: 0,
+      zIndex: 10,
+      paddingHorizontal: spacing.md,
+      paddingBottom: spacing.sm,
+    },
+    destinationSearchBar: {
+      flexDirection: 'row' as const,
+      alignItems: 'center' as const,
+      backgroundColor: c.surface,
+      borderRadius: borderRadius.lg,
+      paddingHorizontal: spacing.md,
+      paddingVertical: spacing.sm,
+      gap: spacing.sm,
+      ...shadows.md,
+    },
+    destinationSearchInput: {
+      flex: 1,
+      fontSize: typography.sizes.md,
+      color: c.textDark,
+      paddingVertical: spacing.xs,
+    },
+    destinationSearchLoader: {
+      marginLeft: spacing.xs,
+    },
+    destinationSuggestions: {
+      marginTop: spacing.xs,
+      backgroundColor: c.surface,
+      borderRadius: borderRadius.md,
+      overflow: 'hidden' as const,
+      ...shadows.md,
+    },
+    destinationSuggestionItem: {
+      flexDirection: 'row' as const,
+      alignItems: 'center' as const,
+      paddingVertical: spacing.md,
+      paddingHorizontal: spacing.md,
+      gap: spacing.sm,
+      borderBottomWidth: 1,
+      borderBottomColor: c.border,
+    },
+    destinationSuggestionText: {
+      flex: 1,
+      fontSize: typography.sizes.md,
+      color: c.textDark,
+    },
     filterButton: {
       position: 'absolute' as const,
       top: spacing.xxl,
@@ -1155,16 +1502,22 @@ function createMapStyles(c: ColorPalette) {
       gap: spacing.sm,
     },
     filterTypeButtonSelected: {
-      backgroundColor: c.primary,
       borderColor: c.primary,
+      backgroundColor: c.background,
     },
-    filterTypeButtonIcon: { fontSize: 32 },
+    filterTypeIconContainer: {
+      width: 48,
+      height: 48,
+      borderRadius: 24,
+      alignItems: 'center' as const,
+      justifyContent: 'center' as const,
+      marginBottom: spacing.sm,
+    },
     filterTypeButtonLabel: {
       fontSize: typography.sizes.sm,
       color: c.textDark,
       fontWeight: '500' as const,
     },
-    filterTypeButtonLabelSelected: { color: c.surface },
     map: { flex: 1 },
     noMapContainer: {
       justifyContent: 'center' as const,
@@ -1179,6 +1532,13 @@ function createMapStyles(c: ColorPalette) {
       paddingHorizontal: spacing.md,
       gap: spacing.sm,
       alignItems: 'flex-end' as const,
+    },
+    mapControlsRow: {
+      flexDirection: 'row' as const,
+      alignItems: 'center' as const,
+      justifyContent: 'space-between' as const,
+      width: '100%' as const,
+      gap: spacing.sm,
     },
     mapControls: {
       flexDirection: 'row' as const,
@@ -1238,13 +1598,7 @@ function createMapStyles(c: ColorPalette) {
       color: c.textLight,
       marginTop: spacing.xs,
     },
-    reservationCardButton: {
-      marginTop: spacing.md,
-    },
     bikeBadge: {
-      position: 'absolute' as const,
-      bottom: spacing.md,
-      left: spacing.md,
       flexDirection: 'row' as const,
       alignItems: 'center' as const,
       backgroundColor: c.surface,
@@ -1254,8 +1608,9 @@ function createMapStyles(c: ColorPalette) {
       gap: spacing.xs,
       ...shadows.sm,
     },
-    bikeBadgeAboveCard: {
-      bottom: 120,
+    bikeBadgePlaceholder: {
+      width: 1,
+      minWidth: 1,
     },
     bikeBadgeText: {
       fontSize: typography.sizes.sm,
@@ -1362,7 +1717,13 @@ function createMapStyles(c: ColorPalette) {
       gap: spacing.md,
       marginTop: spacing.sm,
     },
-    rideButton: { flex: 1 },
+    rideButton: { flex: 1,
+      width: 'auto',
+    },
+    rideButtonCancelReservation: { 
+      flex: 1,
+      width: 'auto',
+    },
     bikeMarkerContainer: {
       width: 40,
       height: 40,

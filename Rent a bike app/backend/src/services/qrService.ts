@@ -14,21 +14,21 @@ export const generateQRCode = async (bikeId: string) => {
     throw new AppError('Bike not found', 404);
   }
 
-  // Create QR code data (bike code for scanning)
+  
   const qrData = JSON.stringify({
     bikeId: bike.id,
     bikeCode: bike.bikeCode,
   });
 
-  // Use dedicated qrcodes directory at project root
+  
   const qrcodesDir = path.resolve(__dirname, '../../qrcodes');
   await fs.mkdir(qrcodesDir, { recursive: true });
 
-  // Generate QR code file path
+  
   const qrFileName = `qr-${bike.bikeCode}-${bike.id}.png`;
   const qrFilePath = path.join(qrcodesDir, qrFileName);
 
-  // Generate QR code
+  
   await QRCode.toFile(qrFilePath, qrData, {
     errorCorrectionLevel: 'H',
     type: 'png',
@@ -36,7 +36,7 @@ export const generateQRCode = async (bikeId: string) => {
     margin: 1,
   });
 
-  // Store relative URL in database
+  
   const qrCodeUrl = `/qrcodes/${qrFileName}`;
 
   await prisma.bike.update({

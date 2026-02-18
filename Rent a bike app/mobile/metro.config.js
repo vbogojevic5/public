@@ -1,3 +1,6 @@
+// Load single global .env from repo root (no copy; use outer env)
+require('dotenv').config({ path: require('path').resolve(__dirname, '../.env') });
+
 // Learn more https://docs.expo.io/guides/customizing-metro
 const { getDefaultConfig } = require('expo/metro-config');
 const path = require('path');

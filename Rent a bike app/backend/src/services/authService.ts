@@ -25,7 +25,7 @@ export const register = async (data: z.infer<typeof registerSchema>) => {
     const validatedData = registerSchema.parse(data);
     console.log('[authService] Validation passed');
 
-    // Check if user already exists
+    
     console.log('[authService] Checking if user exists:', validatedData.email);
     const existingUser = await prisma.user.findUnique({
       where: { email: validatedData.email },
@@ -36,7 +36,7 @@ export const register = async (data: z.infer<typeof registerSchema>) => {
       throw new AppError('Email already registered', 400);
     }
 
-    // Hash password
+    
     console.log('[authService] Hashing password...');
     const passwordHash = await bcrypt.hash(
       validatedData.password,
@@ -44,7 +44,7 @@ export const register = async (data: z.infer<typeof registerSchema>) => {
     );
     console.log('[authService] Password hashed successfully');
 
-    // Create user
+    
     console.log('[authService] Creating user in database...');
     const dateOfBirth =
       validatedData.dateOfBirth && validatedData.dateOfBirth.trim()
@@ -58,7 +58,7 @@ export const register = async (data: z.infer<typeof registerSchema>) => {
         lastName: validatedData.lastName,
         phone: validatedData.phone,
         dateOfBirth,
-        emailVerified: false, // TODO: Implement email verification
+        emailVerified: false, 
       },
       select: {
         id: true,
@@ -72,7 +72,7 @@ export const register = async (data: z.infer<typeof registerSchema>) => {
     });
     console.log('[authService] User created:', user.id);
 
-    // Create user credits account
+    
     console.log('[authService] Creating user credits account...');
     await prisma.userCredits.create({
       data: {
@@ -100,7 +100,7 @@ export const register = async (data: z.infer<typeof registerSchema>) => {
 export const login = async (data: z.infer<typeof loginSchema>) => {
   const validatedData = loginSchema.parse(data);
 
-  // Find user
+  
   const user = await prisma.user.findUnique({
     where: { email: validatedData.email },
   });
@@ -113,7 +113,7 @@ export const login = async (data: z.infer<typeof loginSchema>) => {
     throw new AppError('Account is deactivated', 403);
   }
 
-  // Verify password
+  
   const isValidPassword = await bcrypt.compare(
     validatedData.password,
     user.passwordHash
@@ -123,7 +123,7 @@ export const login = async (data: z.infer<typeof loginSchema>) => {
     throw new AppError('Invalid email or password', 401);
   }
 
-  // Generate tokens
+  
   const accessToken = jwt.sign(
     { userId: user.id, email: user.email, role: user.role },
     env.JWT_SECRET,
@@ -194,20 +194,20 @@ export const changePassword = async (
     throw new AppError('User not found', 404);
   }
 
-  // Verify old password
+  
   const isValidPassword = await bcrypt.compare(oldPassword, user.passwordHash);
 
   if (!isValidPassword) {
     throw new AppError('Current password is incorrect', 400);
   }
 
-  // Hash new password
+  
   const passwordHash = await bcrypt.hash(
     newPassword,
     parseInt(env.BCRYPT_ROUNDS)
   );
 
-  // Update password
+  
   await prisma.user.update({
     where: { id: userId },
     data: { passwordHash },

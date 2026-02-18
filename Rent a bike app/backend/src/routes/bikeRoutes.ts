@@ -4,12 +4,12 @@ import { authenticate, requireAdmin, optionalAuthenticate } from '../middleware/
 
 const router = Router();
 
-// Public routes (but check authentication if token is provided to determine user role)
+
 router.get('/', optionalAuthenticate, bikeController.getAllBikes);
 router.get('/nearby', bikeController.getNearbyBikes);
 router.get('/:id', bikeController.getBikeById);
 
-// Admin only routes
+
 router.post('/', authenticate, requireAdmin, bikeController.createBike);
 router.put('/:id', authenticate, requireAdmin, bikeController.updateBike);
 router.patch('/:id/status', authenticate, requireAdmin, bikeController.updateBikeStatus);

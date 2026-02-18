@@ -1,4 +1,4 @@
-/* Page-specific styles for Parking Zones page */
+
 
 .zone-name {
   font-weight: 600;
@@ -38,4 +38,8 @@
 
 .zone-details {
   padding: 1.5rem;
+}
+
+.modal-content-with-map {
+  max-width: 520px;
 }

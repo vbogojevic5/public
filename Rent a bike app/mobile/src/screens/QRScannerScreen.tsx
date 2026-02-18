@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useRef, useMemo } from 'react';
 import {
   View,
   Text,
@@ -29,18 +29,25 @@ export default function QRScannerScreen() {
   const [permission, requestPermission] = useCameraPermissions();
   const [scanned, setScanned] = useState(false);
   const [loading, setLoading] = useState(false);
+  const processingRef = useRef(false); 
 
-  // Get expected bike ID from route params (if user selected a bike)
+  
   const expectedBikeId = (route.params as any)?.bikeId;
 
   const handleBarCodeScanned = async ({ data }: { data: string }) => {
-    if (scanned || loading) return;
-
+    if (processingRef.current) return;
+    processingRef.current = true;
     setScanned(true);
     setLoading(true);
 
+    const reset = () => {
+      processingRef.current = false;
+      setScanned(false);
+      setLoading(false);
+    };
+
     try {
-      // Parse QR code data
+      
       const qrData = JSON.parse(data);
       const { bikeId, bikeCode } = qrData;
 
@@ -48,25 +55,17 @@ export default function QRScannerScreen() {
         throw new Error('Invalid QR code format');
       }
 
-      // If user selected a specific bike, verify it matches
+      
       if (expectedBikeId && expectedBikeId !== bikeId) {
         Alert.alert(
           'Wrong Bike',
           'The scanned QR code does not match the selected bike. Please scan the correct QR code.',
-          [
-            {
-              text: 'OK',
-              onPress: () => {
-                setScanned(false);
-                setLoading(false);
-              },
-            },
-          ]
+          [{ text: 'OK', onPress: reset }]
         );
         return;
       }
 
-      // Check credits before starting
+      
       const balance = await fetchBalance();
       if (balance < MIN_CREDITS_TO_START_RENTAL) {
         throw new Error(
@@ -74,7 +73,7 @@ export default function QRScannerScreen() {
         );
       }
 
-      // Get user's current location
+      
       const { status: locationStatus } = await Location.requestForegroundPermissionsAsync();
       if (locationStatus !== 'granted') {
         throw new Error('Location permission is required to start a rental');
@@ -83,14 +82,28 @@ export default function QRScannerScreen() {
       const location = await Location.getCurrentPositionAsync({});
       const { latitude, longitude } = location.coords;
 
-      // Start rental
-      const response = await api.post('/rentals/start', {
-        qrData: data,
-        latitude,
-        longitude,
-      });
+      
+      let reservationConverted = false;
+      try {
+        const resRes = await api.get('/reservations/active');
+        const activeRes = resRes.data?.data ?? null;
+        if (activeRes?.bikeId === bikeId) {
+          await api.post(`/reservations/${activeRes.id}/convert`, { latitude, longitude });
+          reservationConverted = true;
+        }
+      } catch (_) {
+        
+      }
 
-      // Refresh active rental in store
+      if (!reservationConverted) {
+        await api.post('/rentals/start', {
+          qrData: data,
+          latitude,
+          longitude,
+        });
+      }
+
+      
       await checkActiveRental();
 
       Alert.alert(
@@ -107,6 +120,7 @@ export default function QRScannerScreen() {
       );
     } catch (error: any) {
       console.error('QR scan error:', error);
+      processingRef.current = false;
       const errorMessage =
         error.response?.data?.message ||
         error.message ||
@@ -174,7 +188,7 @@ export default function QRScannerScreen() {
           }}
         />
 
-        {/* Overlay with scanning area */}
+        {}
         <View style={styles.overlay}>
           <View style={styles.overlayTop} />
           <View style={styles.overlayMiddle}>

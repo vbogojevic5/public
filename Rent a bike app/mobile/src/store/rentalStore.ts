@@ -16,10 +16,12 @@ interface Rental {
     pricePerHour: string;
     startingPrice?: string;
   };
-  /** Server-authoritative elapsed seconds (avoids clock skew) */
+  
   elapsedSeconds?: number;
-  /** Server-authoritative current price */
+  
   currentPrice?: string;
+  
+  pausedAt?: string | null;
 }
 
 interface RentalState {
@@ -28,6 +30,8 @@ interface RentalState {
   checkActiveRental: () => Promise<void>;
   startRental: (qrData: string, latitude: number, longitude: number) => Promise<void>;
   endRental: (rentalId: string, latitude: number, longitude: number, photoUrl?: string) => Promise<void>;
+  pauseRental: (rentalId: string, latitude: number, longitude: number) => Promise<void>;
+  resumeRental: (rentalId: string) => Promise<void>;
   getRentalHistory: () => Promise<Rental[]>;
 }
 
@@ -70,6 +74,27 @@ export const useRentalStore = create<RentalState>((set) => ({
         photoUrl,
       });
       set({ activeRental: null });
+    } catch (error) {
+      throw error;
+    }
+  },
+
+  pauseRental: async (rentalId: string, latitude: number, longitude: number) => {
+    try {
+      const response = await api.post(`/rentals/${rentalId}/pause`, {
+        latitude,
+        longitude,
+      });
+      set({ activeRental: response.data.data });
+    } catch (error) {
+      throw error;
+    }
+  },
+
+  resumeRental: async (rentalId: string) => {
+    try {
+      const response = await api.post(`/rentals/${rentalId}/resume`);
+      set({ activeRental: response.data.data });
     } catch (error) {
       throw error;
     }

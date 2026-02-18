@@ -1,13 +1,13 @@
-/**
- * Date formatting utilities
- * Format: DD/MM/YYYY
- */
 
-/**
- * Format a date to DD/MM/YYYY format
- * @param date - Date object or ISO string
- * @returns Formatted date string (DD/MM/YYYY)
- */
+
+
+
+
+
+
+
+
+
 export const formatDate = (date: Date | string): string => {
   const d = typeof date === 'string' ? new Date(date) : date;
   
@@ -22,9 +22,9 @@ export const formatDate = (date: Date | string): string => {
   return `${day}/${month}/${year}`;
 };
 
-/**
- * Convert a Date to YYYY-MM-DD for API (e.g. date of birth)
- */
+
+
+
 export const dateToApiFormat = (date: Date): string => {
   const y = date.getFullYear();
   const m = (date.getMonth() + 1).toString().padStart(2, '0');
@@ -32,20 +32,20 @@ export const dateToApiFormat = (date: Date): string => {
   return `${y}-${m}-${d}`;
 };
 
-/**
- * Parse DD/MM/YYYY or YYYY-MM-DD string to Date (returns null if invalid)
- */
+
+
+
 export const parseDateString = (str: string): Date | null => {
   if (!str || !str.trim()) return null;
   const trimmed = str.trim();
-  // YYYY-MM-DD (API format)
+  
   const isoMatch = trimmed.match(/^(\d{4})-(\d{2})-(\d{2})$/);
   if (isoMatch) {
     const [, y, m, d] = isoMatch;
     const date = new Date(parseInt(y!, 10), parseInt(m!, 10) - 1, parseInt(d!, 10));
     return isNaN(date.getTime()) ? null : date;
   }
-  // DD/MM/YYYY
+  
   const dmyMatch = trimmed.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
   if (dmyMatch) {
     const [, d, m, y] = dmyMatch;
@@ -55,11 +55,11 @@ export const parseDateString = (str: string): Date | null => {
   return null;
 };
 
-/**
- * Format a date with time to DD/MM/YYYY HH:MM format
- * @param date - Date object or ISO string
- * @returns Formatted date string (DD/MM/YYYY HH:MM)
- */
+
+
+
+
+
 export const formatDateTime = (date: Date | string): string => {
   const d = typeof date === 'string' ? new Date(date) : date;
   
@@ -76,11 +76,11 @@ export const formatDateTime = (date: Date | string): string => {
   return `${day}/${month}/${year} ${hours}:${minutes}`;
 };
 
-/**
- * Format a date with full time to DD/MM/YYYY HH:MM:SS format
- * @param date - Date object or ISO string
- * @returns Formatted date string (DD/MM/YYYY HH:MM:SS)
- */
+
+
+
+
+
 export const formatDateTimeFull = (date: Date | string): string => {
   const d = typeof date === 'string' ? new Date(date) : date;
   
@@ -98,11 +98,11 @@ export const formatDateTimeFull = (date: Date | string): string => {
   return `${day}/${month}/${year} ${hours}:${minutes}:${seconds}`;
 };
 
-/**
- * Get relative time string (e.g., "2 hours ago", "in 5 minutes")
- * @param date - Date object or ISO string
- * @returns Relative time string
- */
+
+
+
+
+
 export const getRelativeTime = (date: Date | string): string => {
   const d = typeof date === 'string' ? new Date(date) : date;
   

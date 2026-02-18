@@ -1,16 +1,4 @@
-/* Page-specific styles for Bikes page */
 
-.bikes-table-container {
-  background: var(--color-surface);
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-sm);
-  overflow: hidden;
-}
-
-.bike-code {
-  font-weight: 600;
-  color: var(--color-primary);
-}
 
 .status-select {
   padding: var(--spacing-xs) var(--spacing-md);
@@ -74,6 +62,18 @@
 
 .bike-form {
   padding: var(--spacing-lg);
+}
+
+.form-row {
+  display: flex;
+  gap: var(--spacing-md);
+  margin-bottom: var(--spacing-lg);
+}
+
+.form-row .form-group {
+  flex: 1;
+  min-width: 0;
+  margin-bottom: 0;
 }
 
 .form-group {
@@ -176,6 +176,10 @@
   justify-content: flex-end;
   padding: var(--spacing-lg);
   border-top: 1px solid var(--color-border);
+}
+
+.modal-content-with-map {
+  max-width: 520px;
 }
 
 @media (max-width: 768px) {

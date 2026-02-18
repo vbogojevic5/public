@@ -2,24 +2,24 @@ import axios from 'axios';
 import { Platform } from 'react-native';
 import * as storage from './storage';
 
-// Determine API URL based on platform
+
 const getApiUrl = () => {
-  // Web always uses localhost (can't access 192.168.x.x from browser)
+  
   if (Platform.OS === 'web') {
     return 'http://localhost:5000/api';
   }
   
-  // If explicitly set in .env, use that (for physical devices)
+  
   if (process.env.EXPO_PUBLIC_API_URL) {
     return process.env.EXPO_PUBLIC_API_URL;
   }
   
-  // Platform-specific defaults for emulators/simulators
+  
   if (Platform.OS === 'android') {
-    // Android emulator uses 10.0.2.2 to access host localhost
+    
     return 'http://10.0.2.2:5000/api';
   } else {
-    // iOS simulator uses localhost
+    
     return 'http://localhost:5000/api';
   }
 };
@@ -37,7 +37,7 @@ const api = axios.create({
   },
 });
 
-// Add token to requests (skip for auth endpoints)
+
 api.interceptors.request.use(async (config) => {
   console.log('[API] Making request:', {
     method: config.method?.toUpperCase(),
@@ -45,7 +45,7 @@ api.interceptors.request.use(async (config) => {
     baseURL: config.baseURL,
   });
   
-  // Skip adding token for auth endpoints (login, register, refresh-token)
+  
   const isAuthEndpoint = config.url?.startsWith('/auth/login') || 
                          config.url?.startsWith('/auth/register') || 
                          config.url?.startsWith('/auth/refresh-token');
@@ -64,7 +64,7 @@ api.interceptors.request.use(async (config) => {
   return config;
 });
 
-// Handle token refresh on 401
+
 api.interceptors.response.use(
   (response) => {
     console.log('[API] Response:', {
@@ -108,7 +108,7 @@ api.interceptors.response.use(
         console.error('[API] Token refresh failed');
         await storage.deleteItem('accessToken');
         await storage.deleteItem('refreshToken');
-        // Navigate to login - handled by auth store
+        
         return Promise.reject(refreshError);
       }
     }

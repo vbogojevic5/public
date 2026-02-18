@@ -7,12 +7,13 @@ import {
   FlatList,
   TextInput,
   ActivityIndicator,
-  KeyboardAvoidingView,
+  Keyboard,
   Platform,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 import api from '../services/api';
+import { getSocket } from '../services/socket';
 import { spacing, typography, borderRadius, type ColorPalette } from '../theme';
 import { useTheme } from '../context/ThemeContext';
 import { XIcon } from '../components/Icons';
@@ -36,7 +37,23 @@ export default function SupportChatScreen() {
   const [refreshing, setRefreshing] = useState(false);
   const [messageText, setMessageText] = useState('');
   const [sending, setSending] = useState(false);
+  const [keyboardHeight, setKeyboardHeight] = useState(0);
   const flatListRef = useRef<FlatList>(null);
+
+  useEffect(() => {
+    const showSub = Keyboard.addListener(
+      Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow',
+      (e) => setKeyboardHeight(e.endCoordinates.height)
+    );
+    const hideSub = Keyboard.addListener(
+      Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide',
+      () => setKeyboardHeight(0)
+    );
+    return () => {
+      showSub.remove();
+      hideSub.remove();
+    };
+  }, []);
 
   const loadMessages = async () => {
     try {
@@ -52,8 +69,32 @@ export default function SupportChatScreen() {
 
   useEffect(() => {
     loadMessages();
-    const interval = setInterval(loadMessages, 5000);
-    return () => clearInterval(interval);
+  }, []);
+
+  
+  useEffect(() => {
+    let mounted = true;
+    let s: Awaited<ReturnType<typeof getSocket>> = null;
+
+    const setupSocket = async () => {
+      s = await getSocket();
+      if (!s || !mounted) return;
+      s.on('message:new', (message: Message) => {
+        if (!mounted) return;
+        if (message.isFromAdmin) {
+          setMessages((prev) => {
+            if (prev.some((m) => m.id === message.id)) return prev;
+            return [...prev, message];
+          });
+        }
+      });
+    };
+    setupSocket();
+
+    return () => {
+      mounted = false;
+      s?.off('message:new');
+    };
   }, []);
 
   useEffect(() => {
@@ -126,11 +167,7 @@ export default function SupportChatScreen() {
         </TouchableOpacity>
       </View>
 
-      <KeyboardAvoidingView
-        style={styles.chatContainer}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-        keyboardVerticalOffset={Platform.OS === 'ios' ? 90 : 0}
-      >
+      <View style={[styles.chatContainer, { paddingBottom: keyboardHeight }]}>
         <FlatList
           ref={flatListRef}
           data={messages}
@@ -170,7 +207,7 @@ export default function SupportChatScreen() {
             )}
           </TouchableOpacity>
         </View>
-      </KeyboardAvoidingView>
+      </View>
     </SafeAreaView>
   );
 }

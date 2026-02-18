@@ -7,7 +7,7 @@ import 'leaflet/dist/leaflet.css';
 import api from '../services/api';
 import './Map.css';
 
-// Bike type colors (same as mobile app)
+
 const BIKE_TYPE_COLORS: Record<string, string> = {
   CITY: '#94AEE3',
   ELECTRIC: '#4CAF50',
@@ -18,7 +18,7 @@ function getBikeTypeColor(type: string): string {
   return BIKE_TYPE_COLORS[type] ?? '#94AEE3';
 }
 
-// Bike icon SVG (simple bike shape like mobile)
+
 const BIKE_ICON_SVG =
   '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.5" cy="17.5" r="3.5"/><circle cx="18.5" cy="17.5" r="3.5"/><path d="M15 6a1 1 0 1 0-2 0v1a1 1 0 0 0 2 0V6z"/><path d="M12 17.5V14l-3-3 4-3 2 3h3"/></svg>';
 
@@ -51,7 +51,7 @@ interface ParkingZone {
   description?: string;
 }
 
-const DEFAULT_CENTER: [number, number] = [43.85, 18.35]; // Default: Sarajevo area
+const DEFAULT_CENTER: [number, number] = [43.85, 18.35]; 
 const DEFAULT_ZOOM = 12;
 
 function FitBounds({
@@ -162,8 +162,8 @@ function Map() {
               center={[Number(zone.latitude), Number(zone.longitude)]}
               radius={zone.radius}
               pathOptions={{
-                color: '#FF9800',
-                fillColor: '#FF9800',
+                color: '#9D00FF',
+                fillColor: '#9D00FF',
                 fillOpacity: 0.2,
                 weight: 2,
               }}
@@ -208,7 +208,6 @@ function Map() {
       </div>
       <div className="map-legend">
         <div className="legend-section">
-          <h4>Legend</h4>
           <div className="legend-items">
             <div className="legend-item">
               <span className="legend-color" style={{ backgroundColor: BIKE_TYPE_COLORS.CITY }} />
@@ -223,7 +222,7 @@ function Map() {
               <span>Mountain bike</span>
             </div>
             <div className="legend-item">
-              <span className="legend-color" style={{ backgroundColor: '#FF9800' }} />
+              <span className="legend-color" style={{ backgroundColor: '#9D00FF' }} />
               <span>Parking zone</span>
             </div>
           </div>

@@ -4,7 +4,7 @@ import { authenticate } from '../middleware/auth';
 
 const router = Router();
 
-// All reservation routes require authentication
+
 router.use(authenticate);
 
 router.post('/', reservationController.createReservation);

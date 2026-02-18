@@ -45,7 +45,7 @@ export const getActiveRental = async (
       });
     }
 
-    // Server-authoritative elapsed seconds and price (avoids client/server clock skew)
+    
     const elapsedSeconds = rentalService.getActiveRentalElapsedSeconds({
       startTime: rental.startTime,
       pausedAt: rental.pausedAt,
@@ -168,9 +168,9 @@ export const resumeRental = async (
   }
 };
 
-/**
- * Update location during active rental (for tracking)
- */
+
+
+
 export const updateLocation = async (
   req: AuthRequest,
   res: Response,
@@ -188,14 +188,14 @@ export const updateLocation = async (
       throw new AppError('Latitude and longitude are required', 400);
     }
 
-    // Verify the rental belongs to this user and is active
+    
     const rental = await rentalService.getActiveRental(req.user.id);
 
     if (!rental || rental.id !== rentalId) {
       throw new AppError('Active rental not found or unauthorized', 404);
     }
 
-    // Record location
+    
     const location = await locationHistoryService.recordLocation(
       rental.bikeId,
       parseFloat(latitude),
@@ -213,9 +213,9 @@ export const updateLocation = async (
   }
 };
 
-/**
- * Get location history for a specific rental (user can only see their own)
- */
+
+
+
 export const getRentalLocationHistory = async (
   req: AuthRequest,
   res: Response,
@@ -228,7 +228,7 @@ export const getRentalLocationHistory = async (
 
     const { rentalId } = req.params;
 
-    // Get rental and verify ownership
+    
     const result = await locationHistoryService.getRentalLocationHistory(rentalId);
 
     if (result.rental.userId !== req.user.id) {
@@ -244,9 +244,34 @@ export const getRentalLocationHistory = async (
   }
 };
 
-/**
- * Get user's own location history across all rentals
- */
+
+
+
+export const hideRental = async (
+  req: AuthRequest,
+  res: Response,
+  next: NextFunction
+) => {
+  try {
+    if (!req.user) {
+      throw new AppError('Unauthorized', 401);
+    }
+
+    const { rentalId } = req.params;
+    await rentalService.hideRentalForUser(req.user.id, rentalId);
+
+    res.json({
+      success: true,
+      message: 'Rental removed from your history',
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+
+
+
 export const getUserLocationHistory = async (
   req: AuthRequest,
   res: Response,

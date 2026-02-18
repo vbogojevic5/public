@@ -4,7 +4,7 @@ import { authenticate } from '../middleware/auth';
 
 const router = Router();
 
-// All payment routes require authentication
+
 router.use(authenticate);
 
 router.post('/add-method', paymentController.addPaymentMethod);

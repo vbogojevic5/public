@@ -5,7 +5,7 @@ import { uploadRateLimiter } from '../middleware/rateLimiter';
 
 const router = Router();
 
-// All upload routes require authentication
+
 router.use(authenticate);
 router.use(uploadRateLimiter);
 

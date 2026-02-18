@@ -19,7 +19,7 @@ export const initializeSocket = (httpServer: HttpServer) => {
     },
   });
 
-  // Authentication middleware for socket connections
+  
   io.use(async (socket, next) => {
     try {
       const token = socket.handshake.auth.token;
@@ -34,7 +34,7 @@ export const initializeSocket = (httpServer: HttpServer) => {
         role: string;
       };
 
-      // Verify user exists and is active
+      
       const user = await prisma.user.findUnique({
         where: { id: decoded.userId },
         select: { id: true, email: true, role: true, isActive: true },
@@ -61,15 +61,15 @@ export const initializeSocket = (httpServer: HttpServer) => {
     const user = socket.data.user as SocketUser;
     logger.info({ userId: user.userId }, 'User connected via socket');
 
-    // Join user-specific room
+    
     socket.join(`user:${user.userId}`);
 
-    // Join admin room if user is admin
+    
     if (user.role === 'ADMIN') {
       socket.join('admin');
     }
 
-    // Handle bike location updates (admin only)
+    
     socket.on('bike:location-update', async (data) => {
       if (user.role !== 'ADMIN') {
         socket.emit('error', { message: 'Unauthorized' });
@@ -87,7 +87,7 @@ export const initializeSocket = (httpServer: HttpServer) => {
           },
         });
 
-        // Broadcast to all clients
+        
         io.emit('bike:location-updated', {
           bikeId,
           latitude,
@@ -99,7 +99,7 @@ export const initializeSocket = (httpServer: HttpServer) => {
       }
     });
 
-    // Handle bike status changes (admin only)
+    
     socket.on('bike:status-change', async (data) => {
       if (user.role !== 'ADMIN') {
         socket.emit('error', { message: 'Unauthorized' });
@@ -114,7 +114,7 @@ export const initializeSocket = (httpServer: HttpServer) => {
           data: { status },
         });
 
-        // Broadcast to all clients
+        
         io.emit('bike:status-changed', {
           bikeId,
           status,
@@ -133,7 +133,7 @@ export const initializeSocket = (httpServer: HttpServer) => {
   return io;
 };
 
-// Helper functions to emit events from services
+
 export const emitRentalStarted = (io: SocketServer, userId: string, rental: any) => {
   io.to(`user:${userId}`).emit('rental:started', rental);
   io.to('admin').emit('rental:started', rental);

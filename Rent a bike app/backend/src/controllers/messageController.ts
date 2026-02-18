@@ -1,7 +1,8 @@
-import { Request, Response, NextFunction } from 'express';
+import { Response, NextFunction } from 'express';
 import * as messageService from '../services/messageService';
 import { AppError } from '../utils/errors';
 import { AuthRequest } from '../middleware/auth';
+import { emitNewMessage } from '../socket/socketHandler';
 
 export const sendMessage = async (
   req: AuthRequest,
@@ -17,6 +18,8 @@ export const sendMessage = async (
       req.user.id,
       req.body
     );
+    const io = req.app?.get('io');
+    if (io) emitNewMessage(io, req.user.id, message);
     res.status(201).json({
       success: true,
       message: 'Message sent successfully',
@@ -83,6 +86,8 @@ export const sendAdminMessage = async (
       req.user.id,
       req.body
     );
+    const io = req.app?.get('io');
+    if (io) emitNewMessage(io, userId, message);
     res.status(201).json({
       success: true,
       message: 'Message sent successfully',
@@ -113,7 +118,7 @@ export const getAllUserMessages = async (
   }
 };
 
-/** Admin: get all messages for a specific user (support conversation) */
+
 export const getMessagesForUser = async (
   req: AuthRequest,
   res: Response,

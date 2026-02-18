@@ -10,18 +10,21 @@ import logger from './utils/logger';
 
 const app: Application = express();
 
-// Security middleware
+
+app.set('trust proxy', 1);
+
+
 app.use(helmet({
   crossOriginResourcePolicy: { policy: "cross-origin" },
   crossOriginEmbedderPolicy: false,
 }));
 app.use(cors({
   origin: (origin, callback) => {
-    // In development, allow all origins for easier mobile testing
+    
     if (env.NODE_ENV === 'development') {
       callback(null, true);
     } else {
-      // In production, only allow specified origins
+      
       const allowedOrigins = [env.CORS_ORIGIN_MOBILE, env.CORS_ORIGIN_WEB];
       if (!origin || allowedOrigins.includes(origin)) {
         callback(null, true);
@@ -33,16 +36,16 @@ app.use(cors({
   credentials: true,
 }));
 
-// Body parsing middleware
+
 app.use(express.json({ limit: '1mb' }));
 app.use(express.urlencoded({ extended: true, limit: '1mb' }));
 
-// Rate limiting
+
 app.use('/api', apiRateLimiter);
 
-// Serve uploaded files with CORS headers
+
 app.use('/uploads', (req, res, next) => {
-  // Set CORS headers for static files
+  
   const origin = req.headers.origin;
   if (env.NODE_ENV === 'development' || 
       (origin && (origin === env.CORS_ORIGIN_MOBILE || origin === env.CORS_ORIGIN_WEB))) {
@@ -51,9 +54,9 @@ app.use('/uploads', (req, res, next) => {
   }
   next();
 }, express.static(path.join(__dirname, '../uploads')));
-// QR codes are served through API route with admin authentication
 
-// Health check (before API routes to avoid 404)
+
+
 app.get('/health', (req, res) => {
   res.json({ status: 'ok', timestamp: new Date().toISOString() });
 });
@@ -62,7 +65,7 @@ app.get('/api/health', (req, res) => {
   res.json({ status: 'ok', timestamp: new Date().toISOString() });
 });
 
-// API routes
+
 import bikeRoutes from './routes/bikeRoutes';
 import rentalRoutes from './routes/rentalRoutes';
 import parkingZoneRoutes from './routes/parkingZoneRoutes';
@@ -86,7 +89,7 @@ app.use('/api/notifications', notificationRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/upload', uploadRoutes);
 
-// 404 handler
+
 app.use((req, res) => {
   res.status(404).json({
     success: false,
@@ -94,7 +97,7 @@ app.use((req, res) => {
   });
 });
 
-// Error handler (must be last)
+
 app.use(errorHandler);
 
 export default app;

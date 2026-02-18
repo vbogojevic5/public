@@ -35,7 +35,7 @@ export const sendUserMessage = async (
     },
   });
 
-  // Notify admins of new message from user
+  
   const userName = `${message.user.firstName} ${message.user.lastName}`.trim() || message.user.email;
   const messagePreview =
     validatedData.messageText.length > 60
@@ -61,7 +61,7 @@ export const sendAdminMessage = async (
 ) => {
   const validatedData = sendMessageSchema.parse(data);
 
-  // Verify user exists
+  
   const user = await prisma.user.findUnique({
     where: { id: userId },
   });
@@ -90,7 +90,7 @@ export const sendAdminMessage = async (
     },
   });
 
-  // Notify user of new support message
+  
   const preview =
     validatedData.messageText.length > 80
       ? validatedData.messageText.slice(0, 80) + '...'
@@ -127,8 +127,8 @@ export const getMessages = async (userId: string) => {
 };
 
 export const getUnreadCount = async (userId: string) => {
-  // For now, we'll return 0 as we don't have a read/unread system
-  // This can be enhanced later with a read status field
+  
+  
   return 0;
 };
 
@@ -159,7 +159,7 @@ export const getAllUserMessages = async () => {
   return usersWithPreview;
 };
 
-/** Admin: get all messages for a specific user (conversation with support) */
+
 export const getMessagesForUserAsAdmin = async (userId: string) => {
   const messages = await prisma.message.findMany({
     where: { userId },

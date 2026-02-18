@@ -89,7 +89,7 @@ function Login() {
               }}
               onBlur={() => validateEmail(email)}
               className={emailError ? 'input-error' : ''}
-              placeholder="admin@rentabike.com"
+              placeholder="Enter your email address"
               required
               disabled={loading}
             />

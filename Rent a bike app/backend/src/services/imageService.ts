@@ -4,7 +4,7 @@ import fs from 'fs/promises';
 import env from '../config/env';
 import { AppError } from '../utils/errors';
 
-// Configure storage
+
 const storage = multer.diskStorage({
   destination: async (req, file, cb) => {
     const uploadDir = path.resolve(env.UPLOAD_DIR, 'images');
@@ -18,7 +18,7 @@ const storage = multer.diskStorage({
   },
 });
 
-// File filter
+
 const fileFilter = (req: any, file: Express.Multer.File, cb: multer.FileFilterCallback) => {
   const allowedTypes = env.ALLOWED_FILE_TYPES.split(',');
   const ext = path.extname(file.originalname).toLowerCase().substring(1);
@@ -30,7 +30,7 @@ const fileFilter = (req: any, file: Express.Multer.File, cb: multer.FileFilterCa
   }
 };
 
-// Configure multer
+
 export const upload = multer({
   storage,
   limits: {

@@ -5,11 +5,10 @@
   border-radius: var(--radius-md);
   overflow: hidden;
   box-shadow: var(--shadow-md);
-  margin-bottom: var(--spacing-lg);
   position: relative;
 }
 
-/* Bike pins – same style as mobile (colored circle with bike icon) */
+
 .bike-marker-icon {
   background: none !important;
   border: none !important;
@@ -67,6 +66,8 @@
 .legend-section {
   flex: 1;
   min-width: 200px;
+  justify-content: center;
+  align-items: center;
 }
 
 .legend-section h4 {
@@ -78,8 +79,10 @@
 
 .legend-items {
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
   gap: var(--typography-md);
+  justify-content: center;
+  align-items: center;
 }
 
 .legend-item {

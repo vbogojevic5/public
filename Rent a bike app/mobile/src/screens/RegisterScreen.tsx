@@ -131,7 +131,7 @@ export default function RegisterScreen() {
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >
-          {/* Header */}
+          {}
           <View style={styles.header}>
             <TouchableOpacity
               style={styles.backButton}
@@ -144,7 +144,7 @@ export default function RegisterScreen() {
             </TouchableOpacity>
           </View>
 
-          {/* Title Section */}
+          {}
           <View style={styles.titleSection}>
             <Text style={styles.title}>Create Account</Text>
             <Text style={styles.subtitle}>
@@ -152,7 +152,7 @@ export default function RegisterScreen() {
             </Text>
           </View>
 
-          {/* Form Section */}
+          {}
           <View style={styles.formSection}>
             <View style={styles.row}>
               <View style={styles.halfInput}>
@@ -269,7 +269,7 @@ export default function RegisterScreen() {
             />
           </View>
 
-          {/* Footer */}
+          {}
           <View style={styles.footer}>
             <Text style={styles.footerText}>Already have an account?</Text>
             <TouchableOpacity onPress={() => navigation.goBack()}>
@@ -277,7 +277,7 @@ export default function RegisterScreen() {
             </TouchableOpacity>
           </View>
 
-          {/* Terms */}
+          {}
           <Text style={styles.terms}>
             By creating an account, you agree to our{' '}
             <Text style={styles.termsLink}>Terms of Service</Text> and{' '}

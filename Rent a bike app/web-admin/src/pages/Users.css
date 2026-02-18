@@ -1,4 +1,9 @@
-/* Page-specific styles for Users page */
+
+
+.export-buttons {
+  display: flex;
+  gap: 0.75rem;
+}
 
 .user-email {
   font-weight: 500;
@@ -22,24 +27,6 @@
 .role-badge.role-admin {
   background: #f3e5f5;
   color: #7b1fa2;
-}
-
-.status-badge {
-  display: inline-block;
-  padding: 0.25rem 0.75rem;
-  border-radius: 12px;
-  font-size: 0.8rem;
-  font-weight: 600;
-}
-
-.status-badge.status-active {
-  background: #e8f5e9;
-  color: #2e7d32;
-}
-
-.status-badge.status-inactive {
-  background: #ffebee;
-  color: #c62828;
 }
 
 .verified-badge {
@@ -86,7 +73,7 @@
   padding: 1.5rem;
 }
 
-/* Reuse styles from Bikes.css for common elements */
+
 .page-loading,
 .page-error {
   display: flex;

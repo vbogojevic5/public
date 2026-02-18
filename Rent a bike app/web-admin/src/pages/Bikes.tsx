@@ -1,10 +1,13 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import api from '../services/api';
 import { formatPrice } from '../utils';
 import Icon from '../components/Icon';
+import LocationPicker from '../components/LocationPicker';
 import './Bikes.css';
+
+const DEFAULT_MAP_CENTER: [number, number] = [43.85, 18.35];
 
 interface Bike {
   id: string;
@@ -21,17 +24,29 @@ interface Bike {
 function Bikes() {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
+  const [searchInput, setSearchInput] = useState('');
   const [filters, setFilters] = useState({
     type: '',
     status: '',
-    search: '',
   });
   const [showAddModal, setShowAddModal] = useState(false);
   const [editingBike, setEditingBike] = useState<Bike | null>(null);
   const [qrBike, setQrBike] = useState<Bike | null>(null);
   const [qrImageUrl, setQrImageUrl] = useState<string | null>(null);
+  const [pickerLat, setPickerLat] = useState<number | null>(null);
+  const [pickerLng, setPickerLng] = useState<number | null>(null);
 
-  const { data: bikes, isLoading, error } = useQuery({
+  useEffect(() => {
+    if (editingBike) {
+      setPickerLat(editingBike.currentLatitude ?? null);
+      setPickerLng(editingBike.currentLongitude ?? null);
+    } else if (showAddModal) {
+      setPickerLat(null);
+      setPickerLng(null);
+    }
+  }, [showAddModal, editingBike]);
+
+  const { data: bikesData, isLoading, error } = useQuery({
     queryKey: ['bikes', filters],
     queryFn: async () => {
       const params: any = {};
@@ -39,20 +54,19 @@ function Bikes() {
       if (filters.status) params.status = filters.status;
       
       const response = await api.get('/bikes', { params });
-      let data = response.data.data || [];
-      
-      // Client-side search filter
-      if (filters.search) {
-        const searchLower = filters.search.toLowerCase();
-        data = data.filter((bike: Bike) =>
-          bike.bikeCode.toLowerCase().includes(searchLower) ||
-          bike.type.toLowerCase().includes(searchLower)
-        );
-      }
-      
-      return data;
+      return response.data.data || [];
     },
   });
+
+  const bikes = useMemo(() => {
+    const data = bikesData ?? [];
+    if (!searchInput.trim()) return data;
+    const searchLower = searchInput.toLowerCase();
+    return data.filter((bike: Bike) =>
+      bike.bikeCode.toLowerCase().includes(searchLower) ||
+      bike.type.toLowerCase().includes(searchLower)
+    );
+  }, [bikesData, searchInput]);
 
   const createMutation = useMutation({
     mutationFn: async (bikeData: any) => {
@@ -130,7 +144,7 @@ function Bikes() {
     }
   };
 
-  // Load QR image when modal opens; revoke object URL on close
+  
   const qrObjectUrlRef = useRef<string | null>(null);
   useEffect(() => {
     if (!qrBike?.id) {
@@ -163,17 +177,10 @@ function Bikes() {
     e.preventDefault();
     const formData = new FormData(e.currentTarget);
     
-    // Parse pricePerHour as number
     const pricePerHour = formData.get('pricePerHour');
     const pricePerHourNum = pricePerHour ? parseFloat(pricePerHour as string) : 0;
-    
-    // Parse startingPrice as number
     const startingPrice = formData.get('startingPrice');
     const startingPriceNum = startingPrice ? parseFloat(startingPrice as string) : 0;
-    
-    // Parse location coordinates
-    const latitude = formData.get('latitude');
-    const longitude = formData.get('longitude');
     
     const bikeData: any = {
       bikeCode: formData.get('bikeCode'),
@@ -183,10 +190,9 @@ function Bikes() {
       status: formData.get('status') || 'AVAILABLE',
     };
     
-    // Add location if provided
-    if (latitude && longitude) {
-      bikeData.currentLatitude = parseFloat(latitude as string);
-      bikeData.currentLongitude = parseFloat(longitude as string);
+    if (pickerLat != null && pickerLng != null) {
+      bikeData.currentLatitude = pickerLat;
+      bikeData.currentLongitude = pickerLng;
     }
 
     if (editingBike) {
@@ -264,8 +270,8 @@ function Bikes() {
           <input
             type="text"
             placeholder="Search by code or type..."
-            value={filters.search}
-            onChange={(e) => setFilters({ ...filters, search: e.target.value })}
+            value={searchInput}
+            onChange={(e) => setSearchInput(e.target.value)}
             className="filter-input"
           />
         </div>
@@ -298,7 +304,7 @@ function Bikes() {
         </div>
         <button
           className="btn-secondary"
-          onClick={() => setFilters({ type: '', status: '', search: '' })}
+          onClick={() => { setFilters({ type: '', status: '' }); setSearchInput(''); }}
         >
           Clear Filters
         </button>
@@ -401,7 +407,7 @@ function Bikes() {
           setShowAddModal(false);
           setEditingBike(null);
         }}>
-          <div className="modal-content" onClick={(e) => e.stopPropagation()}>
+          <div className="modal-content modal-content-with-map" onClick={(e) => e.stopPropagation()}>
             <div className="modal-header">
               <h2>{editingBike ? 'Edit Bike' : 'Add New Bike'}</h2>
               <button
@@ -426,75 +432,67 @@ function Bikes() {
                   placeholder="e.g., BIKE001"
                 />
               </div>
-              <div className="form-group">
-                <label htmlFor="type">Type *</label>
-                <select id="type" name="type" required defaultValue={editingBike?.type}>
-                  <option value="">Select type</option>
-                  <option value="CITY">City</option>
-                  <option value="ELECTRIC">Electric</option>
-                  <option value="MOUNTAIN">Mountain</option>
-                </select>
-              </div>
-              <div className="form-group">
-                <label htmlFor="pricePerHour">Price per Hour *</label>
-                <input
-                  id="pricePerHour"
-                  name="pricePerHour"
-                  type="number"
-                  step="0.01"
-                  min="0"
-                  required
-                  defaultValue={editingBike?.pricePerHour}
-                  placeholder="e.g., 5.00"
-                />
-              </div>
-              <div className="form-group">
-                <label htmlFor="startingPrice">Starting Price *</label>
-                <input
-                  id="startingPrice"
-                  name="startingPrice"
-                  type="number"
-                  step="0.01"
-                  min="0"
-                  required
-                  defaultValue={editingBike?.startingPrice || '0'}
-                  placeholder="e.g., 1.00"
-                />
-                <small>Initial fee when starting a rental</small>
-              </div>
-              {!editingBike && (
+              <div className="form-row">
                 <div className="form-group">
-                  <label htmlFor="status">Initial Status</label>
-                  <select id="status" name="status" defaultValue="AVAILABLE">
-                    <option value="AVAILABLE">Available</option>
-                    <option value="MAINTENANCE">Maintenance</option>
-                    <option value="OUT_OF_SERVICE">Out of Service</option>
+                  <label htmlFor="type">Type *</label>
+                  <select id="type" name="type" required defaultValue={editingBike?.type}>
+                    <option value="">Select type</option>
+                    <option value="CITY">City</option>
+                    <option value="ELECTRIC">Electric</option>
+                    <option value="MOUNTAIN">Mountain</option>
                   </select>
                 </div>
-              )}
-              <div className="form-group">
-                <label htmlFor="latitude">Latitude (optional)</label>
-                <input
-                  id="latitude"
-                  name="latitude"
-                  type="number"
-                  step="0.00000001"
-                  defaultValue={editingBike?.currentLatitude || ''}
-                  placeholder="e.g., 44.7866"
-                />
-                <small>Set the bike's location on the map</small>
+                {!editingBike && (
+                  <div className="form-group">
+                    <label htmlFor="status">Initial Status</label>
+                    <select id="status" name="status" defaultValue="AVAILABLE">
+                      <option value="AVAILABLE">Available</option>
+                      <option value="MAINTENANCE">Maintenance</option>
+                      <option value="OUT_OF_SERVICE">Out of Service</option>
+                    </select>
+                  </div>
+                )}
+              </div>
+              <div className="form-row">
+                <div className="form-group">
+                  <label htmlFor="pricePerHour">Price per Hour *</label>
+                  <input
+                    id="pricePerHour"
+                    name="pricePerHour"
+                    type="number"
+                    step="0.01"
+                    min="0"
+                    required
+                    defaultValue={editingBike?.pricePerHour}
+                    placeholder="e.g., 5.00"
+                  />
+                </div>
+                <div className="form-group">
+                  <label htmlFor="startingPrice">Starting Price *</label>
+                  <input
+                    id="startingPrice"
+                    name="startingPrice"
+                    type="number"
+                    step="0.01"
+                    min="0"
+                    required
+                    defaultValue={editingBike?.startingPrice || '0'}
+                    placeholder="e.g., 1.00"
+                  />
+                </div>
               </div>
               <div className="form-group">
-                <label htmlFor="longitude">Longitude (optional)</label>
-                <input
-                  id="longitude"
-                  name="longitude"
-                  type="number"
-                  step="0.00000001"
-                  defaultValue={editingBike?.currentLongitude || ''}
-                  placeholder="e.g., 20.4489"
+                <label>Location (optional)</label>
+                <LocationPicker
+                  latitude={pickerLat}
+                  longitude={pickerLng}
+                  onChange={(lat, lng) => {
+                    setPickerLat(lat);
+                    setPickerLng(lng);
+                  }}
+                  defaultCenter={DEFAULT_MAP_CENTER}
+                  hint="Map opens at your location. Double-click to place the pin, or drag the pin to adjust. Optional."
                 />
-                <small>Set the bike's location on the map</small>
               </div>
               <div className="form-actions">
                 <button
@@ -524,7 +522,7 @@ function Bikes() {
         </div>
       )}
 
-      {/* QR Code Modal */}
+      {}
       {qrBike && (
         <div className="modal-overlay" onClick={() => setQrBike(null)}>
           <div className="modal-content modal-qr" onClick={(e) => e.stopPropagation()}>

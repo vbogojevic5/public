@@ -1,0 +1,45 @@
+.location-picker {
+  width: 100%;
+}
+
+.location-picker-map {
+  width: 100%;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid #e0e0e0;
+}
+
+.location-picker-hint {
+  margin: 0.5rem 0 0 0;
+  font-size: 0.875rem;
+  color: #666;
+}
+
+.location-picker-coords {
+  margin: 0.25rem 0 0 0;
+  font-size: 0.8rem;
+  font-family: monospace;
+  color: #667eea;
+}
+
+
+.location-picker-pin {
+  background: none !important;
+  border: none !important;
+}
+
+.location-picker-pin-inner {
+  width: 24px;
+  height: 24px;
+  margin-left: -12px;
+  margin-top: -12px;
+  background: #667eea;
+  border: 3px solid white;
+  border-radius: 50%;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+  cursor: grab;
+}
+
+.location-picker-pin-inner:active {
+  cursor: grabbing;
+}

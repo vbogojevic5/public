@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import api from '../services/api';
 import { formatDate } from '../utils';
@@ -19,29 +19,18 @@ interface User {
 
 function Users() {
   const queryClient = useQueryClient();
+  const [searchInput, setSearchInput] = useState('');
   const [filters, setFilters] = useState({
-    search: '',
     role: '',
     status: '',
   });
   const [selectedUser, setSelectedUser] = useState<User | null>(null);
 
-  const { data: users, isLoading, error } = useQuery({
+  const { data: usersData, isLoading, error } = useQuery({
     queryKey: ['users', filters],
     queryFn: async () => {
       const response = await api.get('/admin/users');
       let data = response.data.data || [];
-      
-      // Client-side filtering
-      if (filters.search) {
-        const searchLower = filters.search.toLowerCase();
-        data = data.filter((user: User) =>
-          user.email.toLowerCase().includes(searchLower) ||
-          user.firstName.toLowerCase().includes(searchLower) ||
-          user.lastName.toLowerCase().includes(searchLower) ||
-          (user.phone && user.phone.includes(searchLower))
-        );
-      }
       
       if (filters.role) {
         data = data.filter((user: User) => user.role === filters.role);
@@ -56,6 +45,18 @@ function Users() {
     },
   });
 
+  const users = useMemo(() => {
+    const data = usersData ?? [];
+    if (!searchInput.trim()) return data;
+    const searchLower = searchInput.toLowerCase();
+    return data.filter((user: User) =>
+      user.email.toLowerCase().includes(searchLower) ||
+      user.firstName.toLowerCase().includes(searchLower) ||
+      user.lastName.toLowerCase().includes(searchLower) ||
+      (user.phone && user.phone.includes(searchLower))
+    );
+  }, [usersData, searchInput]);
+
   const statusMutation = useMutation({
     mutationFn: async ({ id, isActive }: { id: string; isActive: boolean }) => {
       const response = await api.patch(`/admin/users/${id}/status`, { isActive });
@@ -69,6 +70,26 @@ function Users() {
       alert(error.response?.data?.message || 'Failed to update user status');
     },
   });
+
+  const handleExport = async (format: 'csv' | 'json') => {
+    try {
+      const response = await api.get(`/admin/export/users/${format}`, {
+        responseType: 'blob',
+      });
+
+      const blob = new Blob([response.data]);
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `users.${format}`;
+      document.body.appendChild(a);
+      a.click();
+      window.URL.revokeObjectURL(url);
+      document.body.removeChild(a);
+    } catch (error) {
+      alert('Failed to export users');
+    }
+  };
 
   const handleStatusToggle = (user: User) => {
     const action = user.isActive ? 'deactivate' : 'activate';
@@ -100,6 +121,14 @@ function Users() {
         <div>
           <h1>User Management</h1>
         </div>
+        <div className="export-buttons">
+          <button className="btn-secondary" onClick={() => handleExport('csv')}>
+            Export CSV
+          </button>
+          <button className="btn-secondary" onClick={() => handleExport('json')}>
+            Export JSON
+          </button>
+        </div>
       </div>
 
       <div className="filters-section">
@@ -108,8 +137,8 @@ function Users() {
           <input
             type="text"
             placeholder="Search by email, name, or phone..."
-            value={filters.search}
-            onChange={(e) => setFilters({ ...filters, search: e.target.value })}
+            value={searchInput}
+            onChange={(e) => setSearchInput(e.target.value)}
             className="filter-input"
           />
         </div>
@@ -139,7 +168,7 @@ function Users() {
         </div>
         <button
           className="btn-secondary"
-          onClick={() => setFilters({ search: '', role: '', status: '' })}
+          onClick={() => { setFilters({ role: '', status: '' }); setSearchInput(''); }}
         >
           Clear Filters
         </button>

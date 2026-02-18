@@ -1,8 +1,8 @@
 import { Platform } from 'react-native';
 import * as SecureStore from 'expo-secure-store';
 
-// Storage utility that works on both web and native
-// Web uses localStorage, native uses SecureStore
+
+
 
 const isWeb = Platform.OS === 'web';
 console.log('[Storage] Module loaded, platform:', Platform.OS, 'isWeb:', isWeb);

@@ -1,8 +1,11 @@
-import { useState } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import api from '../services/api';
 import Icon from '../components/Icon';
+import LocationPicker from '../components/LocationPicker';
 import './ParkingZones.css';
+
+const DEFAULT_MAP_CENTER: [number, number] = [43.85, 18.35];
 
 interface ParkingZone {
   id: string;
@@ -15,16 +18,57 @@ interface ParkingZone {
 
 function ParkingZones() {
   const queryClient = useQueryClient();
+  const [searchInput, setSearchInput] = useState('');
+  const [radiusFilter, setRadiusFilter] = useState<'equal' | 'higher' | 'lower'>('equal');
+  const [radiusValue, setRadiusValue] = useState('');
   const [showAddModal, setShowAddModal] = useState(false);
   const [editingZone, setEditingZone] = useState<ParkingZone | null>(null);
+  const [pickerLat, setPickerLat] = useState<number | null>(null);
+  const [pickerLng, setPickerLng] = useState<number | null>(null);
 
-  const { data: zones, isLoading, error } = useQuery({
+  useEffect(() => {
+    if (editingZone) {
+      setPickerLat(Number(editingZone.latitude));
+      setPickerLng(Number(editingZone.longitude));
+    } else if (showAddModal) {
+      setPickerLat(DEFAULT_MAP_CENTER[0]);
+      setPickerLng(DEFAULT_MAP_CENTER[1]);
+    }
+  }, [showAddModal, editingZone]);
+
+  const { data: zonesData, isLoading, error } = useQuery({
     queryKey: ['parkingZones'],
     queryFn: async () => {
       const response = await api.get('/parking-zones');
       return response.data.data || [];
     },
   });
+
+  const zones = useMemo(() => {
+    const data = zonesData ?? [];
+    let filtered = data;
+
+    if (searchInput.trim()) {
+      const searchLower = searchInput.toLowerCase();
+      filtered = filtered.filter((zone: ParkingZone) =>
+        zone.name.toLowerCase().includes(searchLower) ||
+        (zone.description && zone.description.toLowerCase().includes(searchLower))
+      );
+    }
+
+    if (radiusValue.trim()) {
+      const r = parseInt(radiusValue, 10);
+      if (!isNaN(r) && r >= 0) {
+        filtered = filtered.filter((zone: ParkingZone) => {
+          if (radiusFilter === 'equal') return zone.radius === r;
+          if (radiusFilter === 'higher') return zone.radius > r;
+          return zone.radius < r;
+        });
+      }
+    }
+
+    return filtered;
+  }, [zonesData, searchInput, radiusFilter, radiusValue]);
 
   const createMutation = useMutation({
     mutationFn: async (zoneData: any) => {
@@ -72,11 +116,15 @@ function ParkingZones() {
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (pickerLat == null || pickerLng == null) {
+      alert('Please click on the map to set the parking zone location.');
+      return;
+    }
     const formData = new FormData(e.currentTarget);
     const zoneData = {
       name: formData.get('name'),
-      latitude: parseFloat(formData.get('latitude') as string),
-      longitude: parseFloat(formData.get('longitude') as string),
+      latitude: pickerLat,
+      longitude: pickerLng,
       radius: parseInt(formData.get('radius') as string),
       description: formData.get('description') || undefined,
     };
@@ -125,6 +173,52 @@ function ParkingZones() {
           }}
         >
           + Add New Zone
+        </button>
+      </div>
+
+      <div className="filters-section">
+        <div className="filter-group">
+          <label>Search</label>
+          <input
+            type="text"
+            placeholder="Search by name or description..."
+            value={searchInput}
+            onChange={(e) => setSearchInput(e.target.value)}
+            className="filter-input"
+          />
+        </div>
+        <div className="filter-group">
+          <label>Radius filter</label>
+          <select
+            value={radiusFilter}
+            onChange={(e) => setRadiusFilter(e.target.value as 'equal' | 'higher' | 'lower')}
+            className="filter-select"
+          >
+            <option value="equal">Equal</option>
+            <option value="higher">Higher than</option>
+            <option value="lower">Lower than</option>
+          </select>
+        </div>
+        <div className="filter-group">
+          <label>Radius (m)</label>
+          <input
+            type="number"
+            min="0"
+            placeholder="e.g. 50"
+            value={radiusValue}
+            onChange={(e) => setRadiusValue(e.target.value)}
+            className="filter-input"
+          />
+        </div>
+        <button
+          className="btn-secondary"
+          onClick={() => {
+            setSearchInput('');
+            setRadiusFilter('equal');
+            setRadiusValue('');
+          }}
+        >
+          Clear Filters
         </button>
       </div>
 
@@ -190,7 +284,7 @@ function ParkingZones() {
           setShowAddModal(false);
           setEditingZone(null);
         }}>
-          <div className="modal-content" onClick={(e) => e.stopPropagation()}>
+          <div className="modal-content modal-content-with-map" onClick={(e) => e.stopPropagation()}>
             <div className="modal-header">
               <h2>{editingZone ? 'Edit Parking Zone' : 'Add New Parking Zone'}</h2>
               <button
@@ -203,88 +297,78 @@ function ParkingZones() {
                 <Icon name="close" size={20} />
               </button>
             </div>
-            <form onSubmit={handleSubmit} className="zone-form">
-              <div className="form-group">
-                <label htmlFor="name">Zone Name *</label>
-                <input
-                  id="name"
-                  name="name"
-                  type="text"
-                  required
-                  defaultValue={editingZone?.name}
-                  placeholder="e.g., Central Park Zone"
-                />
-              </div>
-              <div className="form-group">
-                <label htmlFor="latitude">Latitude *</label>
-                <input
-                  id="latitude"
-                  name="latitude"
-                  type="number"
-                  step="any"
-                  required
-                  defaultValue={editingZone?.latitude ? Number(editingZone.latitude) : undefined}
-                  placeholder="e.g., 40.7128"
-                />
-              </div>
-              <div className="form-group">
-                <label htmlFor="longitude">Longitude *</label>
-                <input
-                  id="longitude"
-                  name="longitude"
-                  type="number"
-                  step="any"
-                  required
-                  defaultValue={editingZone?.longitude ? Number(editingZone.longitude) : undefined}
-                  placeholder="e.g., -74.0060"
-                />
-              </div>
-              <div className="form-group">
-                <label htmlFor="radius">Radius (meters) *</label>
-                <input
-                  id="radius"
-                  name="radius"
-                  type="number"
-                  min="1"
-                  required
-                  defaultValue={editingZone?.radius}
-                  placeholder="e.g., 50"
-                />
-              </div>
-              <div className="form-group">
-                <label htmlFor="description">Description</label>
-                <textarea
-                  id="description"
-                  name="description"
-                  rows={3}
-                  defaultValue={editingZone?.description}
-                  placeholder="Optional description of the parking zone"
-                />
-              </div>
-              <div className="form-actions">
-                <button
-                  type="button"
-                  className="btn-secondary"
-                  onClick={() => {
-                    setShowAddModal(false);
-                    setEditingZone(null);
-                  }}
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  className="btn-primary"
-                  disabled={createMutation.isPending || updateMutation.isPending}
-                >
-                  {createMutation.isPending || updateMutation.isPending
-                    ? 'Saving...'
-                    : editingZone
-                    ? 'Update Zone'
-                    : 'Create Zone'}
-                </button>
-              </div>
-            </form>
+            <div className="details">
+              <form onSubmit={handleSubmit} className="zone-form">
+                <div className="form-group">
+                  <label htmlFor="name">Zone Name *</label>
+                  <input
+                    id="name"
+                    name="name"
+                    type="text"
+                    required
+                    defaultValue={editingZone?.name}
+                    placeholder="e.g., Central Park Zone"
+                  />
+                </div>
+                <div className="form-group">
+                  <label>Location *</label>
+                  <LocationPicker
+                    latitude={pickerLat}
+                    longitude={pickerLng}
+                    onChange={(lat, lng) => {
+                      setPickerLat(lat);
+                      setPickerLng(lng);
+                    }}
+                    defaultCenter={DEFAULT_MAP_CENTER}
+                  />
+                </div>
+                <div className="form-group">
+                  <label htmlFor="radius">Radius (meters) *</label>
+                  <input
+                    id="radius"
+                    name="radius"
+                    type="number"
+                    min="1"
+                    required
+                    defaultValue={editingZone?.radius}
+                    placeholder="e.g., 50"
+                  />
+                </div>
+                <div className="form-group">
+                  <label htmlFor="description">Description</label>
+                  <textarea
+                    id="description"
+                    name="description"
+                    rows={3}
+                    defaultValue={editingZone?.description}
+                    placeholder="Optional description of the parking zone"
+                  />
+                </div>
+                <div className="form-actions">
+                  <button
+                    type="button"
+                    className="btn-secondary"
+                    onClick={() => {
+                      setShowAddModal(false);
+                      setEditingZone(null);
+                    }}
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    className="btn-primary"
+                    disabled={createMutation.isPending || updateMutation.isPending}
+                  >
+                    {createMutation.isPending || updateMutation.isPending
+                      ? 'Saving...'
+                      : editingZone
+                      ? 'Update Zone'
+                      : 'Create Zone'}
+                    </button>
+                  </div>
+                </form>
+            </div>
           </div>
         </div>
       )}

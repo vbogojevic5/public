@@ -28,8 +28,8 @@ export const getAllBikes = async (filters: {
   status?: BikeStatus;
   latitude?: number;
   longitude?: number;
-  radius?: number; // in meters
-  userId?: string; // Optional: filter out bikes reserved by other users
+  radius?: number; 
+  userId?: string; 
 }) => {
   const where: any = {};
 
@@ -41,11 +41,11 @@ export const getAllBikes = async (filters: {
     where.status = filters.status;
   }
 
-  // If location filters are provided, filter by proximity
+  
   if (filters.latitude && filters.longitude && filters.radius) {
-    // This is a simplified approach. For production, use PostGIS for proper geospatial queries
+    
     where.currentLatitude = {
-      gte: filters.latitude - (filters.radius / 111000), // rough conversion
+      gte: filters.latitude - (filters.radius / 111000), 
       lte: filters.latitude + (filters.radius / 111000),
     };
     where.currentLongitude = {
@@ -61,7 +61,7 @@ export const getAllBikes = async (filters: {
         where: {
           status: ReservationStatus.ACTIVE,
           expiryTime: {
-            gt: new Date(), // Not expired
+            gt: new Date(), 
           },
         },
       },
@@ -69,23 +69,23 @@ export const getAllBikes = async (filters: {
     orderBy: { createdAt: 'desc' },
   });
 
-  // Filter out bikes that are reserved by other users
+  
   const filteredBikes = filters.userId
     ? bikes.filter((bike) => {
-        // If bike has active reservations
+        
         if (bike.reservations && bike.reservations.length > 0) {
-          // Only show if reserved by current user
+          
           return bike.reservations.some((res) => res.userId === filters.userId);
         }
-        // No reservations, show the bike
+        
         return true;
       })
     : bikes.filter((bike) => {
-        // If no userId provided, exclude all bikes with active reservations
+        
         return !bike.reservations || bike.reservations.length === 0;
       });
 
-  // Remove reservations from the result
+  
   return filteredBikes.map(({ reservations, ...bike }) => bike);
 };
 
@@ -104,7 +104,7 @@ export const getBikeById = async (id: string) => {
 export const createBike = async (data: z.infer<typeof createBikeSchema>) => {
   const validatedData = createBikeSchema.parse(data);
 
-  // Check if bike code already exists
+  
   const existingBike = await prisma.bike.findUnique({
     where: { bikeCode: validatedData.bikeCode },
   });
@@ -117,15 +117,15 @@ export const createBike = async (data: z.infer<typeof createBikeSchema>) => {
     data: validatedData,
   });
 
-  // Auto-generate QR code for the new bike
+  
   try {
     await qrService.generateQRCode(bike.id);
   } catch (error) {
-    // Log error but don't fail bike creation if QR generation fails
+    
     console.error(`Failed to generate QR code for bike ${bike.id}:`, error);
   }
 
-  // Fetch bike with QR code URL
+  
   const bikeWithQR = await prisma.bike.findUnique({
     where: { id: bike.id },
   });
@@ -137,7 +137,7 @@ export const updateBike = async (
   id: string,
   data: z.infer<typeof updateBikeSchema>
 ) => {
-  // Check if bike exists
+  
   const existingBike = await prisma.bike.findUnique({
     where: { id },
   });
@@ -217,15 +217,15 @@ export const deleteBike = async (id: string) => {
 export const getNearbyBikes = async (
   latitude: number,
   longitude: number,
-  radius: number = 5000, // default 5km
-  userId?: string // Optional: filter out bikes reserved by other users
+  radius: number = 5000, 
+  userId?: string 
 ) => {
-  // Simplified proximity search
-  // For production, use PostGIS for proper geospatial queries
-  const latRange = radius / 111000; // rough conversion to degrees
+  
+  
+  const latRange = radius / 111000; 
   const lngRange = radius / (111000 * Math.cos(latitude * Math.PI / 180));
 
-  // Get all bikes in the area
+  
   const bikes = await prisma.bike.findMany({
     where: {
       status: BikeStatus.AVAILABLE,
@@ -243,33 +243,33 @@ export const getNearbyBikes = async (
         where: {
           status: ReservationStatus.ACTIVE,
           expiryTime: {
-            gt: new Date(), // Not expired
+            gt: new Date(), 
           },
         },
       },
     },
   });
 
-  // Filter out bikes that are reserved by other users
-  // If userId is provided, only exclude bikes reserved by someone else
-  // Bikes reserved by the current user should still be visible
+  
+  
+  
   const filteredBikes = userId
     ? bikes.filter((bike) => {
-        // If bike has active reservations
+        
         if (bike.reservations && bike.reservations.length > 0) {
-          // Only show if reserved by current user
+          
           return bike.reservations.some((res) => res.userId === userId);
         }
-        // No reservations, show the bike
+        
         return true;
       })
     : bikes.filter((bike) => {
-        // If no userId provided, exclude all bikes with active reservations
+        
         return !bike.reservations || bike.reservations.length === 0;
       });
 
-  // Calculate distances and sort
-  // Remove reservations from the result (they were only used for filtering)
+  
+  
   const bikesWithDistance = filteredBikes.map((bike) => {
     const { reservations, ...bikeWithoutReservations } = bike;
     
@@ -294,14 +294,14 @@ export const getNearbyBikes = async (
   });
 };
 
-// Haversine formula to calculate distance between two coordinates
+
 function calculateDistance(
   lat1: number,
   lon1: number,
   lat2: number,
   lon2: number
 ): number {
-  const R = 6371000; // Earth's radius in meters
+  const R = 6371000; 
   const dLat = ((lat2 - lat1) * Math.PI) / 180;
   const dLon = ((lon2 - lon1) * Math.PI) / 180;
   const a =
@@ -311,5 +311,5 @@ function calculateDistance(
       Math.sin(dLon / 2) *
       Math.sin(dLon / 2);
   const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-  return R * c; // Distance in meters
+  return R * c; 
 }

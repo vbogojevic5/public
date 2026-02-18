@@ -1,13 +1,13 @@
-/**
- * Date formatting utilities
- * Format: DD/MM/YYYY
- */
 
-/**
- * Format a date to DD/MM/YYYY format
- * @param date - Date object or ISO string
- * @returns Formatted date string (DD/MM/YYYY)
- */
+
+
+
+
+
+
+
+
+
 export const formatDate = (date: Date | string): string => {
   const d = typeof date === 'string' ? new Date(date) : date;
   
@@ -22,11 +22,11 @@ export const formatDate = (date: Date | string): string => {
   return `${day}/${month}/${year}`;
 };
 
-/**
- * Format a date with time to DD/MM/YYYY HH:MM format
- * @param date - Date object or ISO string
- * @returns Formatted date string (DD/MM/YYYY HH:MM)
- */
+
+
+
+
+
 export const formatDateTime = (date: Date | string): string => {
   const d = typeof date === 'string' ? new Date(date) : date;
   
@@ -43,11 +43,11 @@ export const formatDateTime = (date: Date | string): string => {
   return `${day}/${month}/${year} ${hours}:${minutes}`;
 };
 
-/**
- * Format a date with full time to DD/MM/YYYY HH:MM:SS format
- * @param date - Date object or ISO string
- * @returns Formatted date string (DD/MM/YYYY HH:MM:SS)
- */
+
+
+
+
+
 export const formatDateTimeFull = (date: Date | string): string => {
   const d = typeof date === 'string' ? new Date(date) : date;
   

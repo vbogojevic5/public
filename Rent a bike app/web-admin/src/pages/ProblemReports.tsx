@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import api, { BACKEND_BASE_URL } from '../services/api';
@@ -30,36 +30,35 @@ function ProblemReports() {
   const [searchParams] = useSearchParams();
   const reportIdFromUrl = searchParams.get('reportId');
   const queryClient = useQueryClient();
+  const [searchInput, setSearchInput] = useState('');
   const [filters, setFilters] = useState({
     status: '',
-    search: '',
   });
   const [selectedReport, setSelectedReport] = useState<ProblemReport | null>(null);
 
-  const { data: reports, isLoading, error } = useQuery({
+  const { data: reportsData, isLoading, error } = useQuery({
     queryKey: ['problemReports', filters],
     queryFn: async () => {
       const params: any = {};
       if (filters.status) params.status = filters.status;
       
       const response = await api.get('/problems/all', { params });
-      let data = response.data.data || [];
-      
-      // Client-side search filter
-      if (filters.search) {
-        const searchLower = filters.search.toLowerCase();
-        data = data.filter((report: ProblemReport) =>
-          report.user.email.toLowerCase().includes(searchLower) ||
-          report.description.toLowerCase().includes(searchLower) ||
-          (report.bike && report.bike.bikeCode.toLowerCase().includes(searchLower))
-        );
-      }
-      
-      return data;
+      return response.data.data || [];
     },
   });
 
-  // Open specific report from URL (e.g. from notification click)
+  const reports = useMemo(() => {
+    const data = reportsData ?? [];
+    if (!searchInput.trim()) return data;
+    const searchLower = searchInput.toLowerCase();
+    return data.filter((report: ProblemReport) =>
+      report.user.email.toLowerCase().includes(searchLower) ||
+      report.description.toLowerCase().includes(searchLower) ||
+      (report.bike && report.bike.bikeCode.toLowerCase().includes(searchLower))
+    );
+  }, [reportsData, searchInput]);
+
+  
   useEffect(() => {
     if (reportIdFromUrl && reports && reports.length > 0) {
       const report = reports.find((r: ProblemReport) => r.id === reportIdFromUrl);
@@ -119,8 +118,8 @@ function ProblemReports() {
           <input
             type="text"
             placeholder="Search by user, bike, or description..."
-            value={filters.search}
-            onChange={(e) => setFilters({ ...filters, search: e.target.value })}
+            value={searchInput}
+            onChange={(e) => setSearchInput(e.target.value)}
             className="filter-input"
           />
         </div>
@@ -139,7 +138,7 @@ function ProblemReports() {
         </div>
         <button
           className="btn-secondary"
-          onClick={() => setFilters({ status: '', search: '' })}
+          onClick={() => { setFilters({ status: '' }); setSearchInput(''); }}
         >
           Clear Filters
         </button>
@@ -214,7 +213,7 @@ function ProblemReports() {
                 <Icon name="close" size={20} />
               </button>
             </div>
-            <div className="problem-details">
+            <div className="details">
               <div className="details-grid">
                 <div className="detail-section">
                   <h3>Report Information</h3>

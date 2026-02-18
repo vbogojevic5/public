@@ -1,14 +1,14 @@
-// @ts-ignore - decimal.js types not available
+
 import Decimal from 'decimal.js';
 import * as parkingZoneService from './parkingZoneService';
 
 export const validateGPS = (latitude: number, longitude: number): boolean => {
-  // Validate latitude range: -90 to 90
+  
   if (latitude < -90 || latitude > 90) {
     return false;
   }
 
-  // Validate longitude range: -180 to 180
+  
   if (longitude < -180 || longitude > 180) {
     return false;
   }
@@ -22,7 +22,7 @@ export const calculateDistance = (
   lat2: number,
   lon2: number
 ): number => {
-  const R = 6371000; // Earth's radius in meters
+  const R = 6371000; 
   const dLat = ((lat2 - lat1) * Math.PI) / 180;
   const dLon = ((lon2 - lon1) * Math.PI) / 180;
   const a =
@@ -32,7 +32,7 @@ export const calculateDistance = (
       Math.sin(dLon / 2) *
       Math.sin(dLon / 2);
   const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-  return R * c; // Distance in meters
+  return R * c; 
 };
 
 export const isLocationInParkingZone = async (

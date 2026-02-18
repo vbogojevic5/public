@@ -3,16 +3,16 @@ import prisma from '../config/database';
 import { AppError } from '../utils/errors';
 import { PaymentType } from '@prisma/client';
 import * as notificationService from './notificationService';
-// @ts-ignore - decimal.js types not available
+
 import Decimal from 'decimal.js';
 
-// Note: Stripe integration would go here
-// For now, we'll create the structure for payment methods and credit system
+
+
 
 const addPaymentMethodSchema = z.object({
   paymentType: z.nativeEnum(PaymentType),
   token: z.string().optional(),
-  // Card fields (for dev; cards not used until production)
+  
   cardNumber: z.string().optional(),
   expiryMonth: z.number().min(1).max(12).optional(),
   expiryYear: z.number().min(2020).max(2100).optional(),
@@ -38,7 +38,7 @@ export const addPaymentMethod = async (
     cardLast4 = num.slice(-4);
     expiryMonth = validatedData.expiryMonth ?? null;
     expiryYear = validatedData.expiryYear ?? null;
-    // Dev only: store number + cvc in token (never use in production)
+    
     token = JSON.stringify({
       number: num,
       cvc: validatedData.cvc ?? '',
@@ -112,7 +112,7 @@ export const processPayment = async (
   rentalId: string,
   amount: Decimal
 ) => {
-  // Find rental
+  
   const rental = await prisma.rental.findUnique({
     where: { id: rentalId },
   });
@@ -129,7 +129,7 @@ export const processPayment = async (
     throw new AppError('Rental is not completed', 400);
   }
 
-  // Get default payment method
+  
   const paymentMethod = await prisma.userPaymentMethod.findFirst({
     where: {
       userId,
@@ -141,15 +141,15 @@ export const processPayment = async (
     throw new AppError('No payment method found', 400);
   }
 
-  // TODO: Integrate with Stripe here
-  // For now, we'll just mark the payment as processed
-  // In production, you would:
-  // 1. Use Stripe API to charge the card
-  // 2. Handle webhooks for payment confirmation
-  // 3. Update rental with payment status
+  
+  
+  
+  
+  
+  
 
-  // Simulate payment processing
-  const paymentProcessed = true; // In production, this would be the result from Stripe
+  
+  const paymentProcessed = true; 
 
   if (!paymentProcessed) {
     throw new AppError('Payment processing failed', 400);
@@ -170,7 +170,7 @@ export const depositCredits = async (
     throw new AppError('Amount must be positive', 400);
   }
 
-  // Get or create user credits
+  
   let userCredits = await prisma.userCredits.findUnique({
     where: { userId },
   });
@@ -184,7 +184,7 @@ export const depositCredits = async (
     });
   }
 
-  // Update balance
+  
   const newBalance = new Decimal(userCredits.balance).plus(amount);
 
   await prisma.userCredits.update({
@@ -192,7 +192,7 @@ export const depositCredits = async (
     data: { balance: newBalance },
   });
 
-  // Create transaction record
+  
   await prisma.creditTransaction.create({
     data: {
       userId,
@@ -201,7 +201,7 @@ export const depositCredits = async (
     },
   });
 
-  // Notify user that credits were added
+  
   await notificationService
     .createNotification(
       userId,
@@ -224,7 +224,7 @@ export const getCreditBalance = async (userId: string) => {
   });
 
   if (!userCredits) {
-    // Create credits account if it doesn't exist
+    
     userCredits = await prisma.userCredits.create({
       data: {
         userId,
@@ -243,7 +243,7 @@ export const useCreditsForRental = async (
   rentalId: string,
   amount: Decimal
 ) => {
-  // Get user credits
+  
   const userCredits = await prisma.userCredits.findUnique({
     where: { userId },
   });
@@ -258,7 +258,7 @@ export const useCreditsForRental = async (
     throw new AppError('Insufficient credits', 400);
   }
 
-  // Deduct credits
+  
   const newBalance = currentBalance.minus(amount);
 
   await prisma.userCredits.update({
@@ -266,7 +266,7 @@ export const useCreditsForRental = async (
     data: { balance: newBalance },
   });
 
-  // Create transaction record
+  
   await prisma.creditTransaction.create({
     data: {
       userId,

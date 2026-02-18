@@ -9,7 +9,7 @@ interface IconProps {
   strokeWidth?: number;
 }
 
-// Tab Bar Icons – bike shape matches web admin map pin
+
 export const BikeIcon: React.FC<IconProps> = ({
   size = 24,
   color = colors.text,
@@ -85,7 +85,7 @@ export const UserIcon: React.FC<IconProps> = ({
   </Svg>
 );
 
-// Action Icons
+
 export const QRCodeIcon: React.FC<IconProps> = ({ 
   size = 24, 
   color = colors.text,
@@ -475,7 +475,7 @@ export const StopIcon: React.FC<IconProps> = ({
   </Svg>
 );
 
-// Empty State Icons (larger, decorative)
+
 export const EmptyHistoryIcon: React.FC<{ size?: number; color?: string }> = ({ 
   size = 120, 
   color = colors.primaryLight 

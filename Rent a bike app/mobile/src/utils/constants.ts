@@ -1,9 +1,9 @@
-/**
- * API endpoint constants
- */
+
+
+
 
 export const API_ENDPOINTS = {
-  // Auth
+  
   AUTH: {
     LOGIN: '/auth/login',
     REGISTER: '/auth/register',
@@ -12,14 +12,14 @@ export const API_ENDPOINTS = {
     ME: '/auth/me',
   },
   
-  // Bikes
+  
   BIKES: {
     LIST: '/bikes',
     NEARBY: '/bikes/nearby',
     DETAIL: (id: string) => `/bikes/${id}`,
   },
   
-  // Rentals
+  
   RENTALS: {
     START: '/rentals/start',
     END: '/rentals/end',
@@ -27,7 +27,7 @@ export const API_ENDPOINTS = {
     HISTORY: '/rentals/history',
   },
   
-  // Reservations
+  
   RESERVATIONS: {
     CREATE: '/reservations',
     ACTIVE: '/reservations/active',
@@ -35,14 +35,14 @@ export const API_ENDPOINTS = {
     CONVERT: (id: string) => `/reservations/${id}/convert`,
   },
   
-  // Parking Zones
+  
   PARKING_ZONES: {
     LIST: '/parking-zones',
     NEAREST: '/parking-zones/nearest',
     VALIDATE: '/parking-zones/validate',
   },
   
-  // Problems
+  
   PROBLEMS: {
     CREATE: '/problems',
     LIST: '/problems',
@@ -50,14 +50,14 @@ export const API_ENDPOINTS = {
     UPDATE_STATUS: (id: string) => `/problems/${id}/status`,
   },
   
-  // Messages
+  
   MESSAGES: {
     SEND: '/messages',
     LIST: '/messages',
     UNREAD_COUNT: '/messages/unread-count',
   },
   
-  // Payments
+  
   PAYMENTS: {
     ADD_METHOD: '/payments/add-method',
     METHODS: '/payments/methods',
@@ -68,7 +68,7 @@ export const API_ENDPOINTS = {
     },
   },
   
-  // Notifications
+  
   NOTIFICATIONS: {
     LIST: '/notifications',
     MARK_READ: (id: string) => `/notifications/${id}/read`,
@@ -76,9 +76,9 @@ export const API_ENDPOINTS = {
   },
 } as const;
 
-/**
- * Error messages
- */
+
+
+
 export const ERROR_MESSAGES = {
   NETWORK_ERROR: 'Network error. Please check your connection.',
   UNAUTHORIZED: 'You are not authorized. Please login again.',
@@ -89,9 +89,9 @@ export const ERROR_MESSAGES = {
   UNKNOWN_ERROR: 'An unknown error occurred.',
 } as const;
 
-/**
- * Validation rules
- */
+
+
+
 export const VALIDATION_RULES = {
   PASSWORD: {
     MIN_LENGTH: 8,
@@ -108,5 +108,5 @@ export const VALIDATION_RULES = {
   },
 } as const;
 
-/** Minimum credit balance (USD) required to start a rental */
+
 export const MIN_CREDITS_TO_START_RENTAL = 10;

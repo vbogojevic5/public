@@ -4,7 +4,11 @@
     "slug": "rent-a-bike",
     "version": "1.0.0",
     "orientation": "portrait",
-    "platforms": ["ios", "android", "web"],
+    "platforms": [
+      "ios",
+      "android",
+      "web"
+    ],
     "userInterfaceStyle": "light",
     "splash": {
       "resizeMode": "contain",
@@ -26,7 +30,11 @@
         "CAMERA",
         "LOCATION",
         "ACCESS_FINE_LOCATION",
-        "ACCESS_COARSE_LOCATION"
+        "ACCESS_COARSE_LOCATION",
+        "android.permission.ACCESS_COARSE_LOCATION",
+        "android.permission.ACCESS_FINE_LOCATION",
+        "android.permission.CAMERA",
+        "android.permission.RECORD_AUDIO"
       ]
     },
     "plugins": [
@@ -41,12 +49,24 @@
         {
           "cameraPermission": "Allow Rent a Bike to access your camera to scan QR codes."
         }
+      ],
+      [
+        "expo-notifications",
+        {
+          "sounds": []
+        }
       ]
     ],
     "scheme": "rentabike",
+    "extra": {
+      "eas": {
+        "projectId": "1866d7ee-a43b-4108-b90f-cf769259f918"
+      }
+    },
     "web": {
       "bundler": "metro",
       "output": "single"
-    }
+    },
+    "owner": "vbogojevic5"
   }
 }

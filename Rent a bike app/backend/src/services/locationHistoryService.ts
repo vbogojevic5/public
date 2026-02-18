@@ -1,11 +1,11 @@
 import prisma from '../config/database';
 import { AppError } from '../utils/errors';
-// @ts-ignore - decimal.js types not available
+
 import Decimal from 'decimal.js';
 
-/**
- * Record a bike's location in history
- */
+
+
+
 export const recordLocation = async (
   bikeId: string,
   latitude: number,
@@ -24,9 +24,9 @@ export const recordLocation = async (
   return location;
 };
 
-/**
- * Get location history for a specific bike
- */
+
+
+
 export const getBikeLocationHistory = async (
   bikeId: string,
   options?: {
@@ -66,9 +66,58 @@ export const getBikeLocationHistory = async (
   return history;
 };
 
-/**
- * Get location history for a specific rental
- */
+
+
+
+function haversineDistanceMeters(
+  lat1: number,
+  lon1: number,
+  lat2: number,
+  lon2: number
+): number {
+  const R = 6371000; 
+  const dLat = ((lat2 - lat1) * Math.PI) / 180;
+  const dLon = ((lon2 - lon1) * Math.PI) / 180;
+  const a =
+    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+    Math.cos((lat1 * Math.PI) / 180) *
+      Math.cos((lat2 * Math.PI) / 180) *
+      Math.sin(dLon / 2) *
+      Math.sin(dLon / 2);
+  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  return R * c;
+}
+
+
+
+
+export const computeRentalRouteDistanceMeters = async (
+  rentalId: string
+): Promise<number> => {
+  const history = await prisma.bikeLocationHistory.findMany({
+    where: { rentalId },
+    orderBy: { recordedAt: 'asc' },
+  });
+
+  if (history.length < 2) return 0;
+
+  let totalMeters = 0;
+  for (let i = 1; i < history.length; i++) {
+    const prev = history[i - 1];
+    const curr = history[i];
+    totalMeters += haversineDistanceMeters(
+      Number(prev.latitude),
+      Number(prev.longitude),
+      Number(curr.latitude),
+      Number(curr.longitude)
+    );
+  }
+  return Math.round(totalMeters);
+};
+
+
+
+
 export const getRentalLocationHistory = async (rentalId: string) => {
   const rental = await prisma.rental.findUnique({
     where: { id: rentalId },
@@ -90,9 +139,9 @@ export const getRentalLocationHistory = async (rentalId: string) => {
   };
 };
 
-/**
- * Get location history for a user's rentals
- */
+
+
+
 export const getUserLocationHistory = async (
   userId: string,
   options?: {
@@ -101,7 +150,7 @@ export const getUserLocationHistory = async (
     limit?: number;
   }
 ) => {
-  // Get user's rentals
+  
   const rentals = await prisma.rental.findMany({
     where: { userId },
     select: { id: true },
@@ -148,9 +197,9 @@ export const getUserLocationHistory = async (
   return history;
 };
 
-/**
- * Get all location history (admin)
- */
+
+
+
 export const getAllLocationHistory = async (options?: {
   bikeId?: string;
   userId?: string;
@@ -166,7 +215,7 @@ export const getAllLocationHistory = async (options?: {
   }
 
   if (options?.userId) {
-    // Get rentals for this user
+    
     const rentals = await prisma.rental.findMany({
       where: { userId: options.userId },
       select: { id: true },
@@ -227,9 +276,9 @@ export const getAllLocationHistory = async (options?: {
   };
 };
 
-/**
- * Clean up old location history (for maintenance)
- */
+
+
+
 export const cleanupOldHistory = async (olderThanDays: number = 90) => {
   const cutoffDate = new Date();
   cutoffDate.setDate(cutoffDate.getDate() - olderThanDays);

@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import prisma from '../config/database';
 import { AppError } from '../utils/errors';
-// @ts-ignore - decimal.js types not available
+
 import Decimal from 'decimal.js';
 
 const createParkingZoneSchema = z.object({
@@ -164,14 +164,14 @@ export const getNearestParkingZones = async (
     .slice(0, limit);
 };
 
-// Haversine formula to calculate distance between two coordinates
+
 function calculateDistance(
   lat1: number,
   lon1: number,
   lat2: number,
   lon2: number
 ): number {
-  const R = 6371000; // Earth's radius in meters
+  const R = 6371000; 
   const dLat = ((lat2 - lat1) * Math.PI) / 180;
   const dLon = ((lon2 - lon1) * Math.PI) / 180;
   const a =
@@ -181,5 +181,5 @@ function calculateDistance(
       Math.sin(dLon / 2) *
       Math.sin(dLon / 2);
   const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-  return R * c; // Distance in meters
+  return R * c; 
 }

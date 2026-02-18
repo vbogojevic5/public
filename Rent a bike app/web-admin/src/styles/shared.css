@@ -1,6 +1,6 @@
-/* Shared styles for common UI elements - Matching Mobile Design */
 
-/* Page Container - Common layout for all pages */
+
+
 .page-container {
   max-width: 2000px;
   margin: 0 auto;
@@ -200,6 +200,25 @@
   padding: var(--spacing-md);
   border-bottom: 1px solid var(--color-border);
   color: var(--color-text-dark);
+  font-size: var(--typography-md);
+}
+
+.description-cell {
+  max-width: 250px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bikes-table-container,
+.zones-table-container,
+.rentals-table-container,
+.users-table-container,
+.problems-table-container {
+  background: var(--color-surface);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
 }
 
 .data-table tbody tr:hover {
@@ -287,6 +306,10 @@
   border-top: 1px solid var(--color-border);
 }
 
+.details {
+  padding: 1.5rem;
+}
+
 .detail-row {
   display: flex;
   justify-content: space-between;
@@ -310,6 +333,11 @@
 .action-buttons {
   display: flex;
   gap: 0.5rem;
+}
+
+.bike-code {
+  font-weight: 600;
+  color: var(--color-primary);
 }
 
 .status-badge {
@@ -385,6 +413,14 @@
 
   .filter-group {
     min-width: 100%;
+  }
+
+  .bikes-table-container,
+  .zones-table-container,
+  .rentals-table-container,
+  .users-table-container,
+  .problems-table-container {
+    overflow-x: auto;
   }
 
   .data-table {
